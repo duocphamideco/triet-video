@@ -1454,7 +1454,24 @@ body.frame-workspace #app{max-width:1300px!important}
 @media(max-width:800px){.v69-frame-grid{grid-template-columns:minmax(0,1fr)}.v69-frame-head{flex-wrap:wrap}.v69-frame-head button{width:100%}.v69-frame-stage{min-height:175px}.v69-frame-left,.v69-frame-card,.v69-frame-help{padding:10px}.v69-frame-controls button{min-height:48px}.v69-main-actions button{min-height:51px}.v69-frame-help{margin-bottom:12px}.v69-fp-extras button{font-size:10px}}
 @media(max-width:430px){.v69-frame-head h2{font-size:19px}.v69-fps span{flex:1 1 100%}.v69-drop{font-size:11px}.v69-frame-controls{gap:4px}.v69-frame-controls button{font-size:11px;padding:7px 3px}.v69-other-actions button{font-size:11px;padding:9px 4px}}
 </style>
-<style id="mv14-css">#mv10Tab #mv14Top{position:relative;background:#101a2c;color:#fff;border-color:#334d73}#mv10Tab #mv14Top button{background:#244671;color:#fff;border-color:#537cba}#mv10Tab #mv14Top video{display:block;max-width:100%;margin:8px auto}#mv10Tab #mv14VideoLane:before{content:"TRACK VIDEO / MP4";position:absolute;left:3px;top:-15px;color:#526582;font-size:9px;font-weight:700}#mv10Tab .mvblock.done{background:linear-gradient(180deg,#c7f2da,#83d7ad)}#mv10Tab .mvblock.done:after{content:'▶ MP4';position:absolute;right:9px;bottom:2px;background:#18774f;color:#fff;padding:1px 5px;border-radius:5px;font-size:9px}#mv10Tab #mv14GenState{font-size:12px;color:#226b54}#mv10Tab #mv14StageSegments{justify-content:center}</style><style id="mv30-lock-style">#mv10Tab .mvblock.mv30-locked{cursor:default!important;border-color:#7c5b16!important;box-shadow:inset 0 0 0 1px #bb9029;background:linear-gradient(180deg,#fff3c7,#f6dfa0)!important}#mv10Tab .mvblock.mv30-locked .mv11handle{display:none!important}#mv10Tab .mvblock.mv30-locked b{color:#674410}#mv10Tab .mvblock.mv30-locked small{color:#66522a}#mv10Tab .mvblock.mv30-locked.active{border-color:#d35d21!important;outline:2px solid #d35d2130}</style></head>
+<style id="mv14-css">#mv10Tab #mv14Top{position:relative;background:#101a2c;color:#fff;border-color:#334d73}#mv10Tab #mv14Top button{background:#244671;color:#fff;border-color:#537cba}#mv10Tab #mv14Top video{display:block;max-width:100%;margin:8px auto}#mv10Tab #mv14VideoLane:before{content:"TRACK VIDEO / MP4";position:absolute;left:3px;top:-15px;color:#526582;font-size:9px;font-weight:700}#mv10Tab .mvblock.done{background:linear-gradient(180deg,#c7f2da,#83d7ad)}#mv10Tab .mvblock.done:after{content:'▶ MP4';position:absolute;right:9px;bottom:2px;background:#18774f;color:#fff;padding:1px 5px;border-radius:5px;font-size:9px}#mv10Tab #mv14GenState{font-size:12px;color:#226b54}#mv10Tab #mv14StageSegments{justify-content:center}</style><style id="mv30-lock-style">#mv10Tab .mvblock.mv30-locked{cursor:default!important;border-color:#7c5b16!important;box-shadow:inset 0 0 0 1px #bb9029;background:linear-gradient(180deg,#fff3c7,#f6dfa0)!important}#mv10Tab .mvblock.mv30-locked .mv11handle{display:none!important}#mv10Tab .mvblock.mv30-locked b{color:#674410}#mv10Tab .mvblock.mv30-locked small{color:#66522a}#mv10Tab .mvblock.mv30-locked.active{border-color:#d35d21!important;outline:2px solid #d35d2130}</style><style id="vfl-style">
+#vFrameSec .vfl-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+#vFrameSec .vfl-slot{position:relative;border:2px dashed #b9c8e4;border-radius:12px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:#f6f9ff;overflow:hidden;text-align:center;padding:6px}
+#vFrameSec .vfl-slot.drag{border-color:#2f5fd0;background:#e6eeff}
+#vFrameSec .vfl-slot b{font-size:12px;color:#2a4a86;z-index:2;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:999px}
+#vFrameSec .vfl-slot img{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d1523}
+#vFrameSec .vfl-slot.has img{display:block}#vFrameSec .vfl-slot.has .vfl-tip{display:none}
+#vFrameSec .vfl-slot b{position:relative}#vFrameSec .vfl-slot.has b{position:absolute;top:6px;left:6px}
+#vFrameSec .vfl-tip{font-size:12px;color:#6a7b97;margin-top:6px}
+#vFrameSec .vfl-x{display:none;position:absolute;top:6px;right:6px;z-index:3;border:0;border-radius:50%;width:26px;height:26px;background:#c62828;color:#fff;cursor:pointer}
+#vFrameSec .vfl-slot.has .vfl-x{display:block}
+#vFrameSec .vfl-arrow{font-size:22px;color:#6a7b97}
+#vFrameSec .vfl-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#vFrameSec .vfl-acts button{border:1px solid #c7d5e9;background:#fff;border-radius:9px;padding:7px 11px;cursor:pointer;font-weight:600}
+#vFrameSec.off{opacity:.55}
+@media(max-width:640px){#vFrameSec .vfl-slot{min-height:105px}}
+</style>
+</head>
 <body>
 
 <!-- ===== MÀN HÌNH KHÓA ===== -->
@@ -1732,6 +1749,18 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
       </div>
       <div class="ref-hint">Bấm nút 🎬 trên ảnh ở tab Tạo Ảnh để nạp qua theo thứ tự bấm. Grok 1.5 nhận 1 khung tham chiếu — chọn nhiều ảnh thì app tự ghép thành 1 khung theo thứ tự 1→5. MiniMax H3: không có ảnh = Text-to-Video; Ảnh 1 = khung đầu, Ảnh 2 (nếu có) = khung cuối.</div>
       <input type="file" id="vFileInput" accept="image/*">
+    </div>
+
+    <div class="sec vid-block-frames" id="vFrameSec">
+      <label class="lbl">🎞 Khung đầu / Khung cuối (First frame · End frame)</label>
+      <div class="vfl-grid">
+        <div class="vfl-slot" data-k="first" tabindex="0"><b>▶ KHUNG ĐẦU</b><img alt=""><span class="vfl-tip">Bấm / kéo-thả / Ctrl+V</span><button type="button" class="vfl-x" title="Xóa">✕</button></div>
+        <div class="vfl-arrow">→</div>
+        <div class="vfl-slot" data-k="last" tabindex="0"><b>⏹ KHUNG CUỐI</b><img alt=""><span class="vfl-tip">Bấm / kéo-thả / Ctrl+V</span><button type="button" class="vfl-x" title="Xóa">✕</button></div>
+      </div>
+      <div class="vfl-acts"><button type="button" id="vflSwap">⇄ Đổi chỗ</button><button type="button" id="vflFromRefs">⤵ Lấy Ảnh 1 + Ảnh 2 ở trên</button><button type="button" id="vflClear">Xóa cả 2</button></div>
+      <div class="ref-hint" id="vflNote">Có khung đầu/cuối thì app dùng 2 ảnh này thay cho ô ảnh tham chiếu. Hỗ trợ: Grok (chỉ khung đầu), WAN 3.0, Seedance 2.5 Flash, Seedance 2.0 / Mini, MiniMax H3.</div>
+      <input type="file" id="vflFile" accept="image/*" hidden>
     </div>
 
     <div class="sec vid-block-model">
@@ -3693,6 +3722,56 @@ function generateVideo(){
   vWant1080 = (engine === 'grok' && res === '1080p');
   vUpscaleActive = false;
   if(vWant1080) res = '720p'; // Kie Grok upscale: tạo video trước rồi nâng cấp bằng task_id
+
+  /* ===== V60 · KHUNG ĐẦU / KHUNG CUỐI cho Grok, WAN 3.0, Seedance 2.5 Flash, Seedance 2.0/Mini, MiniMax H3 ===== */
+  var vfl = window.vFrames || {};
+  if((vfl.first || vfl.last) && ['grok','wan30','seedance25flash','seedance2','seedance','minimaxh3'].indexOf(engine) >= 0){
+    if(!vfl.first){ failVJob('Đã chọn khung cuối nhưng chưa có KHUNG ĐẦU. Hãy thêm khung đầu (bắt buộc).'); return; }
+    if(audioRef) toast('Chế độ khung đầu/cuối không gửi audio đính kèm; âm thanh do model tự tạo.', true);
+    (async function(){
+      async function up(o, label){ if(o.uploadedUrl) return o.uploadedUrl; updateVJob('Đang tải ' + label + '...', label === 'khung đầu' ? 8 : 11); o.uploadedUrl = await uploadOneRef(o.dataUrl); return o.uploadedUrl; }
+      var f = await up(vfl.first, 'khung đầu');
+      var l = vfl.last ? await up(vfl.last, 'khung cuối') : null;
+      var refLink = $('vJobRefLink'); if(refLink){ refLink.setAttribute('href', f); $('vJobRefWrap').style.display = 'block'; }
+      var pFL = prompt + (l ? '\nStart exactly on the first frame image and end exactly on the last frame image; smooth natural motion between them, same characters, outfit and setting.' : '\nStart exactly on the first frame image; keep the same characters, outfit and setting.');
+      var model, input, hdr = null, dropLast = null;
+      if(engine === 'grok'){
+        if(l) toast('Grok Imagine không có tham số khung cuối trên Kie — chỉ dùng KHUNG ĐẦU. Muốn có khung cuối hãy chọn WAN, Seedance hoặc MiniMax H3.', true);
+        var gd = dur === 30 ? '30' : (dur >= 15 ? '15' : (dur >= 10 ? '10' : '6'));
+        model = 'grok-imagine/image-to-video';
+        input = { image_urls: [f], prompt: (/@image1/.test(prompt) ? prompt : '@image1 ' + prompt) + '. The video begins exactly on @image1.', mode: 'normal', duration: gd, resolution: res };
+        if(aspect !== 'auto') input.aspect_ratio = aspect;
+      } else if(engine === 'wan30'){
+        var wa = aspect === 'auto' ? 'adaptive' : aspect; if(wa === '2:3' || wa === '3:2') wa = 'adaptive';
+        model = 'wan/3-0-video'; hdr = wanHeaders;
+        input = { prompt: pFL, resolution: String(res).toLowerCase() === '480p' ? '480P' : '720P', aspect_ratio: wa, duration: Math.max(2, Math.min(15, Math.round(dur || 5))), audio: true, first_frame_url: f };
+        if(l){ input.last_frame_url = l; dropLast = true; }
+      } else if(engine === 'seedance25flash'){
+        model = 'bytedance/seedance-2-5-flash';
+        input = buildSeedance25Input(pFL, res, aspect, dur, [], null);
+        input.first_frame_url = f; input.aspect_ratio = 'adaptive'; if(l) input.last_frame_url = l;
+      } else if(engine === 'seedance2' || engine === 'seedance'){
+        model = engine === 'seedance2' ? 'bytedance/seedance-2' : 'bytedance/seedance-2-mini';
+        input = { prompt: pFL, resolution: res, duration: Math.min(dur, 15), generate_audio: true, first_frame_url: f };
+        if(aspect !== 'auto') input.aspect_ratio = aspect;
+        if(l) input.last_frame_url = l;
+      } else { /* minimaxh3 */
+        model = 'minimax-h3/image-to-video';
+        input = { prompt: pFL, first_frame_url: f, duration: Math.max(4, Math.min(15, Math.round(dur || 6))), resolution: res === '2K' ? '2K' : '768P' };
+        if(l) input.last_frame_url = l;
+      }
+      updateVJob((l ? 'Khung đầu → khung cuối' : 'Khung đầu') + ' · gửi ' + model + '...', 15);
+      try{ return await createTaskFallback([{ model: model, input: input }], 0, hdr); }
+      catch(e){
+        if(dropLast && /last|frame|param|invalid/i.test(e.message || '')){
+          toast('WAN 3.0 trên Kie từ chối khung cuối (' + e.message + ') — gửi lại chỉ với khung đầu.', true);
+          delete input.last_frame_url; return await createTaskFallback([{ model: model, input: input }], 0, hdr);
+        }
+        throw e;
+      }
+    })().then(afterCreate).catch(onGenErr);
+    return;
+  }
 
   /* ===== MINIMAX H3 (HAILUO 03) — Kie Market: Text-to-Video / Image-to-Video ===== */
   if(engine === 'minimaxh3'){
@@ -16719,6 +16798,36 @@ render();
 })();
 </script>
 
+<script id="v60-first-last-frame">
+(function(){
+ window.vFrames=window.vFrames||{first:null,last:null};
+ function init(){
+  var sec=document.getElementById('vFrameSec');if(!sec||sec.dataset.ok)return !!sec;sec.dataset.ok='1';
+  var file=document.getElementById('vflFile'),pending=null,active='first';
+  function t(m,e){if(typeof toast==='function')toast(m,e)}
+  function paint(){['first','last'].forEach(function(k){var el=sec.querySelector('.vfl-slot[data-k="'+k+'"]'),o=window.vFrames[k];el.classList.toggle('has',!!o);el.querySelector('img').src=o?(o.dataUrl||o.uploadedUrl):''});
+   var m=document.getElementById('vModel')?.value||'';var note=document.getElementById('vflNote');
+   var ok=['grok','wan30','seedance25flash','seedance2','seedance','minimaxh3'].indexOf(m)>=0;sec.classList.toggle('off',!ok);
+   if(note)note.textContent=!ok?'Model đang chọn không dùng ô khung đầu/cuối (Gemini Omni có chế độ khung đầu+cuối riêng).':m==='grok'?'Grok Imagine chỉ nhận KHUNG ĐẦU (Kie không có tham số khung cuối). Khung cuối sẽ bị bỏ qua.':m==='wan30'?'WAN 3.0: khung đầu + khung cuối, 2–15s. Nếu Kie từ chối khung cuối, app tự gửi lại chỉ với khung đầu.':m==='minimaxh3'?'MiniMax H3: khung đầu + khung cuối, 4–15s, 768P/2K.':'Seedance: khung đầu + khung cuối, model tự nội suy chuyển động giữa 2 ảnh.';}
+  window.vflPaint=paint;
+  function load(f,k){if(!f||!/^image\//.test(f.type||''))return t('Chỉ nhận file ảnh',true);
+   var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var sc=Math.min(1,2048/Math.max(im.naturalWidth,im.naturalHeight));var c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);window.vFrames[k]={dataUrl:c.toDataURL('image/jpeg',.93),uploadedUrl:null};paint();t('✓ Đã đặt '+(k==='first'?'khung đầu':'khung cuối'))};im.src=fr.result};fr.readAsDataURL(f)}
+  file.addEventListener('change',function(){var f=file.files&&file.files[0];var k=pending||'first';pending=null;file.value='';if(f)load(f,k)});
+  sec.querySelectorAll('.vfl-slot').forEach(function(el){var k=el.dataset.k;
+   el.addEventListener('click',function(e){if(e.target.closest('.vfl-x')){window.vFrames[k]=null;paint();return}active=k;pending=k;file.click()});
+   el.addEventListener('focus',function(){active=k});el.addEventListener('mouseenter',function(){active=k});
+   ['dragenter','dragover'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();el.classList.add('drag')})});
+   ['dragleave','drop'].forEach(function(ev){el.addEventListener(ev,function(e){e.preventDefault();el.classList.remove('drag')})});
+   el.addEventListener('drop',function(e){var f=[].slice.call(e.dataTransfer&&e.dataTransfer.files||[]).find(function(x){return /^image\//.test(x.type)});if(f)load(f,k)});});
+  document.addEventListener('paste',function(e){if(!sec.offsetParent)return;if(/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||''))return;var it=[].slice.call(e.clipboardData&&e.clipboardData.items||[]).find(function(x){return /^image\//.test(x.type)});if(!it)return;e.preventDefault();var k=active;if(window.vFrames.first&&!window.vFrames.last&&k==='first'&&!sec.querySelector('.vfl-slot[data-k=first]:hover'))k='last';load(it.getAsFile(),k)});
+  document.getElementById('vflSwap').onclick=function(){var a=window.vFrames.first;window.vFrames.first=window.vFrames.last;window.vFrames.last=a;paint()};
+  document.getElementById('vflClear').onclick=function(){window.vFrames.first=null;window.vFrames.last=null;paint()};
+  document.getElementById('vflFromRefs').onclick=function(){var r=(typeof vRefs!=='undefined'?vRefs:[]).filter(Boolean);if(!r.length)return t('Ô ảnh tham chiếu đang trống',true);window.vFrames.first={dataUrl:r[0].dataUrl,uploadedUrl:r[0].uploadedUrl||null};window.vFrames.last=r[1]?{dataUrl:r[1].dataUrl,uploadedUrl:r[1].uploadedUrl||null}:null;paint();t('✓ Ảnh 1 → khung đầu'+(r[1]?', Ảnh 2 → khung cuối':''))};
+  document.getElementById('vModel')?.addEventListener('change',paint);paint();return true;
+ }
+ if(!init()){var iv=setInterval(function(){if(init())clearInterval(iv)},700);setTimeout(function(){clearInterval(iv)},60000)}
+})();
+</script>
 <script id="mv50-image-face-picker">
 /* V50 · MV TIMELINE: chọn ảnh dễ (bấm / kéo-thả / dán), không mất khi chọn file; nhận diện khuôn mặt; chọn nhanh model lồng tiếng */
 (function(){
