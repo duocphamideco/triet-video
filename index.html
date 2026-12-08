@@ -15388,7 +15388,7 @@ $('mv10Delete').onclick=async()=>{const b=selected();if(!b)return;if(typeof mv14
 // V19: Đánh dấu block nhận ảnh NGAY khi người dùng chọn. Lưu IndexedDB là bất đồng bộ.
 $('mv10Image').onchange=async e=>{
  const b=selected(),input=e.target,f=input.files&&input.files[0];if(!b||!f)return;
- if(!f.type.startsWith('image/') && !/\.(png|jpe?g|webp)$/i.test(f.name))return status('✕ Chỉ nhận ảnh JPG, PNG hoặc WebP.');
+ if(f.type&&!f.type.startsWith('image/') && !/\.(png|jpe?g|webp|heic|heif)$/i.test(f.name)){input.value='';return status('✕ Chỉ nhận file ảnh (JPG, PNG, WebP).');}
  const blockId=b.id,k='image-'+blockId;
  input.dataset.mvBlockId=blockId;
  b.imageId=k;b.mv20Source=(window.__mv20ImageFromGenerated?'generated':'upload');b.remoteImageUrl=null;persist();const chk=$('mv24ImageCheck');if(chk)chk.textContent='✓ Đã chọn ảnh tham chiếu: '+f.name+' · Grok sẽ dùng IMAGE-TO-VIDEO.';
@@ -16819,6 +16819,8 @@ render();
 #mv10Tab .mv20-image-separate>h3{margin:0 0 8px;color:#253e65}
 #mv10Tab #mv17AutoUse{display:none!important}
 #mv10Tab #mv20VideoImagePanel[hidden]{display:none!important}
+#mv10Tab #mv10Image{display:block;width:100%;max-width:420px;min-height:48px;margin-top:6px;padding:10px;border:2px dashed #5b83d6;border-radius:12px;background:#f2f7ff;font-size:15px;cursor:pointer;box-sizing:border-box}
+#mv10Tab #mv10Image::file-selector-button{padding:9px 14px;margin-right:10px;border:0;border-radius:9px;background:#2457bb;color:#fff;font-weight:800;font-size:14px}
 </style>
 <script id="mv20-separate-image-video">
 (function(){
@@ -16848,7 +16850,7 @@ render();
   source.addEventListener('click',e=>{const btn=e.target.closest('[data-mv20-source]');if(btn)setMode(btn.dataset.mv20Source)});
   const model=document.getElementById('mv10Model');model?.addEventListener('change',()=>setTimeout(refresh,0));
   root.addEventListener('click',e=>{if(e.target.closest('.mvblock,.mv11handle'))setTimeout(refresh,30)});
-  function refresh(){const b=getBlock();if(!b)return;paint(b.mv20Source||(b.imageId?'upload':'text'),b)}
+  function refresh(){const b=getBlock();if(!b)return;paint(b.mode||b.mv20Source||(b.imageId?'upload':'text'),b)}
   // Điều hướng ảnh vừa tạo: giữ chức năng nút chèn cũ nhưng đánh dấu nguồn là ảnh tạo AI.
   const use=document.getElementById('mv17UseImage');
   use?.addEventListener('click',()=>setTimeout(refresh,500));
