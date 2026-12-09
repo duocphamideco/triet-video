@@ -3905,6 +3905,11 @@ function generateVideo(){
         updateVJob('HappyWan · đang tải file thoại MP3/WAV...', 8);
         audioUrl = await uploadAudioRef(audioRef);
       }
+      for(var c = 0; c < Math.min(refs.length, 5); c++){
+        var dim = await new Promise(function(ok){ var im = new Image(); im.onload = function(){ ok([im.naturalWidth, im.naturalHeight]); }; im.onerror = function(){ ok([0,0]); }; im.src = refs[c].dataUrl; });
+        if(Math.min(dim[0],dim[1]) < 240) throw Error('HappyWan: Ảnh ' + (c+1) + ' chỉ ' + dim[0] + '×' + dim[1] + ' px — Kie yêu cầu mỗi cạnh ≥ 240 px. Hãy dùng ảnh lớn hơn.');
+        if(Math.max(dim[0],dim[1]) / Math.max(1,Math.min(dim[0],dim[1])) > 8) throw Error('HappyWan: Ảnh ' + (c+1) + ' quá dài/hẹp (tỷ lệ > 8:1).');
+      }
       var urls = [];
       for(var k = 0; k < Math.min(refs.length, 5); k++){
         updateVJob('HappyWan · đang tải ảnh ' + (k+1) + '/' + Math.min(refs.length,5) + '...', 9 + k*2);
@@ -15638,6 +15643,16 @@ async function mvHappyUpload(blob,name,label){
  const r=await mvHappyFetch(UPLOAD_URL,{method:'POST',headers:headers(),body:JSON.stringify({base64Data:payload,uploadPath:'ideco/mv-happywan',fileName:name})},label);
  const d=await r.json().catch(()=>({}));const u=pick(d);if(!r.ok||Number(d.code)!==200||!u)throw Error(label+': '+(d.msg||('HTTP '+r.status)));return u;
 }
+function normalizeRefCount(b){return Array.isArray(b.mv35Refs)?b.mv35Refs.filter(Boolean).length:(b.imageId?1:0)}
+// Ảnh tham chiếu phụ của block (ngoài ảnh chính), tối đa 2, upload một lần rồi dùng lại.
+async function mvHappyExtraRefs(b){
+ const ids=(Array.isArray(b.mv35Refs)?b.mv35Refs:[]).filter(k=>k&&k!==b.imageId).slice(0,2);if(!ids.length)return [];
+ b.happyRefUrls=b.happyRefUrls||{};const out=[];
+ for(let n=0;n<ids.length;n++){const k=ids[n];if(b.happyRefUrls[k]){out.push(b.happyRefUrls[k]);continue}
+  const blob=await mediaGet(k);if(!blob?.size)continue;let up=blob;try{up=await mvPrepFaceImage(blob,mv18AspectForAPI(b),b.resolution||'480p')}catch(_){}
+  mv14State('HappyWan · đang upload ảnh tham chiếu '+(n+2)+'...');const u=await mvHappyUpload(up,'happywan_ref_'+b.id+'_'+(n+2)+'.jpg','Upload ảnh tham chiếu '+(n+2));b.happyRefUrls[k]=u;out.push(u);}
+ persist();return out;
+}
 async function mvHappyCreateTask(b,seg,i){
  if(!API_KEY)throw Error('Chưa có API key Kie.');
  const offset=b.start+b.segments.slice(0,i).reduce((sum,x)=>sum+x.length,0);
@@ -15677,15 +15692,22 @@ async function mvHappyCreateTask(b,seg,i){
   seg.happyFrameMode=true;
  }else if(b.lip&&seg.audioRemoteUrl){
   seg.happyFrameMode=false;
-  if(image)input.reference_image_urls=[image];
+  const refUrls=image?[image,...await mvHappyExtraRefs(b)]:[];
+  if(refUrls.length)input.reference_image_urls=refUrls;
+  if(refUrls.length>1)input.prompt=input.prompt.replace('Image1 is the exact singer','Image1 is the exact singer (Image2'+(refUrls.length>2?'–Image'+refUrls.length:'')+' show the same person/outfit from other angles)');
   input.reference_audio_urls=[seg.audioRemoteUrl];
   input.prompt=[base,image?'Image1 is the exact singer: keep the same face, age, hairstyle, outfit and setting.':'',
    'Audio1 is the exact vocal for this clip. The singer visibly sings Audio1 with lips, jaw and expressions matching every syllable and pause; mouth closes in silences. No other voice or lyrics.',
    'One continuous shot, no cuts, face large and clearly visible.'].filter(Boolean).join('\n').slice(0,4500);
- }else if(image){input.first_frame_url=image;}
+ }else if(image){
+  const extra=await mvHappyExtraRefs(b);
+  if(extra.length){input.reference_image_urls=[image,...extra];input.prompt=base+'\nImage1 là nhân vật chính; Image2'+(extra.length>1?'–Image'+(extra.length+1):'')+' là ảnh tham chiếu bổ sung (góc khác, trang phục, bối cảnh). Giữ đúng khuôn mặt và trang phục theo Image1.';}
+  else input.first_frame_url=image;
+ }
+ if(frameMode&&normalizeRefCount(b)>1)mv14State('HappyWan · chế độ giữ mặt dùng ảnh chính làm khung đầu (Kie không cho trộn khung đầu với ảnh tham chiếu) — ảnh 2–3 không gửi.');
  mv14State('HappyWan · đang gửi tác vụ '+input.resolution+' · '+input.duration+' giây...');
  const r=await mvHappyFetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:headers(),body:JSON.stringify({model:'happywan/video',input})},'Gửi tác vụ HappyWan',1).catch(e=>{throw Error(e.message.replace('Kiểm tra mạng/wifi rồi bấm lại.','')+' Có thể Kie đã nhận tác vụ: mở lịch sử Kie (kie.ai → Logs), nếu thấy tác vụ happywan/video thì dán mã vào Khôi phục; nếu không có mới bấm Generate lại.')});
- const d=await r.json().catch(()=>({}));if(!r.ok||Number(d.code)!==200||!d.data?.taskId)throw Error('Gửi tác vụ HappyWan: '+(d.msg||('HTTP '+r.status)));
+ const d=await r.json().catch(()=>({}));if(!r.ok||Number(d.code)!==200||!d.data?.taskId)throw Error('Kie từ chối tác vụ HappyWan (mã '+(d.code||r.status)+'): '+(d.msg||d.message||('HTTP '+r.status))+(input.reference_image_urls?' · đã gửi '+input.reference_image_urls.length+' ảnh tham chiếu':'')+(input.first_frame_url?' · ảnh khung đầu':''));
  seg.usedModel='happywan/video';seg.sentLip=!!(b.lip&&seg.audioRemoteUrl);persist();
  return d.data.taskId;
 }
