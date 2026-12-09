@@ -15174,7 +15174,7 @@ root.innerHTML=`
 </div>
 <div class="mvgrid">
 <div class="mvpanel"><h3>🎥 Tạo video cho khung đang chọn</h3><div id="mv10Selected">Chưa chọn khung</div>
-<div class="mvrow"><label>Model <select id="mv10Model"><option value="grok">Grok · image/text-to-video</option><option value="wan">WAN 3.0 · audio reference / nhép miệng</option><option value="h3">MiniMax H3 · ảnh + audio tham chiếu · 768P/2K</option><option value="omni">OmniHuman 2.0 · nhép miệng trực tiếp</option><option value="longcat">LongCat Avatar 1.6 · nhép miệng · 480p/720p</option><option value="happywan">HappyWan · text/ảnh/audio → video · 480p/720p · tới 45s</option></select></label><div class="mvrow" id="mvLenQuick" style="align-items:center;gap:6px;margin:6px 0"><b style="font-size:13px">⏱ Độ dài block đang chọn:</b><button type="button" data-mvlen="15">15s</button><button type="button" data-mvlen="30">30s</button><button type="button" data-mvlen="45" id="mvLen45" style="background:#f3e8ff;border-color:#9b6bd6;color:#51247e;font-weight:800">🌈 45s · HappyWan lồng tiếng</button><button type="button" data-mvlen="60">60s</button></div><label style="display:none"><input type="checkbox" id="mv10Lip"> Nhép miệng / lồng tiếng</label></div>
+<div class="mvrow"><label>Model <select id="mv10Model"><option value="grok">Grok · image/text-to-video</option><option value="wan">WAN 3.0 · audio reference / nhép miệng</option><option value="h3">MiniMax H3 · ảnh + audio tham chiếu · 768P/2K</option><option value="omni">OmniHuman 2.0 · nhép miệng trực tiếp</option><option value="longcat">LongCat Avatar 1.6 · nhép miệng · 480p/720p</option><option value="happywan">HappyWan · text/ảnh/audio → video · 480p/720p · tới 45s</option></select></label><div class="mvrow" id="mvLenQuick" style="align-items:center;gap:6px;margin:6px 0"><b style="font-size:13px">⏱ Độ dài block đang chọn:</b><button type="button" data-mvlen="15">15s</button><button type="button" data-mvlen="30">30s</button><button type="button" data-mvlen="45" id="mvLen45" style="background:#f3e8ff;border-color:#9b6bd6;color:#51247e;font-weight:800">🌈 45s · HappyWan lồng tiếng</button><button type="button" data-mvlen="60">60s</button></div><div class="mvrow" id="mvHappyModeRow" style="display:none;align-items:center;gap:6px;margin:4px 0 8px;padding:8px 10px;border:1px solid #c9b2ec;border-radius:12px;background:#faf6ff"><b style="font-size:13px;color:#51247e">🌈 HappyWan nhép miệng:</b><select id="mvHappyMode" style="flex:1;min-width:220px"><option value="frame">✅ Giữ đúng mặt ảnh gốc (khung đầu) + khớp môi hậu kỳ theo audio — khuyên dùng</option><option value="ref">Tham chiếu ảnh + audio trực tiếp (nhanh, rẻ hơn; mặt/môi có thể lệch)</option></select><small style="width:100%;color:#6b5a86">Chế độ khuyên dùng: ảnh của anh là khung hình đầu nên giữ nhận diện; sau đó Kie lip-sync (volcengine) sửa khẩu hình đúng từng âm tiết của đoạn nhạc · có thêm phí lip-sync.</small></div><label style="display:none"><input type="checkbox" id="mv10Lip"> Nhép miệng / lồng tiếng</label></div>
 <div class="mvrow"><label>Chế độ cảnh <select id="mv18AudioMode"><option value="silent">🎞 Video hoạt cảnh · không lồng tiếng</option><option value="lip">🎤 Ca sĩ nhép miệng · theo nhạc</option></select></label><label>Tỷ lệ hình <select id="mv18Aspect"><option value="16:9">16:9 ngang</option><option value="9:16">9:16 dọc</option><option value="1:1">1:1 vuông</option><option value="2:3">2:3 chân dung</option><option value="9:19">9:19 dọc dài (cần crop hậu kỳ)</option><option value="3:4">3:4 dọc</option></select></label></div><p class="mvnote" id="mv18AspectInfo">Tỷ lệ 9:19 cần cắt khung sau khi tạo; API không hỗ trợ trực tiếp. Tỷ lệ được lưu riêng cho từng block.</p><div class="mvrow"><label>Độ phân giải <select id="mv14Res"><option value="480p">480p · tiết kiệm</option><option value="720p">720p</option><option value="768P">768P · MiniMax H3</option><option value="2K">2K · MiniMax H3</option></select></label><span id="mv14GenState">Chưa gửi tác vụ</span></div><p class="mvnote">Grok tạo video theo prompt. WAN 3.0: cắt audio từng đoạn ≤15s để làm tham chiếu. OmniHuman 2.0 / LongCat Avatar 1.6: dùng ảnh và đúng đoạn nhạc để nhép miệng. MV cuối ưu tiên track nhạc gốc.</p><div id="mv20VideoSource" class="mv20-video-source"><h4>🎬 Nguồn tạo video (chọn 1 cách)</h4>
 <div class="mv20-options"><button type="button" data-mv20-source="text">✍️ Từ văn bản (không cần ảnh)</button><button type="button" data-mv20-source="upload">📁 Upload ảnh trực tiếp</button><button type="button" data-mv20-source="generated">🖼 Dùng ảnh đã tạo</button></div>
 <div id="mv20VideoImagePanel"><div class="mvrow"><label>Ảnh tham chiếu cho video <input type="file" id="mv10Image" accept="image/*"></label></div><img id="mv10ImageView" style="max-width:180px;max-height:140px;border-radius:10px;display:none" alt="Ảnh tham chiếu"><p class="mvnote" id="mv19ImageNote">Có thể tải ảnh trực tiếp hoặc tạo ảnh ở khu vực riêng phía dưới, rồi bấm “Dùng ảnh này cho video”.</p></div>
@@ -15282,7 +15282,7 @@ function price(){
  const counted=(b.model==='grok'&&mvGrokChain(b)&&Math.abs(b.len-30)<.06)?31:plan.reduce((a,x)=>a+x.generate,0),cr=+(rate*counted).toFixed(2),vnd=cr*(+($('mv10Vnd').value)||0);
  $('mv10Rate').value=rate;
  const mode=b.model==='grok'?(mvGrokChain(b)&&Math.abs(b.len-30)<.06?' · Extend 15+10+6s':(plan.length===1?' · tạo trực tiếp '+plan[0].generate+'s':'')):'';
- $('mv10Cost').textContent='💰 Phí Kie · '+(b.model==='omni'?'OmniHuman 2.0':b.model==='longcat'?'LongCat Avatar 1.6 '+res:b.model==='happywan'?'HappyWan '+res:b.model==='wan'?'WAN 3.0 '+res:b.model==='h3'?'MiniMax H3 '+res:'Grok '+res)+mode+' · '+plan.length+' tác vụ · '+counted+' giây × '+rate+' credit/giây = '+cr.toLocaleString('vi-VN')+' credit ≈ '+Math.round(vnd).toLocaleString('vi-VN')+'đ'+((b.model==='wan'||b.model==='h3'||b.model==='happywan')&&b.lip?(b.mv32AutoLip===true?' (chưa gồm phí khớp môi hậu kỳ)':' · khớp môi trực tiếp bằng audio đính kèm'):'');
+ $('mv10Cost').textContent='💰 Phí Kie · '+(b.model==='omni'?'OmniHuman 2.0':b.model==='longcat'?'LongCat Avatar 1.6 '+res:b.model==='happywan'?'HappyWan '+res:b.model==='wan'?'WAN 3.0 '+res:b.model==='h3'?'MiniMax H3 '+res:'Grok '+res)+mode+' · '+plan.length+' tác vụ · '+counted+' giây × '+rate+' credit/giây = '+cr.toLocaleString('vi-VN')+' credit ≈ '+Math.round(vnd).toLocaleString('vi-VN')+'đ'+((b.model==='wan'||b.model==='h3'||b.model==='happywan')&&b.lip?((b.model==='happywan'&&b.happyMode!=='ref'&&(b.imageId||(b.mv20Source&&b.mv20Source!=='text')))?(b.mv32AutoLip!==false?' · giữ mặt bằng khung đầu + tự khớp môi hậu kỳ (chưa gồm phí lip-sync)':' · giữ mặt bằng khung đầu (đã tắt khớp môi hậu kỳ)'):(b.mv32AutoLip===true?' (chưa gồm phí khớp môi hậu kỳ)':' · khớp môi trực tiếp bằng audio đính kèm')):'');
  }catch(e){$('mv10Cost').textContent='⚠ '+e.message}
 }
 
@@ -15641,7 +15641,8 @@ async function mvHappyUpload(blob,name,label){
 async function mvHappyCreateTask(b,seg,i){
  if(!API_KEY)throw Error('Chưa có API key Kie.');
  const offset=b.start+b.segments.slice(0,i).reduce((sum,x)=>sum+x.length,0);
- if(b.lip&&(!seg.audioRemoteUrl||seg.happyAudioV!==2)){
+ const frameMode=b.lip&&b.happyMode!=='ref'&&mv20UsesImage(b);
+ if(b.lip&&!frameMode&&(!seg.audioRemoteUrl||seg.happyAudioV!==2)){
   const source=await mv15DecodedAudio();
   if(offset+seg.length>source.duration+.03)throw Error('Thời gian khung vượt quá file nhạc thực tế');
   if(seg.length<2)throw Error('HappyWan cần audio tham chiếu ít nhất 2 giây.');
@@ -15664,7 +15665,18 @@ async function mvHappyCreateTask(b,seg,i){
  const base=(b.prompt||'').trim()||'Nhân vật biểu diễn tự nhiên theo bài hát.';
  const asp=mv18AspectForAPI(b);
  const input={prompt:base,resolution:b.resolution==='720p'?'720P':'480P',aspect_ratio:['16:9','9:16','1:1','4:3','3:4','21:9'].includes(asp)?asp:'adaptive',duration:Math.max(2,Math.min(45,Math.round(seg.generate))),audio:true};
- if(b.lip&&seg.audioRemoteUrl){
+ if(frameMode){
+  if(!image)throw Error('Chế độ giữ mặt cần ảnh nhân vật đã lưu cho block.');
+  // Khung đầu = đúng ảnh gốc → giữ nhận diện. Không gửi audio tham chiếu (HappyWan không cho trộn khung đầu với reference_*);
+  // khẩu hình được sửa ở bước lip-sync hậu kỳ bằng đúng đoạn nhạc của block.
+  input.first_frame_url=image;input.audio=false;
+  input.prompt=[base,
+   'The person in the first frame is the exact same singer for the entire clip: identical face, facial structure, eyes, nose, lips, skin tone, apparent age, hairstyle, outfit and accessories. No face change, no morphing, no beautify, no new person.',
+   'The singer is singing the whole time: mouth clearly opening and closing like real singing, natural breathing, expressive eyebrows and small head movements; face stays visible, well lit, large enough and mostly facing the camera (three-quarter view at most).',
+   'One continuous shot, no cuts, no scene change, no text, no subtitles.'].join('\n').slice(0,4500);
+  seg.happyFrameMode=true;
+ }else if(b.lip&&seg.audioRemoteUrl){
+  seg.happyFrameMode=false;
   if(image)input.reference_image_urls=[image];
   input.reference_audio_urls=[seg.audioRemoteUrl];
   input.prompt=[base,image?'Image1 is the exact singer: keep the same face, age, hairstyle, outfit and setting.':'',
@@ -15909,7 +15921,7 @@ const mvEarUp=()=>{const d=mvEarDown;mvEarDown=null;if(!d)return;setTimeout(()=>
 blocksEl.addEventListener('pointerup',mvEarUp);blocksEl.addEventListener('pointercancel',()=>{mvEarDown=null});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mvEar.id)mvEarStop()});
 // ĐẶT NHANH ĐỘ DÀI BLOCK (15/30/45/60s). Nút 45s chỉ hiện khi block là HappyWan (1 tác vụ ≤45s, lồng tiếng theo đúng đoạn nhạc).
-function mvLenPaint(){const b=selected(),box=$('mvLenQuick');if(!box)return;box.style.display=b?'flex':'none';const hw=b?.model==='happywan';$('mvLen45').style.display=hw?'':'none';box.querySelectorAll('[data-mvlen]').forEach(x=>{const on=b&&Math.abs(b.len-Number(x.dataset.mvlen))<.05;x.style.outline=on?'3px solid #16a34a':'';})}
+function mvLenPaint(){const b=selected(),box=$('mvLenQuick');if(!box)return;if(b&&b.model==='happywan'){try{price()}catch(_){}}const hr=$('mvHappyModeRow');if(hr){const show=b?.model==='happywan'&&b.lip;hr.style.display=show?'flex':'none';if(show)$('mvHappyMode').value=b.happyMode==='ref'?'ref':'frame';}box.style.display=b?'flex':'none';const hw=b?.model==='happywan';$('mvLen45').style.display=hw?'':'none';box.querySelectorAll('[data-mvlen]').forEach(x=>{const on=b&&Math.abs(b.len-Number(x.dataset.mvlen))<.05;x.style.outline=on?'3px solid #16a34a':'';})}
 function mvSetLen(n){const b=selected();if(!b)return status('Chọn block viền đỏ trước');if(mv30Locked(b))return status(mv30LockedNote(b));
  if(!state.duration)return status('Chưa tải nhạc MV');
  const others=state.blocks.filter(x=>x.id!==b.id);
@@ -15923,6 +15935,9 @@ function mvSetLen(n){const b=selected();if(!b)return status('Chọn block viền
  else status('✓ Block '+formatSec(b.start)+' → '+formatSec(b.start+b.len)+' · dài '+formatSec(len)+(b.model==='happywan'&&n===45?' · HappyWan gửi 1 tác vụ 45s, lồng tiếng đúng đoạn nhạc này.':'.'));
  if($('mvEarAuto')?.checked)mvEarPlay(b.id);
 }
+$('mv10Image').addEventListener('change',()=>{[600,1800].forEach(t=>setTimeout(()=>{try{price()}catch(_){}},t))});
+document.querySelectorAll('[data-mv20-source]').forEach(x=>x.addEventListener('click',()=>setTimeout(()=>{try{price()}catch(_){}},300)));
+$('mvHappyMode').addEventListener('change',e=>{const b=selected();if(!b)return;if(mv30Locked(b)){e.target.value=b.happyMode==='ref'?'ref':'frame';return status(mv30LockedNote(b))}b.happyMode=e.target.value==='ref'?'ref':'frame';(b.segments||[]).forEach(sg=>{if(!sg.taskId&&!sg.videoId){delete sg.audioRemoteUrl;delete sg.happyAudioV}});persist();render();status(b.happyMode==='ref'?'HappyWan: gửi ảnh + audio làm tham chiếu (mặt và khẩu hình có thể lệch).':'✅ HappyWan: ảnh gốc làm khung đầu để giữ khuôn mặt, sau đó tự khớp môi hậu kỳ theo đúng đoạn nhạc.')});
 $('mvLenQuick').addEventListener('click',e=>{const x=e.target.closest('[data-mvlen]');if(x)mvSetLen(Number(x.dataset.mvlen))});
 const mvLenOrigSel=renderSelectionOnly;renderSelectionOnly=function(){const r=mvLenOrigSel.apply(this,arguments);try{mvLenPaint()}catch(_){}return r};
 $('mv10Model').addEventListener('change',()=>setTimeout(()=>{try{mvLenPaint();const b=selected();if(b?.model==='happywan'&&b.len<44.95)status('🌈 HappyWan lồng tiếng tối đa 45s/tác vụ — bấm “45s · HappyWan” để kéo block lên 45 giây.')}catch(_){}},0));
@@ -16178,7 +16193,7 @@ async function mv14Generate(recover){const b=selected();if(!b)return mv14State('
    if(b.generatedStart!=null&&Math.abs(b.generatedStart-b.start)>.02)throw Error('Đã di chuyển khung sau khi gửi Kie. Khôi phục khung về mốc '+b.generatedStart+'s hoặc tạo khung mới.');
    if(b.generatedLen!=null&&Math.abs(b.generatedLen-b.len)>.02)throw Error('Đã đổi thời lượng khung sau khi gửi Kie. Hãy khôi phục '+b.generatedLen+'s hoặc tạo khung mới.');
  }
- if(!b.generatedModel){b.generatedModel=b.model;b.generatedStart=b.start;b.generatedLen=b.len;persist()}for(let i=0;i<b.segments.length;i++){const seg=b.segments[i];if(seg.videoId)continue;if(!seg.taskId){if(recover){mv14State('Đoạn '+(i+1)+' chưa gửi; chỉ khôi phục các đoạn đã có mã tác vụ');continue;}mv14State('Đang gửi '+b.model.toUpperCase()+' '+(i+1)+'/'+b.segments.length+' · '+seg.generate+'s');seg.taskId=b.model==='grok'?await mv14TaskCreate(b,seg,i):await mv15CreateTask(b,seg,i);persist()}mv14State('Đã gửi Kie: '+seg.taskId+' · theo dõi đoạn '+(i+1));const link=seg.remoteUrl||await mv14TaskPoll(seg.taskId,'Đoạn '+(i+1)+'/'+b.segments.length,b.model);seg.remoteUrl=link;persist();try{const blob=await mv14FetchVideo(link);seg.videoId='video-'+b.id+'-part'+i;await mediaPut(seg.videoId,blob);mv14State('✓ Đã lưu video đoạn '+(i+1)+' · '+(blob.size/1048576).toFixed(1)+' MB');if((b.model==='wan'||b.model==='h3')&&b.lip&&b.mv32AutoLip===true){try{mv14State(b.model.toUpperCase()+' đoạn '+(i+1)+' · đang khớp môi theo đúng nhạc của block...');await mv32SyncGrokSegment(b,i,false)}catch(err){mv14State('WAN đã có video nhưng hậu kỳ khớp môi chưa xong: '+(err.message||err)+' · bấm kiểm tra tác vụ Lip-sync.')}}if(false){try{await mv26MuxWanAudio(b,seg,i)}catch(muxErr){seg.mvAudioError=String(muxErr.message||muxErr);mv14State('✓ WAN đã có video gốc, nhưng ghép nhạc vào MP4 chưa xong: '+seg.mvAudioError+' · bấm Ghép nhạc gốc vào MP4 WAN để thử lại.')}}if(b.model==='grok'&&b.lip&&b.mv32AutoLip===true){try{await mv32SyncGrokSegment(b,i,false)}catch(err){mv14State('Grok đã có video, nhưng hậu kỳ khớp môi chưa xong: '+(err.message||err)+' · bấm kiểm tra tác vụ trong bảng Grok Lip-sync.')}}try{await mvMusicFor(b,seg,i,true)}catch(me){mv14State('✓ Có video, nhưng chưa lồng được nhạc: '+(me.message||me)+' · nhạc sẽ được lồng khi gộp/tải.')}}catch(err){mv14State('Kie đã tạo xong nhưng chưa tải MP4: '+err.message+' · link vẫn được lưu.');throw err}persist();if(selected()?.id===targetId){render();await mv14StageRender()}}const finished=b.segments.filter(x=>x.videoId).length; if(b.model==='grok'&&mvGrokChain(b)&&Math.abs(b.len-30)<.06&&finished===2){try{await mv24Join(b);}catch(joinErr){mv14State('✓ Đã tạo đủ 2 clip nhưng chưa ghép được MP4: '+joinErr.message+'; có thể xem riêng từng clip và bấm Ghép lại.');}}mv14State('✓ Hoàn tất '+finished+'/'+b.segments.length+' clip'+(b.merged30Id?' · có MP4 30 giây.':' · bấm XEM RIÊNG BLOCK + NHẠC để kiểm tra.'));if(selected()?.id===targetId)$('mv18BlockStatus').textContent='✓ Video đã tạo, nhạc gốc đồng bộ theo block; tiếng gốc AI tắt.'}
+ if(!b.generatedModel){b.generatedModel=b.model;b.generatedStart=b.start;b.generatedLen=b.len;persist()}for(let i=0;i<b.segments.length;i++){const seg=b.segments[i];if(seg.videoId)continue;if(!seg.taskId){if(recover){mv14State('Đoạn '+(i+1)+' chưa gửi; chỉ khôi phục các đoạn đã có mã tác vụ');continue;}mv14State('Đang gửi '+b.model.toUpperCase()+' '+(i+1)+'/'+b.segments.length+' · '+seg.generate+'s');seg.taskId=b.model==='grok'?await mv14TaskCreate(b,seg,i):await mv15CreateTask(b,seg,i);persist()}mv14State('Đã gửi Kie: '+seg.taskId+' · theo dõi đoạn '+(i+1));const link=seg.remoteUrl||await mv14TaskPoll(seg.taskId,'Đoạn '+(i+1)+'/'+b.segments.length,b.model);seg.remoteUrl=link;persist();try{const blob=await mv14FetchVideo(link);seg.videoId='video-'+b.id+'-part'+i;await mediaPut(seg.videoId,blob);mv14State('✓ Đã lưu video đoạn '+(i+1)+' · '+(blob.size/1048576).toFixed(1)+' MB');if((((b.model==='wan'||b.model==='h3')&&b.mv32AutoLip===true)||(b.model==='happywan'&&seg.happyFrameMode&&b.mv32AutoLip!==false))&&b.lip){try{mv14State((b.model==='happywan'?'HappyWan':b.model.toUpperCase())+' đoạn '+(i+1)+' · đang khớp môi hậu kỳ theo đúng nhạc của block...');await mv32SyncGrokSegment(b,i,false)}catch(err){mv14State('WAN đã có video nhưng hậu kỳ khớp môi chưa xong: '+(err.message||err)+' · bấm kiểm tra tác vụ Lip-sync.')}}if(false){try{await mv26MuxWanAudio(b,seg,i)}catch(muxErr){seg.mvAudioError=String(muxErr.message||muxErr);mv14State('✓ WAN đã có video gốc, nhưng ghép nhạc vào MP4 chưa xong: '+seg.mvAudioError+' · bấm Ghép nhạc gốc vào MP4 WAN để thử lại.')}}if(b.model==='grok'&&b.lip&&b.mv32AutoLip===true){try{await mv32SyncGrokSegment(b,i,false)}catch(err){mv14State('Grok đã có video, nhưng hậu kỳ khớp môi chưa xong: '+(err.message||err)+' · bấm kiểm tra tác vụ trong bảng Grok Lip-sync.')}}try{await mvMusicFor(b,seg,i,true)}catch(me){mv14State('✓ Có video, nhưng chưa lồng được nhạc: '+(me.message||me)+' · nhạc sẽ được lồng khi gộp/tải.')}}catch(err){mv14State('Kie đã tạo xong nhưng chưa tải MP4: '+err.message+' · link vẫn được lưu.');throw err}persist();if(selected()?.id===targetId){render();await mv14StageRender()}}const finished=b.segments.filter(x=>x.videoId).length; if(b.model==='grok'&&mvGrokChain(b)&&Math.abs(b.len-30)<.06&&finished===2){try{await mv24Join(b);}catch(joinErr){mv14State('✓ Đã tạo đủ 2 clip nhưng chưa ghép được MP4: '+joinErr.message+'; có thể xem riêng từng clip và bấm Ghép lại.');}}mv14State('✓ Hoàn tất '+finished+'/'+b.segments.length+' clip'+(b.merged30Id?' · có MP4 30 giây.':' · bấm XEM RIÊNG BLOCK + NHẠC để kiểm tra.'));if(selected()?.id===targetId)$('mv18BlockStatus').textContent='✓ Video đã tạo, nhạc gốc đồng bộ theo block; tiếng gốc AI tắt.'}
 catch(err){mv14State('✕ '+(err.message||err)+' · Nếu đã có taskId, bấm Khôi phục để kiểm tra, không gửi lại.')}finally{mv14Busy=false;$('mv10Send').disabled=false;persist();render()}}
 
 
@@ -16201,9 +16216,9 @@ $('mv10Preview').parentNode.appendChild(mv32Panel);
 let mv32Working=false;
 function mv32Info(msg){$('mv32LipInfo').textContent=msg;mv14State(msg);}
 function mv32Render(){
- const b=selected(),visible=['grok','wan','h3'].includes(b?.model);mv32Panel.style.display=visible?'block':'none';
+ const b=selected(),visible=['grok','wan','h3','happywan'].includes(b?.model);mv32Panel.style.display=visible?'block':'none';
  if(!visible)return;
- $('mv32AutoLip').checked=!!b.mv32AutoLip;
+ $('mv32AutoLip').checked=b.model==='happywan'?b.mv32AutoLip!==false:!!b.mv32AutoLip;
  const select=$('mv32Clip'),old=select.value;select.replaceChildren();
  for(let i=0;i<(b.segments||[]).length;i++){
   const seg=b.segments[i],opt=document.createElement('option');
@@ -16219,7 +16234,7 @@ $('mv32AutoLip').onchange=e=>{
  mv32Info(e.target.checked?'Đã bật hậu kỳ lip-sync: sau khi Grok tạo video, ứng dụng sẽ gửi thêm tác vụ trả phí.':'Đã tắt tự động lip-sync; anh có thể bấm thủ công sau khi có video.');
 };
 async function mv32SyncGrokSegment(b,i,recover){
- if(!b||!['grok','wan','h3'].includes(b.model)||!b.lip)throw Error('Chọn block WAN/Grok có chế độ Ca sĩ nhép miệng theo nhạc.');
+ if(!b||!['grok','wan','h3','happywan'].includes(b.model)||!b.lip)throw Error('Chọn block WAN/Grok/HappyWan có chế độ Ca sĩ nhép miệng theo nhạc.');
  if(!state.audioId)throw Error('Timeline chưa có file nhạc.');
  const seg=b.segments?.[i];if(!seg)throw Error('Không tìm thấy đoạn video được chọn.');
  if(seg.lipSyncVideoId){
@@ -16274,7 +16289,7 @@ async function mv32SyncGrokSegment(b,i,recover){
 }
 async function mv32Run(recover,auto=false){
  const b=selected();
- if(!b||!['grok','wan','h3'].includes(b.model))return mv32Info('Chọn block WAN hoặc Grok.');
+ if(!b||!['grok','wan','h3','happywan'].includes(b.model))return mv32Info('Chọn block WAN, Grok hoặc HappyWan.');
  if(mv32Working)return;
  const i=Number($('mv32Clip').value)||0;
  if(!recover && !auto && !window.confirm('Gửi video AI và đúng đoạn nhạc của block đến Kie để khớp khẩu hình? Đây là tác vụ AI riêng, phát sinh thêm credit.'))return;
