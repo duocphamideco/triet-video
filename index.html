@@ -1712,6 +1712,11 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
     <div class="sec" id="vScBox">
       <div class="vsc-head"><span class="vsc-title">🎬 Ý tưởng kịch bản · AI soạn</span><span class="vsc-sub" id="vScEngine">Gemini 4 Neon · biên kịch chuyên nghiệp · cùng API Kie</span></div>
       <textarea id="vScIdea" placeholder="VD: Tạo kịch bản 45s phim hài hước với 2 nhân vật: anh shipper vụng về và cô chủ tiệm bánh khó tính. Phong cách movies Hollywood, có tình huống bất ngờ ở cuối."></textarea>
+      <div class="vsc-refs-box">
+        <div class="vsc-refs-head"><b>📎 Ảnh tham chiếu cho kịch bản</b><span>AI xem ảnh để nhận diện khuôn mặt, sản phẩm, bối cảnh · dùng chung với Ảnh 1–5 khi dựng video</span></div>
+        <div id="vScRefGrid" class="vsc-ref-grid"></div>
+        <input type="file" id="vScRefFile" accept="image/*" multiple hidden>
+      </div>
       <div class="vsc-grid">
         <label>Thời lượng<select id="vScDur"><option value="auto">Theo ý tưởng / ô Thời lượng</option><option value="6">6 giây</option><option value="10">10 giây</option><option value="15">15 giây</option><option value="30">30 giây</option><option value="45">45 giây</option></select></label>
         <label>Thể loại<select id="vScGenre"><option value="">Theo ý tưởng</option><option>Hài hước</option><option>Hành động</option><option>Tình cảm lãng mạn</option><option>Phiêu lưu</option><option>Kinh dị nhẹ / hồi hộp</option><option>Cảm động / gia đình</option><option>Quảng cáo sản phẩm (TVC)</option><option>Khoa học viễn tưởng</option></select></label>
@@ -1719,7 +1724,7 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
         <label>Số nhân vật<select id="vScChars"><option value="">Theo ý tưởng</option><option value="1">1 nhân vật</option><option value="2">2 nhân vật</option><option value="3">3 nhân vật</option><option value="4">4 nhân vật</option></select></label>
         <label>Lời thoại<select id="vScLang"><option value="vi">Tiếng Việt</option><option value="en">Tiếng Anh</option><option value="none">Không thoại (chỉ hình + nhạc)</option></select></label>
         <label>Mức suy nghĩ AI<select id="vScEffort"><option value="high">Cao · nhanh hơn</option><option value="xhigh" selected>Rất cao · chuyên nghiệp nhất</option></select></label>
-        <label class="vsc-check"><input type="checkbox" id="vScUseRefs" checked> Nhân vật theo ảnh tham chiếu (Ảnh 1, Ảnh 2…)</label>
+        <label class="vsc-check"><input type="checkbox" id="vScUseRefs" checked> Gửi ảnh tham chiếu cho AI khi soạn kịch bản và khi dựng video</label>
       </div>
       <div class="vsc-btns"><button type="button" id="vScGo" class="vsc-primary">✨ TẠO KỊCH BẢN AI</button><button type="button" id="vScClear">Xóa</button></div>
       <div id="vScStatus" class="vsc-status"></div>
@@ -3939,17 +3944,23 @@ function generateVideo(){
         var rr = refs[k]; if(!rr.uploadedUrl) rr.uploadedUrl = await uploadOneRef(rr.dataUrl); urls.push(rr.uploadedUrl);
       }
       if(urls[0] && $('vJobRefLink')){ $('vJobRefLink').setAttribute('href', urls[0]); $('vJobRefWrap').style.display = 'block'; }
+      /* Ảnh nạp sau khi soạn/chèn kịch bản: prompt chưa nhắc Image1 → gắn vai theo ảnh, ưu tiên ảnh hơn mô tả ngoại hình bằng chữ. */
+      if(urls.length && !/\bimage1\b|@image1/i.test(prompt)){
+        var roles = (window.IDECO_VSC_REF_ROLES ? window.IDECO_VSC_REF_ROLES() : []);
+        var castLines = urls.map(function(_, n){ var r = roles[n] || {}; var t = r.type === 'product' ? 'sản phẩm' : r.type === 'scene' ? 'bối cảnh' : r.type === 'style' ? 'phong cách' : 'nhân vật'; return 'Image' + (n+1) + ' = ' + t + (r.name ? ' "' + r.name + '"' : ' ' + (n+1)); }).join('; ');
+        prompt = 'LẤY ĐÚNG THEO ẢNH THAM CHIẾU: ' + castLines + '. Giữ nguyên khuôn mặt, kiểu tóc, màu da, trang phục của nhân vật và đúng hình dáng, màu sắc, bao bì, nhãn của sản phẩm trong mọi cảnh; nếu mô tả bên dưới khác ảnh thì làm theo ảnh.\n' + prompt;
+      }
       var input = { prompt: prompt, resolution: hwRes, aspect_ratio: hwAspect, duration: hwDur, audio: true };
       if(audioUrl){
         /* Khung đầu/cuối không dùng chung với reference_*; khi có audio dùng ảnh làm tham chiếu. */
         if(urls.length) input.reference_image_urls = urls;
         input.reference_audio_urls = [audioUrl];
         input.prompt = prompt + '. ' + (urls.length ? 'Image1 là nhân vật tham chiếu, giữ nguyên khuôn mặt và trang phục. ' : '') + 'Audio1 là lời thoại/giọng tham chiếu: nhân vật nói tự nhiên theo Audio1, khẩu hình và biểu cảm khớp nhịp lời nói.';
-      } else if(urls.length === 1){
+      } else if(urls.length === 1 && !/\bimage1\b|@image1/i.test(prompt)){
         input.first_frame_url = urls[0];
-      } else if(urls.length > 1){
+      } else if(urls.length >= 1){
         input.reference_image_urls = urls;
-        input.prompt = prompt + '. Dùng các ảnh tham chiếu Image1 đến Image' + urls.length + ' để giữ nhất quán nhân vật, sản phẩm và phong cách.';
+        input.prompt = prompt + '. Dùng ' + (urls.length === 1 ? 'ảnh tham chiếu Image1' : 'các ảnh tham chiếu Image1 đến Image' + urls.length) + ' để giữ đúng khuôn mặt, trang phục của nhân vật và phong cách.';
       }
       updateVJob('HappyWan ' + hwRes + ' · ' + hwDur + ' giây · đang gửi tác vụ...', 15);
       return createTaskFallback([{ model: 'happywan/video', input: input }], 0);
@@ -16981,6 +16992,12 @@ render();
 </script>
 
 <style id="vsc-css">
+body.video-workspace #tabVid>#vScBox{grid-column:1/-1;grid-row:1}
+body.video-workspace #tabVid>.vid-block-prompt{grid-row:2}
+body.video-workspace #tabVid>.vid-block-refs{grid-row:2}
+body.video-workspace #tabVid>.vid-block-model{grid-row:3}
+body.video-workspace #tabVid>.vid-block-options{grid-row:3}
+@media (max-width:1100px){body.video-workspace #tabVid>#vScBox{grid-column:1!important;grid-row:auto!important}}
 #vScBox{border:1.5px solid #e9c3c3;background:linear-gradient(180deg,#fff8f6,#fff);border-radius:16px}
 #vScBox .vsc-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 #vScBox .vsc-title{font-weight:900;font-size:16px;color:#b42318}
@@ -16999,6 +17016,18 @@ render();
 #vScBox .vsc-insert{background:#1f6f43!important;color:#fff;border-color:#1f6f43!important;flex:1;min-width:220px}
 #vScBox button:disabled{opacity:.55;cursor:wait}
 #vScBox .vsc-status{font-size:13px;margin-top:8px;color:#5b4a4a;min-height:1em}
+#vScBox .vsc-refs-box{margin:10px 0 4px;padding:10px;border:1px dashed #e0b9b9;border-radius:12px;background:#fffdfc}
+#vScBox .vsc-refs-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}
+#vScBox .vsc-refs-head b{color:#8a2a1c;font-size:14px}#vScBox .vsc-refs-head span{font-size:12px;color:#8a6d6d}
+#vScBox .vsc-ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#vScBox .vsc-ref{position:relative;border:1px solid #ead7d7;border-radius:12px;background:#fff;padding:6px;display:flex;flex-direction:column;gap:5px}
+#vScBox .vsc-ref .ph{position:relative;aspect-ratio:1/1;border-radius:9px;overflow:hidden;background:#f6efef}
+#vScBox .vsc-ref img{width:100%;height:100%;object-fit:cover;display:block}
+#vScBox .vsc-ref .no{position:absolute;left:6px;top:6px;background:#1f2937cc;color:#fff;font-size:11px;font-weight:800;padding:2px 6px;border-radius:7px}
+#vScBox .vsc-ref .x{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;border:0;background:#fff;color:#b42318;font-weight:900;cursor:pointer;box-shadow:0 1px 4px #0003;padding:0;line-height:24px}
+#vScBox .vsc-ref select,#vScBox .vsc-ref input{width:100%;box-sizing:border-box;padding:6px 7px;border:1px solid #e5d6d6;border-radius:8px;font:inherit;font-size:12.5px;background:#fff}
+#vScBox .vsc-add{border:2px dashed #e0b9b9;border-radius:12px;background:#fff7f5;color:#b42318;font-weight:800;cursor:pointer;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px}
+#vScBox .vsc-add big{font-size:26px;line-height:1}
 #vScBox .vsc-meta{font-size:12.5px;color:#6b5d5d;margin-top:6px;line-height:1.5}
 </style>
 <script id="vsc-script">
@@ -17011,7 +17040,45 @@ render();
  let last=null,busy=false;
  function save(){try{localStorage.setItem(LS,JSON.stringify({idea:$('vScIdea').value,out:$('vScOut').value,video:$('vScVideo').value,last}))}catch(_){}}
  try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){$('vScIdea').value=d.idea||'';if(d.out){$('vScOut').value=d.out;$('vScVideo').value=d.video||'';last=d.last||null;$('vScResult').style.display='block';meta();}}}catch(_){}
- function refCount(){try{return (window.vRefs||[]).filter(r=>r&&r.dataUrl).length}catch(_){return 0}}
+ const META_LS='ideco_vsc_refmeta_v1';
+ const TYPES={char:'👤 Nhân vật',product:'📦 Sản phẩm',scene:'🏞 Bối cảnh',style:'🎨 Phong cách'};
+ let refMeta=[];try{refMeta=JSON.parse(localStorage.getItem(META_LS)||'[]')}catch(_){}
+ function saveMeta(){try{localStorage.setItem(META_LS,JSON.stringify(refMeta))}catch(_){}}
+ function slots(){try{return typeof vRefs!=='undefined'?vRefs:(window.vRefs||[])}catch(_){return []}}
+ function metaAt(i){const m=refMeta[i]||{};return {type:TYPES[m.type]?m.type:'char',name:m.name||''}}
+ // Ảnh hợp lệ theo đúng thứ tự gửi model (Image1, Image2...): bỏ qua ô trống giống cách Dựng Video gửi ảnh.
+ function refEntries(){const out=[];slots().forEach((r,i)=>{if(r&&(r.dataUrl||r.uploadedUrl)&&out.length<5)out.push({r,slot:i,meta:metaAt(i)})});return out}
+ window.IDECO_VSC_REF_ROLES=()=>refEntries().map((e,n)=>({image:'Image'+(n+1),type:e.meta.type,name:e.meta.name}));
+ function roleText(e,n){const t={char:'nhân vật',product:'sản phẩm',scene:'bối cảnh',style:'phong cách tham khảo'}[e.meta.type];return 'Image'+(n+1)+' = '+t+(e.meta.name?' "'+e.meta.name+'"':'')}
+ function drawRefs(){
+  const g=$('vScRefGrid');if(!g)return;const sl=slots();g.innerHTML='';let filled=0;
+  sl.forEach((r,i)=>{if(!r||!(r.dataUrl||r.uploadedUrl))return;filled++;const m=metaAt(i);
+   const d=document.createElement('div');d.className='vsc-ref';
+   d.innerHTML='<div class="ph"><img alt=""><span class="no">Ảnh '+(i+1)+'</span><button type="button" class="x" title="Bỏ ảnh">×</button></div>'+
+    '<select>'+Object.keys(TYPES).map(k=>'<option value="'+k+'"'+(k===m.type?' selected':'')+'>'+TYPES[k]+'</option>').join('')+'</select>'+
+    '<input type="text" maxlength="60" placeholder="'+(m.type==='product'?'Tên sản phẩm, VD: Kem chống nắng UVS':m.type==='scene'?'VD: Tiệm bánh, văn phòng':m.type==='style'?'VD: tông màu, ánh sáng':'Tên/vai, VD: Tuấn – shipper')+'">';
+   d.querySelector('img').src=r.dataUrl||r.uploadedUrl;d.querySelector('input').value=m.name;
+   d.querySelector('select').onchange=e=>{refMeta[i]=Object.assign({},refMeta[i],{type:e.target.value});saveMeta();drawRefs()};
+   d.querySelector('input').oninput=e=>{refMeta[i]=Object.assign({},refMeta[i],{name:e.target.value});saveMeta()};
+   d.querySelector('.x').onclick=()=>{sl[i]=null;refMeta[i]=null;saveMeta();try{renderVSlots()}catch(_){drawRefs()}};
+   g.appendChild(d)});
+  if(filled<5){const a=document.createElement('button');a.type='button';a.className='vsc-add';a.innerHTML='<big>＋</big>'+(filled?'Thêm ảnh':'Đính kèm ảnh nhân vật / sản phẩm')+'<small style="font-weight:600;color:#8a6d6d">còn '+(5-filled)+' ô · chọn nhiều ảnh</small>';a.onclick=()=>{$('vScRefFile').value='';$('vScRefFile').click()};g.appendChild(a)}
+ }
+ $('vScRefFile').addEventListener('change',async e=>{
+  const files=[...(e.target.files||[])];if(!files.length)return;const sl=slots();let added=0,full=false;
+  for(const f of files){const i=sl.findIndex(x=>!x);if(i<0){full=true;break}
+   const dataUrl=await new Promise(ok=>{try{compressImage(f,1600,0.86,ok)}catch(_){ok(null)}});
+   if(!dataUrl){st('✕ Không đọc được ảnh '+(f.name||''),true);continue}
+   sl[i]={dataUrl,uploadedUrl:null};refMeta[i]={type:added===0&&!refEntries().length?'char':(refMeta[i]&&refMeta[i].type)||'char',name:''};added++;}
+  saveMeta();try{renderVSlots()}catch(_){drawRefs()}
+  st(added?('✓ Đã đính kèm '+added+' ảnh. Chọn loại (Nhân vật / Sản phẩm…) và ghi tên để AI soạn sát hơn.'+(full?' · Đã đủ 5 ô, ảnh còn lại bỏ qua.':'')):'✕ Đã đủ 5 ảnh tham chiếu.',!added);
+ });
+ // Đồng bộ khi ảnh thay đổi ở ô Ảnh 1–5 hoặc nạp từ tab khác.
+ try{const orig=renderVSlots;renderVSlots=function(){const r=orig.apply(this,arguments);try{drawRefs();meta()}catch(_){}return r};window.renderVSlots=renderVSlots}catch(_){}
+ setTimeout(drawRefs,0);
+ function refList(){return refEntries().map(e=>e.r)}
+ function refCount(){return refList().length}
+ function refFingerprint(){return refList().map(r=>String(r.uploadedUrl||r.dataUrl||'').slice(-40)).join('|')}
  function wantDur(){
   const v=$('vScDur').value;if(v!=='auto')return Number(v);
   const m=($('vScIdea').value.match(/(\d{1,3})\s*(?:s\b|giây|giay|sec|seconds?)/i));if(m)return Math.max(4,Math.min(60,Number(m[1])));
@@ -17033,7 +17100,14 @@ render();
   ending:{type:'string'},music:{type:'string'},look:{type:'string'},director_notes:{type:'string'},video_prompt:{type:'string'}}};
  async function post(url,body,key){const r=await fetch(url,{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});const raw=await r.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(_){}return {r,raw,data}}
  function textOf(data){const c=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;return Array.isArray(c)?c.map(x=>x.text||'').join(''):c}
- async function ask(messages,attempt=0){
+ function withImages(messages){
+  const refs=$('vScUseRefs').checked?refList():[];if(!refs.length)return messages;
+  return messages.map(m=>{if(m.role!=='user')return m;const parts=[{type:'text',text:m.content}];
+   refEntries().forEach((e,i)=>{parts.push({type:'text',text:roleText(e,i)+':'});parts.push({type:'image_url',image_url:{url:e.r.dataUrl||e.r.uploadedUrl}})});
+   return {role:'user',content:parts}});
+ }
+ async function ask(messages0,attempt=0,noImg=false){
+  const messages=noImg?messages0:withImages(messages0);
   const effort=($('vScEffort')||{}).value==='high'?'high':'xhigh';
   const neonKey=(typeof GEMINI_API_KEY!=='undefined'&&GEMINI_API_KEY)||API_KEY;
   let res;
@@ -17041,14 +17115,16 @@ render();
    // 1) Gemini 4 Neon (chuyên nghiệp) + JSON schema; nếu Kie không nhận response_format thì gửi lại không schema.
    res=await post(NEON_URL,{model:'gemini-4-neon-openai',messages,stream:false,reasoning_effort:effort,include_thoughts:false,response_format:{type:'json_schema',json_schema:{name:'screenplay',strict:true,schema:SCHEMA}}},neonKey);
    if(res.r.status===400)res=await post(NEON_URL,{model:'gemini-4-neon-openai',messages,stream:false,reasoning_effort:effort,include_thoughts:false},neonKey);
+   if(res.r.status===400&&!noImg&&messages!==messages0){st('Model không nhận ảnh trực tiếp · soạn theo thứ tự Image1, Image2...');return ask(messages0,attempt,true)}
    if((res.r.status===401||res.r.status===403)&&neonKey!==API_KEY)res=await post(NEON_URL,{model:'gemini-4-neon-openai',messages,stream:false,reasoning_effort:effort,include_thoughts:false},API_KEY);
-  }catch(e){if(attempt<2){st('Mạng chập chờn · đang kết nối lại Gemini 4 Neon ('+(attempt+2)+'/3)...');await new Promise(o=>setTimeout(o,1500*(attempt+1)));return ask(messages,attempt+1)}throw Error('Không kết nối được Gemini 4 Neon (Kie). Kiểm tra mạng rồi thử lại.')}
+  }catch(e){if(attempt<2){st('Mạng chập chờn · đang kết nối lại Gemini 4 Neon ('+(attempt+2)+'/3)...');await new Promise(o=>setTimeout(o,1500*(attempt+1)));return ask(messages0,attempt+1,noImg)}throw Error('Không kết nối được Gemini 4 Neon (Kie). Kiểm tra mạng rồi thử lại.')}
   if(res.r.ok){const t=textOf(res.data);if(t){$('vScEngine').textContent='Gemini 4 Neon · '+(effort==='xhigh'?'suy nghĩ rất cao':'suy nghĩ cao')+' · cùng API Kie';return t}}
-  if([429,500,502,503,504].includes(res.r.status)&&attempt<2){st('Gemini 4 Neon đang bận ('+res.r.status+') · tự thử lại...');await new Promise(o=>setTimeout(o,2000*(attempt+1)));return ask(messages,attempt+1)}
+  if([429,500,502,503,504].includes(res.r.status)&&attempt<2){st('Gemini 4 Neon đang bận ('+res.r.status+') · tự thử lại...');await new Promise(o=>setTimeout(o,2000*(attempt+1)));return ask(messages0,attempt+1,noImg)}
   // 2) Dự phòng: Gemini 3.8 Flash (endpoint cũ của tab Kịch Bản)
   const why=res.r.ok?'trả về rỗng':(res.r.status+': '+String((res.data.error&&(res.data.error.message||res.data.error.code))||res.data.msg||res.data.message||res.raw||'').slice(0,140));
   st('Gemini 4 Neon chưa dùng được ('+why+') · chuyển sang Gemini 3.8 Flash dự phòng...',true);
-  const fb=await post(GEMINI_API_BASE+'/chat/completions',{model:'gemini-3-8-flash',messages,stream:false,reasoning_effort:'high',include_thoughts:false},GEMINI_API_KEY);
+  let fb=await post(GEMINI_API_BASE+'/chat/completions',{model:'gemini-3-8-flash',messages,stream:false,reasoning_effort:'high',include_thoughts:false},GEMINI_API_KEY);
+  if(fb.r.status===400&&messages!==messages0)fb=await post(GEMINI_API_BASE+'/chat/completions',{model:'gemini-3-8-flash',messages:messages0,stream:false,reasoning_effort:'high',include_thoughts:false},GEMINI_API_KEY);
   if(!fb.r.ok)throw Error('AI lỗi · Gemini 4 Neon: '+why+' · Gemini 3.8 Flash: '+fb.r.status);
   const t=textOf(fb.data);if(!t)throw Error('AI trả về rỗng');$('vScEngine').textContent='Gemini 3.8 Flash (dự phòng) · cùng API Kie';return t;
  }
@@ -17073,6 +17149,8 @@ render();
   let tip='⏱ '+d+' giây · prompt '+n+' ký tự';
   if(d>30)tip+=' · 45s nên dùng 🌈 HappyWan (1 video tới 45s) — khi chèn, app tự chọn HappyWan nếu model hiện tại không đủ dài.';
   else if(d>15)tip+=' · 30s: HappyWan, Seedance 2.5 Flash, Wan 3.0 hoặc Grok 30s.';
+  const now=refCount();
+  if(now&&(!last.refsUsed||last.refsFp!==refFingerprint()))tip+=' · ⚠ Ảnh tham chiếu đã thay đổi sau khi soạn: bấm ↺ Soạn lại để AI nhìn ảnh và phân vai đúng người (khi chèn, app vẫn tự gắn Image1, Image2… vào prompt).';
   if(last.refsUsed)tip+=' · Nhớ giữ ảnh nhân vật ở Ảnh 1'+(last.refsUsed>1?'–Ảnh '+last.refsUsed:'')+' đúng thứ tự.';
   $('vScMeta').textContent=tip;
  }
@@ -17091,7 +17169,8 @@ render();
    'USER IDEA (Vietnamese): '+idea,
    'TARGET DURATION: exactly '+dur+' seconds. Split into '+shots+' shots whose time ranges cover 0-'+dur+'s with no gaps.',
    genre?'GENRE: '+genre:'', style?'VISUAL STYLE: '+style:'', chars?'NUMBER OF CHARACTERS: '+chars:'',
-   refs?('The user has '+refs+' reference image(s) loaded in order. Character 1 = Image1'+(refs>1?', Character 2 = Image2':'')+(refs>2?', etc.':'')+'. In video_prompt refer to them as "the character from Image1" etc. and do NOT describe their face differently from the image; describe outfit/role only if needed.'):'No reference images: describe each character\'s look (age, hair, outfit) clearly and keep it identical in every shot.',
+   refs?('REFERENCE ROLES: '+refEntries().map(roleText).join('; ')+'. Characters: cast the story around the real people shown, describe them exactly as seen (gender, age, hair, outfit) and never invent a different face. Products: feature each product accurately — same shape, colors, packaging and label/brand as in the image — with at least one clear hero shot and natural use in the story; never redesign the packaging or invent a different brand. Scene/style images: set the location / look to match them. '):'',
+   refs?('The '+refs+' reference image(s) are attached in order (Image1'+(refs>1?'…Image'+refs:'')+'). LOOK at them: cast the story around the real people shown (gender, age, look, outfit) and give each a role that fits. In "characters" set ref to the matching ImageN. In video_prompt, introduce each one ONCE as e.g. "the man from Image1" / "the woman from Image2" and keep calling them that; never describe a different face or hairstyle than the image. ' + 'Character 1 = Image1'+(refs>1?', Character 2 = Image2':'')+(refs>2?', etc.':'')+'. In video_prompt refer to them as "the character from Image1" etc. and do NOT describe their face differently from the image; describe outfit/role only if needed.'):'No reference images: describe each character\'s look (age, hair, outfit) clearly and keep it identical in every shot.',
    langRule,
    'Quality bar: this must read like a professional short-film script a studio would greenlight — original premise (avoid clichés), a memorable final beat, and visual gags or moments that an AI video model can actually render (no tiny text, no complex hand interactions, max '+(chars||'2-3')+' characters on screen).',
    'beats: 4-6 items (Hook, Setup, Escalation, Turn, Payoff/Button…) with time ranges and purpose in Vietnamese.',
@@ -17109,7 +17188,7 @@ render();
    for(let t=0;t<2&&!j;t++){try{j=extractJSON(await ask([{role:'system',content:sys},{role:'user',content:user}]))}catch(e){err=e;if(t===0)st('AI trả về sai định dạng · đang yêu cầu soạn lại...')}}
    if(!j)throw err||Error('AI không soạn được kịch bản');
    if(!j.video_prompt)throw Error('Thiếu prompt video trong kết quả AI');
-   j.duration=Number(j.duration)||dur;last={duration:j.duration,refsUsed:refs,title:j.title||''};
+   j.duration=Number(j.duration)||dur;last={duration:j.duration,refsUsed:refs,refsFp:refs?refFingerprint():'',title:j.title||'',cast:(j.characters||[]).map((c,i)=>({name:c.name||('Nhân vật '+(i+1)),ref:c.ref||''}))};
    $('vScOut').value=render(j);$('vScVideo').value=String(j.video_prompt).trim();
    $('vScResult').style.display='block';meta();save();
    st('✓ Đã soạn xong “'+(j.title||'kịch bản')+'”. Đọc lại, sửa nếu cần rồi bấm ➡ CHÈN KỊCH BẢN VÀO DỰNG VIDEO.');
@@ -17129,7 +17208,16 @@ render();
   else if(model&&d>15&&!['happywan','seedance25flash','wan30','grok15'].includes(model.value)){
    const want=[...model.options].some(o=>o.value==='happywan')?'happywan':null;if(want){model.value=want;model.dispatchEvent(new Event('change',{bubbles:true}));note=' · đã chuyển sang 🌈 HappyWan cho video '+d+' giây';}}
   const got=setDur(d);
-  const box=$('vPrompt');box.value=vp;box.dispatchEvent(new Event('input',{bubbles:true}));
+  // Gắn vai ↔ ảnh tham chiếu để model video dùng đúng người trong ảnh (kể cả khi ảnh được nạp sau khi soạn).
+  let finalPrompt=vp;const nRef=refCount();
+  if(nRef){
+   const cast=(last&&last.cast&&last.cast.length?last.cast:[]);const ents=refEntries();let ci=0;
+   const pairs=ents.map((e,i)=>{const im='Image'+(i+1);if(e.meta.type==='product')return (e.meta.name||'The product')+' = the exact product in '+im+' (same shape, colors, packaging and label)';if(e.meta.type==='scene')return 'Location = the place in '+im;if(e.meta.type==='style')return 'Visual style/color grade = '+im;const c=cast.filter(x=>!x.ref||/image/i.test(x.ref))[ci++];return (e.meta.name||(c?c.name:'Character '+ci))+' = the exact person in '+im});
+   const bind='REFERENCES: '+pairs.join('; ')+'. Keep each person\'s exact face, hairstyle, skin tone and outfit, and each product\'s exact packaging, in every shot; if any text below describes them differently, follow the images.';
+   if(!/Image1/i.test(vp)||!last||last.refsFp!==refFingerprint())finalPrompt=bind+'\n'+vp;
+   if(!last||!last.refsUsed)note+=' · ⚠ kịch bản soạn trước khi có ảnh — đã tự gắn '+nRef+' ảnh vào vai; bấm ↺ Soạn lại để AI phân vai theo ảnh tốt hơn';
+  }
+  const box=$('vPrompt');box.value=finalPrompt;box.dispatchEvent(new Event('input',{bubbles:true}));
   save();
   st('✓ Đã chèn kịch bản vào “Mô tả video cần tạo” · thời lượng '+got+' giây'+note+'. Kiểm tra ảnh nhân vật rồi bấm DỰNG VIDEO.');
   try{toast('Đã chèn kịch bản vào Dựng Video')}catch(_){}
