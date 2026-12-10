@@ -1709,6 +1709,29 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
 
   <!-- ===== TAB DỰNG VIDEO ===== -->
   <div id="tabVid" style="display:none">
+    <div class="sec" id="vScBox">
+      <div class="vsc-head"><span class="vsc-title">🎬 Ý tưởng kịch bản · AI soạn</span><span class="vsc-sub" id="vScEngine">Gemini 4 Neon · biên kịch chuyên nghiệp · cùng API Kie</span></div>
+      <textarea id="vScIdea" placeholder="VD: Tạo kịch bản 45s phim hài hước với 2 nhân vật: anh shipper vụng về và cô chủ tiệm bánh khó tính. Phong cách movies Hollywood, có tình huống bất ngờ ở cuối."></textarea>
+      <div class="vsc-grid">
+        <label>Thời lượng<select id="vScDur"><option value="auto">Theo ý tưởng / ô Thời lượng</option><option value="6">6 giây</option><option value="10">10 giây</option><option value="15">15 giây</option><option value="30">30 giây</option><option value="45">45 giây</option></select></label>
+        <label>Thể loại<select id="vScGenre"><option value="">Theo ý tưởng</option><option>Hài hước</option><option>Hành động</option><option>Tình cảm lãng mạn</option><option>Phiêu lưu</option><option>Kinh dị nhẹ / hồi hộp</option><option>Cảm động / gia đình</option><option>Quảng cáo sản phẩm (TVC)</option><option>Khoa học viễn tưởng</option></select></label>
+        <label>Phong cách<select id="vScStyle"><option value="">Theo ý tưởng</option><option>Phim điện ảnh Hollywood</option><option>Phim Hàn Quốc</option><option>Hoạt hình 3D kiểu Pixar</option><option>Anime Nhật Bản</option><option>Phim Việt Nam đời thường</option><option>TVC quảng cáo cao cấp</option><option>Phim tài liệu</option><option>Vlog / TikTok</option></select></label>
+        <label>Số nhân vật<select id="vScChars"><option value="">Theo ý tưởng</option><option value="1">1 nhân vật</option><option value="2">2 nhân vật</option><option value="3">3 nhân vật</option><option value="4">4 nhân vật</option></select></label>
+        <label>Lời thoại<select id="vScLang"><option value="vi">Tiếng Việt</option><option value="en">Tiếng Anh</option><option value="none">Không thoại (chỉ hình + nhạc)</option></select></label>
+        <label>Mức suy nghĩ AI<select id="vScEffort"><option value="high">Cao · nhanh hơn</option><option value="xhigh" selected>Rất cao · chuyên nghiệp nhất</option></select></label>
+        <label class="vsc-check"><input type="checkbox" id="vScUseRefs" checked> Nhân vật theo ảnh tham chiếu (Ảnh 1, Ảnh 2…)</label>
+      </div>
+      <div class="vsc-btns"><button type="button" id="vScGo" class="vsc-primary">✨ TẠO KỊCH BẢN AI</button><button type="button" id="vScClear">Xóa</button></div>
+      <div id="vScStatus" class="vsc-status"></div>
+      <div id="vScResult" style="display:none">
+        <label class="lbl" style="margin-top:10px">📜 Kịch bản (có thể sửa trực tiếp)</label>
+        <textarea id="vScOut" class="vsc-out"></textarea>
+        <label class="lbl" style="margin-top:8px">🎥 Prompt dựng video (AI tối ưu cho model · có thể sửa)</label>
+        <textarea id="vScVideo" class="vsc-video"></textarea>
+        <div class="vsc-meta" id="vScMeta"></div>
+        <div class="vsc-btns"><button type="button" id="vScInsert" class="vsc-insert">➡ CHÈN KỊCH BẢN VÀO DỰNG VIDEO</button><button type="button" id="vScCopy">📋 Copy kịch bản</button><button type="button" id="vScAgain">↺ Soạn lại</button></div>
+      </div>
+    </div>
     <div class="sec vid-block-prompt">
       <label class="lbl">Mô tả video cần tạo</label>
       <textarea id="vPrompt" placeholder="VD: Nhân vật trong ảnh mỉm cười, quay nhẹ đầu, ánh sáng studio, camera zoom chậm vào sản phẩm..."></textarea>
@@ -16954,6 +16977,168 @@ render();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
  setTimeout(init,1200);
+})();
+</script>
+
+<style id="vsc-css">
+#vScBox{border:1.5px solid #e9c3c3;background:linear-gradient(180deg,#fff8f6,#fff);border-radius:16px}
+#vScBox .vsc-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#vScBox .vsc-title{font-weight:900;font-size:16px;color:#b42318}
+#vScBox .vsc-sub{font-size:12px;color:#8a6d6d}
+#vScBox textarea{width:100%;box-sizing:border-box;border:1px solid #e5d6d6;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;background:#fff;resize:vertical}
+#vScIdea{min-height:84px}
+#vScBox .vsc-out{min-height:260px;font-size:13.5px;line-height:1.55}
+#vScBox .vsc-video{min-height:130px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;background:#fbfbfd}
+#vScBox .vsc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+#vScBox .vsc-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#6b4f4f}
+#vScBox .vsc-grid select{padding:8px;border:1px solid #e5d6d6;border-radius:10px;background:#fff;font:inherit;font-size:13px}
+#vScBox .vsc-grid .vsc-check{flex-direction:row;align-items:center;font-weight:600;grid-column:1/-1}
+#vScBox .vsc-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#vScBox .vsc-btns button{padding:10px 14px;border-radius:11px;border:1px solid #e0caca;background:#fff;font-weight:800;cursor:pointer;font-size:14px}
+#vScBox .vsc-primary{background:#e8402a!important;color:#fff;border-color:#e8402a!important;flex:1;min-width:200px}
+#vScBox .vsc-insert{background:#1f6f43!important;color:#fff;border-color:#1f6f43!important;flex:1;min-width:220px}
+#vScBox button:disabled{opacity:.55;cursor:wait}
+#vScBox .vsc-status{font-size:13px;margin-top:8px;color:#5b4a4a;min-height:1em}
+#vScBox .vsc-meta{font-size:12.5px;color:#6b5d5d;margin-top:6px;line-height:1.5}
+</style>
+<script id="vsc-script">
+/* KỊCH BẢN AI cho tab Dựng Video: ý tưởng → Gemini 3.8 Flash (Kie) soạn kịch bản + prompt video → chèn vào ô Mô tả video. */
+(function(){
+ const $=id=>document.getElementById(id);
+ if(!$('vScBox'))return;
+ const LS='ideco_vsc_v1';
+ const st=(t,err)=>{const e=$('vScStatus');e.textContent=t;e.style.color=err?'#b42318':'#5b4a4a'};
+ let last=null,busy=false;
+ function save(){try{localStorage.setItem(LS,JSON.stringify({idea:$('vScIdea').value,out:$('vScOut').value,video:$('vScVideo').value,last}))}catch(_){}}
+ try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){$('vScIdea').value=d.idea||'';if(d.out){$('vScOut').value=d.out;$('vScVideo').value=d.video||'';last=d.last||null;$('vScResult').style.display='block';meta();}}}catch(_){}
+ function refCount(){try{return (window.vRefs||[]).filter(r=>r&&r.dataUrl).length}catch(_){return 0}}
+ function wantDur(){
+  const v=$('vScDur').value;if(v!=='auto')return Number(v);
+  const m=($('vScIdea').value.match(/(\d{1,3})\s*(?:s\b|giây|giay|sec|seconds?)/i));if(m)return Math.max(4,Math.min(60,Number(m[1])));
+  return Number(($('vDur')||{}).value)||10;
+ }
+ function engineName(){const sel=$('vModel');if(!sel)return '';const o=sel.options[sel.selectedIndex];return o?o.textContent.trim():''}
+ function extractJSON(txt){
+  txt=String(txt||'').replace(/^﻿/,'').trim();
+  const fence=txt.match(/```(?:json)?\s*([\s\S]*?)```/i);if(fence)txt=fence[1].trim();
+  const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<=a)throw Error('AI không trả về JSON hợp lệ');
+  return JSON.parse(txt.slice(a,b+1));
+ }
+ const NEON_URL='https://api.kie.ai/gemini-4-neon-openai/v1/chat/completions';
+ const SCHEMA={type:'object',additionalProperties:false,required:['title','duration','genre','style','logline','theme','characters','beats','scenes','ending','music','video_prompt'],properties:{
+  title:{type:'string'},duration:{type:'number'},genre:{type:'string'},style:{type:'string'},logline:{type:'string'},theme:{type:'string'},
+  characters:{type:'array',items:{type:'object',additionalProperties:false,required:['name','ref','look','personality','want'],properties:{name:{type:'string'},ref:{type:'string'},look:{type:'string'},personality:{type:'string'},want:{type:'string'}}}},
+  beats:{type:'array',items:{type:'object',additionalProperties:false,required:['beat','time','purpose'],properties:{beat:{type:'string'},time:{type:'string'},purpose:{type:'string'}}}},
+  scenes:{type:'array',items:{type:'object',additionalProperties:false,required:['time','shot','camera','setting','action','dialogue','sound','emotion'],properties:{time:{type:'string'},shot:{type:'string'},camera:{type:'string'},setting:{type:'string'},action:{type:'string'},dialogue:{type:'string'},sound:{type:'string'},emotion:{type:'string'}}}},
+  ending:{type:'string'},music:{type:'string'},look:{type:'string'},director_notes:{type:'string'},video_prompt:{type:'string'}}};
+ async function post(url,body,key){const r=await fetch(url,{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});const raw=await r.text();let data={};try{data=raw?JSON.parse(raw):{}}catch(_){}return {r,raw,data}}
+ function textOf(data){const c=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;return Array.isArray(c)?c.map(x=>x.text||'').join(''):c}
+ async function ask(messages,attempt=0){
+  const effort=($('vScEffort')||{}).value==='high'?'high':'xhigh';
+  const neonKey=(typeof GEMINI_API_KEY!=='undefined'&&GEMINI_API_KEY)||API_KEY;
+  let res;
+  try{
+   // 1) Gemini 4 Neon (chuyên nghiệp) + JSON schema; nếu Kie không nhận response_format thì gửi lại không schema.
+   res=await post(NEON_URL,{model:'gemini-4-neon-openai',messages,stream:false,reasoning_effort:effort,include_thoughts:false,response_format:{type:'json_schema',json_schema:{name:'screenplay',strict:true,schema:SCHEMA}}},neonKey);
+   if(res.r.status===400)res=await post(NEON_URL,{model:'gemini-4-neon-openai',messages,stream:false,reasoning_effort:effort,include_thoughts:false},neonKey);
+   if((res.r.status===401||res.r.status===403)&&neonKey!==API_KEY)res=await post(NEON_URL,{model:'gemini-4-neon-openai',messages,stream:false,reasoning_effort:effort,include_thoughts:false},API_KEY);
+  }catch(e){if(attempt<2){st('Mạng chập chờn · đang kết nối lại Gemini 4 Neon ('+(attempt+2)+'/3)...');await new Promise(o=>setTimeout(o,1500*(attempt+1)));return ask(messages,attempt+1)}throw Error('Không kết nối được Gemini 4 Neon (Kie). Kiểm tra mạng rồi thử lại.')}
+  if(res.r.ok){const t=textOf(res.data);if(t){$('vScEngine').textContent='Gemini 4 Neon · '+(effort==='xhigh'?'suy nghĩ rất cao':'suy nghĩ cao')+' · cùng API Kie';return t}}
+  if([429,500,502,503,504].includes(res.r.status)&&attempt<2){st('Gemini 4 Neon đang bận ('+res.r.status+') · tự thử lại...');await new Promise(o=>setTimeout(o,2000*(attempt+1)));return ask(messages,attempt+1)}
+  // 2) Dự phòng: Gemini 3.8 Flash (endpoint cũ của tab Kịch Bản)
+  const why=res.r.ok?'trả về rỗng':(res.r.status+': '+String((res.data.error&&(res.data.error.message||res.data.error.code))||res.data.msg||res.data.message||res.raw||'').slice(0,140));
+  st('Gemini 4 Neon chưa dùng được ('+why+') · chuyển sang Gemini 3.8 Flash dự phòng...',true);
+  const fb=await post(GEMINI_API_BASE+'/chat/completions',{model:'gemini-3-8-flash',messages,stream:false,reasoning_effort:'high',include_thoughts:false},GEMINI_API_KEY);
+  if(!fb.r.ok)throw Error('AI lỗi · Gemini 4 Neon: '+why+' · Gemini 3.8 Flash: '+fb.r.status);
+  const t=textOf(fb.data);if(!t)throw Error('AI trả về rỗng');$('vScEngine').textContent='Gemini 3.8 Flash (dự phòng) · cùng API Kie';return t;
+ }
+ function render(j){
+  const L=[];
+  L.push('🎬 '+(j.title||'Kịch bản')+(j.duration?'  ·  '+j.duration+' giây':''));
+  if(j.genre||j.style)L.push('Thể loại: '+[j.genre,j.style].filter(Boolean).join(' · '));
+  if(j.logline)L.push('Tóm tắt: '+j.logline);
+  if(j.theme)L.push('Thông điệp: '+j.theme);
+  if(Array.isArray(j.characters)&&j.characters.length){L.push('');L.push('👥 NHÂN VẬT');j.characters.forEach((c,i)=>{L.push('• '+(c.name||('Nhân vật '+(i+1)))+(c.ref?' ['+c.ref+']':'')+': '+[c.look||c.description,c.personality].filter(Boolean).join(' · '));if(c.want)L.push('   Mong muốn: '+c.want)})}
+  if(Array.isArray(j.beats)&&j.beats.length){L.push('');L.push('📐 CẤU TRÚC (BEAT)');j.beats.forEach(b=>L.push('• '+(b.time?b.time+' · ':'')+(b.beat||'')+(b.purpose?' — '+b.purpose:'')))}
+  if(Array.isArray(j.scenes)&&j.scenes.length){L.push('');L.push('🎞 PHÂN CẢNH');j.scenes.forEach((sc,i)=>{L.push('');L.push('CẢNH '+(i+1)+' · '+(sc.time||'')+(sc.shot?' · '+sc.shot:''));if(sc.camera)L.push('Máy quay: '+sc.camera);if(sc.setting)L.push('Bối cảnh: '+sc.setting);if(sc.emotion)L.push('Cảm xúc: '+sc.emotion);if(sc.action)L.push('Hành động: '+sc.action);if(sc.dialogue)L.push('Thoại: '+sc.dialogue);if(sc.sound)L.push('Âm thanh: '+sc.sound)})}
+  if(j.ending)L.push('','🎯 Kết: '+j.ending);
+  if(j.music)L.push('🎵 Nhạc/âm thanh: '+j.music);
+  if(j.look)L.push('🎨 Màu sắc & ánh sáng: '+j.look);
+  if(j.director_notes)L.push('🎬 Ghi chú đạo diễn: '+j.director_notes);
+  return L.join('\n');
+ }
+ function meta(){
+  if(!last){$('vScMeta').textContent='';return}
+  const d=last.duration||wantDur(),n=($('vScVideo').value||'').length;
+  let tip='⏱ '+d+' giây · prompt '+n+' ký tự';
+  if(d>30)tip+=' · 45s nên dùng 🌈 HappyWan (1 video tới 45s) — khi chèn, app tự chọn HappyWan nếu model hiện tại không đủ dài.';
+  else if(d>15)tip+=' · 30s: HappyWan, Seedance 2.5 Flash, Wan 3.0 hoặc Grok 30s.';
+  if(last.refsUsed)tip+=' · Nhớ giữ ảnh nhân vật ở Ảnh 1'+(last.refsUsed>1?'–Ảnh '+last.refsUsed:'')+' đúng thứ tự.';
+  $('vScMeta').textContent=tip;
+ }
+ async function generate(){
+  if(busy)return;const idea=$('vScIdea').value.trim();if(!idea){st('✕ Nhập ý tưởng kịch bản trước.',true);$('vScIdea').focus();return}
+  const dur=wantDur(),genre=$('vScGenre').value,style=$('vScStyle').value,chars=$('vScChars').value,lang=$('vScLang').value;
+  const refs=$('vScUseRefs').checked?refCount():0;
+  const shots=dur<=6?'1-2':dur<=10?'2-3':dur<=15?'3-4':dur<=30?'5-7':'7-10';
+  const langRule=lang==='none'?'No spoken dialogue at all; tell the story with action, expressions, sound effects and music. Put "" for dialogue.':
+   'All spoken dialogue must be written in '+(lang==='en'?'English':'natural, everyday Vietnamese (tiếng Việt có dấu)')+', short lines that fit the time slot (about 2.5 words per second max).';
+  const sys=['You are a senior Hollywood screenwriter, script doctor and director of photography who also engineers prompts for AI video models (HappyWan, Seedance, Grok Imagine, Wan, Hailuo).',
+   'You write tight micro-films for ONE continuous AI generation. Craft rules: hook in the first 2 seconds; clear want/obstacle for each character; setup → escalation → turn/twist → button (final laugh or emotional beat); show, don\'t tell; every shot moves the story; dialogue is short, specific, in character and speakable in the time slot; comedy comes from situation, timing, contrast and reaction shots (never from insulting groups, no vulgarity).',
+   'Cinematography: choose shot size, lens (e.g. 35mm, 50mm, 85mm), camera movement (dolly in, whip pan, handheld, crane), lighting and color grade that fit the genre; keep screen direction and continuity of characters, wardrobe, props and location across shots.',
+   'Output ONE JSON object only (no markdown), matching the requested keys.'].join(' ');
+  const user=[
+   'USER IDEA (Vietnamese): '+idea,
+   'TARGET DURATION: exactly '+dur+' seconds. Split into '+shots+' shots whose time ranges cover 0-'+dur+'s with no gaps.',
+   genre?'GENRE: '+genre:'', style?'VISUAL STYLE: '+style:'', chars?'NUMBER OF CHARACTERS: '+chars:'',
+   refs?('The user has '+refs+' reference image(s) loaded in order. Character 1 = Image1'+(refs>1?', Character 2 = Image2':'')+(refs>2?', etc.':'')+'. In video_prompt refer to them as "the character from Image1" etc. and do NOT describe their face differently from the image; describe outfit/role only if needed.'):'No reference images: describe each character\'s look (age, hair, outfit) clearly and keep it identical in every shot.',
+   langRule,
+   'Quality bar: this must read like a professional short-film script a studio would greenlight — original premise (avoid clichés), a memorable final beat, and visual gags or moments that an AI video model can actually render (no tiny text, no complex hand interactions, max '+(chars||'2-3')+' characters on screen).',
+   'beats: 4-6 items (Hook, Setup, Escalation, Turn, Payoff/Button…) with time ranges and purpose in Vietnamese.',
+   'Return JSON with keys:',
+   '{"title":"Vietnamese title","duration":'+dur+',"genre":"...","style":"...","logline":"1-2 câu tiếng Việt","characters":[{"name":"...","ref":"Image1 or empty","look":"Vietnamese: age, hair, outfit (or as in image)","personality":"Vietnamese","want":"what they want in this story"}],',
+   '"theme":"thông điệp 1 câu","beats":[{"beat":"Hook","time":"0-2s","purpose":"..."}],',
+   '"scenes":[{"time":"0-5s","shot":"Vietnamese shot size e.g. Cận cảnh","camera":"Vietnamese: lens + movement e.g. 35mm, dolly chậm vào","setting":"Vietnamese","action":"Vietnamese, vivid and specific","dialogue":"Tên: \\"câu thoại\\" (or empty)","sound":"SFX/music cue in Vietnamese","emotion":"cảm xúc chủ đạo"}],',
+   '"look":"Vietnamese: color grade, lighting, film texture","director_notes":"Vietnamese: 2-3 tips for generating/using this video",',
+   '"ending":"Vietnamese payoff","music":"Vietnamese music direction",',
+   '"video_prompt":"ONE English prompt for the video model, max 1800 characters, written as a timed shot list: [0-5s] ... [5-10s] ... . Each shot: camera move, subject action, expressions, lighting, setting. Keep characters, wardrobe and location consistent. Put spoken lines in the target language inside double quotes with the speaker, e.g. The man says: \\"...\\". Start with one line describing overall style (e.g. Hollywood cinematic comedy, 35mm, warm lighting). No on-screen text or subtitles."}'
+  ].filter(Boolean).join('\n');
+  busy=true;$('vScGo').disabled=true;$('vScAgain').disabled=true;st('✍ AI đang soạn kịch bản '+dur+' giây...');
+  try{
+   let j=null,err=null;
+   for(let t=0;t<2&&!j;t++){try{j=extractJSON(await ask([{role:'system',content:sys},{role:'user',content:user}]))}catch(e){err=e;if(t===0)st('AI trả về sai định dạng · đang yêu cầu soạn lại...')}}
+   if(!j)throw err||Error('AI không soạn được kịch bản');
+   if(!j.video_prompt)throw Error('Thiếu prompt video trong kết quả AI');
+   j.duration=Number(j.duration)||dur;last={duration:j.duration,refsUsed:refs,title:j.title||''};
+   $('vScOut').value=render(j);$('vScVideo').value=String(j.video_prompt).trim();
+   $('vScResult').style.display='block';meta();save();
+   st('✓ Đã soạn xong “'+(j.title||'kịch bản')+'”. Đọc lại, sửa nếu cần rồi bấm ➡ CHÈN KỊCH BẢN VÀO DỰNG VIDEO.');
+   $('vScResult').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){st('✕ '+(e.message||e),true)}
+  finally{busy=false;$('vScGo').disabled=false;$('vScAgain').disabled=false}
+ }
+ function setDur(d){
+  const sel=$('vDur');if(!sel)return d;
+  const opts=[...sel.options].filter(o=>!o.disabled).map(o=>Number(o.value)).sort((a,b)=>a-b);
+  let pick=opts.find(v=>v>=d)||opts[opts.length-1];sel.value=String(pick);sel.dispatchEvent(new Event('change',{bubbles:true}));return pick;
+ }
+ function insert(){
+  const vp=$('vScVideo').value.trim();if(!vp){st('✕ Chưa có prompt video. Bấm ✨ TẠO KỊCH BẢN AI trước.',true);return}
+  const d=(last&&last.duration)||wantDur();const model=$('vModel');let note='';
+  if(model&&d>30&&model.value!=='happywan'){model.value='happywan';model.dispatchEvent(new Event('change',{bubbles:true}));note=' · đã chuyển model sang 🌈 HappyWan để tạo 1 video '+d+' giây';}
+  else if(model&&d>15&&!['happywan','seedance25flash','wan30','grok15'].includes(model.value)){
+   const want=[...model.options].some(o=>o.value==='happywan')?'happywan':null;if(want){model.value=want;model.dispatchEvent(new Event('change',{bubbles:true}));note=' · đã chuyển sang 🌈 HappyWan cho video '+d+' giây';}}
+  const got=setDur(d);
+  const box=$('vPrompt');box.value=vp;box.dispatchEvent(new Event('input',{bubbles:true}));
+  save();
+  st('✓ Đã chèn kịch bản vào “Mô tả video cần tạo” · thời lượng '+got+' giây'+note+'. Kiểm tra ảnh nhân vật rồi bấm DỰNG VIDEO.');
+  try{toast('Đã chèn kịch bản vào Dựng Video')}catch(_){}
+  box.scrollIntoView({behavior:'smooth',block:'center'});box.style.boxShadow='0 0 0 3px #1f6f43';setTimeout(()=>box.style.boxShadow='',1800);
+ }
+ $('vScGo').onclick=generate;$('vScAgain').onclick=generate;$('vScInsert').onclick=insert;
+ $('vScCopy').onclick=async()=>{const t=$('vScOut').value+'\n\n--- PROMPT VIDEO ---\n'+$('vScVideo').value;try{await navigator.clipboard.writeText(t);st('✓ Đã copy kịch bản + prompt.')}catch(_){$('vScOut').select();document.execCommand('copy');st('✓ Đã copy kịch bản.')}};
+ $('vScClear').onclick=()=>{$('vScIdea').value='';$('vScOut').value='';$('vScVideo').value='';last=null;$('vScResult').style.display='none';st('');save()};
+ ['vScIdea','vScOut','vScVideo'].forEach(id=>$(id).addEventListener('input',()=>{save();if(id==='vScVideo')meta()}));
 })();
 </script>
 </body>
