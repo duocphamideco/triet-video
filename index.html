@@ -17229,6 +17229,325 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
  ['vScIdea','vScOut','vScVideo'].forEach(id=>$(id).addEventListener('input',()=>{save();if(id==='vScVideo')meta()}));
 })();
 </script>
+
+<style id="dub-css">
+#tabDub{max-width:1180px;margin:0 auto;padding:6px 4px 40px}
+#tabDub .dub-hero{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:4px 0 12px}
+#tabDub .dub-hero small{letter-spacing:.14em;color:#8a6d6d;font-weight:700;font-size:11px}
+#tabDub .dub-hero h2{margin:2px 0 4px;font-size:24px;color:#1f2937}
+#tabDub .dub-hero p{margin:0;color:#6b5d5d;font-size:13.5px}
+#tabDub .dub-sw{display:flex;gap:6px;background:#f3eded;padding:5px;border-radius:14px;margin-bottom:12px;flex-wrap:wrap}
+#tabDub .dub-sw button{flex:1;min-width:200px;border:0;background:transparent;padding:11px 14px;border-radius:10px;font-weight:900;font-size:14.5px;color:#6b4f4f;cursor:pointer}
+#tabDub .dub-sw button.on{background:#e8402a;color:#fff;box-shadow:0 4px 14px #e8402a40}
+#tabDub .dub-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px;align-items:start}
+@media(max-width:960px){#tabDub .dub-grid{grid-template-columns:1fr}#tabDub .dub-sw button{min-width:140px}}
+#tabDub .dub-card{background:#fff;border:1px solid #eadede;border-radius:16px;padding:14px;box-shadow:0 2px 10px #0000000a}
+#tabDub .dub-card h3{margin:0 0 10px;font-size:16px;color:#8a2a1c}
+#tabDub label.dl{display:block;font-size:12px;font-weight:800;color:#6b4f4f;margin:10px 0 5px;text-transform:uppercase;letter-spacing:.04em}
+#tabDub textarea,#tabDub select,#tabDub input[type=text]{width:100%;box-sizing:border-box;border:1px solid #e5d6d6;border-radius:11px;padding:10px 12px;font:inherit;font-size:14px;background:#fff}
+#tabDub textarea{resize:vertical;min-height:110px;line-height:1.5}
+#tabDub .dub-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#tabDub .dub-row label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#6b4f4f}
+#tabDub .dub-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#tabDub .dub-btns button,#tabDub .dub-file{padding:11px 14px;border-radius:11px;border:1px solid #e0caca;background:#fff;font-weight:800;cursor:pointer;font-size:14px}
+#tabDub .dub-go{background:#e8402a!important;color:#fff;border-color:#e8402a!important;flex:1;min-width:220px;font-size:15px!important}
+#tabDub .dub-ok{background:#1f6f43!important;color:#fff;border-color:#1f6f43!important}
+#tabDub button:disabled{opacity:.55;cursor:wait}
+#tabDub .dub-file{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed #e0b9b9;background:#fff7f5;color:#b42318;min-height:64px}
+#tabDub .dub-file input{display:none}
+#tabDub .dub-status{margin-top:10px;padding:10px 12px;border-radius:11px;background:#f6f3f3;font-size:13.5px;color:#4b3b3b;line-height:1.5;min-height:1.2em;white-space:pre-line}
+#tabDub .dub-status.err{background:#fdecea;color:#b42318}
+#tabDub .dub-status.ok{background:#eaf7ef;color:#1f6f43}
+#tabDub .dub-note{font-size:12.5px;color:#7a6a6a;line-height:1.55;margin:8px 0 0}
+#tabDub video,#tabDub audio{width:100%;border-radius:12px;background:#111}
+#tabDub audio{background:transparent}
+#tabDub .dub-cost{margin-top:8px;font-weight:800;color:#1f6f43;font-size:13.5px}
+#tabDub .dub-hist{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto}
+#tabDub .dub-item{border:1px solid #eadede;border-radius:12px;padding:9px;background:#fffdfc;font-size:13px}
+#tabDub .dub-item b{color:#8a2a1c}
+#tabDub .dub-item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#tabDub .dub-item .acts a,#tabDub .dub-item .acts button{font-size:12.5px;padding:6px 10px;border-radius:9px;border:1px solid #e0caca;background:#fff;text-decoration:none;color:#5b2a22;font-weight:700;cursor:pointer}
+#tabDub .dub-mode{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+#tabDub .dub-mode label{flex:1;min-width:220px;border:1.5px solid #e5d6d6;border-radius:12px;padding:10px;cursor:pointer;font-size:13px;line-height:1.45;background:#fff}
+#tabDub .dub-mode label:has(input:checked){border-color:#e8402a;background:#fff6f4}
+#tabDub .dub-mode b{display:block;font-size:14px;color:#1f2937}
+#tabDub [hidden]{display:none!important}
+</style>
+<div id="tabDub" style="display:none">
+ <div class="dub-hero"><div><small>IDECO · SEED AUDIO 1.5 (BYTEDANCE) · KIE</small><h2>🗣 Lồng Tiếng AI · Văn bản → Giọng nói · Dịch & lồng tiếng video</h2><p>Chọn giọng nam/nữ, vùng miền, cảm xúc · Lồng tiếng video sang 30 ngôn ngữ · Tự ghép tiếng vào MP4 · Dùng chung API key Kie</p></div></div>
+ <div class="dub-sw"><button type="button" data-dubsw="tts" class="on">🎙 VĂN BẢN → GIỌNG NÓI</button><button type="button" data-dubsw="video">🎬 LỒNG TIẾNG VIDEO</button></div>
+ <div class="dub-grid">
+  <div>
+   <!-- ===== TTS ===== -->
+   <section class="dub-card" id="dubTts">
+    <h3>🎙 Tạo giọng nói từ văn bản</h3>
+    <label class="dl" for="dubText">Lời cần đọc</label>
+    <textarea id="dubText" placeholder="VD: Xin chào quý khách! Kem chống nắng UVS bảo vệ làn da suốt cả ngày, mỏng nhẹ, không bết dính."></textarea>
+    <div class="dub-row" style="margin-top:8px">
+     <label>Giới tính<select id="dubGender"><option value="female">👩 Nữ</option><option value="male">👨 Nam</option></select></label>
+     <label>Độ tuổi<select id="dubAge"><option value="young adult">Thanh niên (20–30)</option><option value="adult">Trưởng thành (30–45)</option><option value="middle-aged">Trung niên (45–60)</option><option value="elderly">Lớn tuổi</option><option value="child">Trẻ em</option><option value="teenage">Thiếu niên</option></select></label>
+     <label>Ngôn ngữ / vùng miền<select id="dubAccent">
+      <option value="vi-N">🇻🇳 Tiếng Việt · Miền Bắc (Hà Nội)</option><option value="vi-S">🇻🇳 Tiếng Việt · Miền Nam (Sài Gòn)</option><option value="vi-C">🇻🇳 Tiếng Việt · Miền Trung (Huế)</option><option value="vi-STD">🇻🇳 Tiếng Việt · Chuẩn phát thanh viên</option>
+      <option value="en-US">🇺🇸 English · American</option><option value="en-GB">🇬🇧 English · British</option><option value="zh">🇨🇳 中文 · Phổ thông</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option><option value="th">🇹🇭 ไทย</option><option value="fr">🇫🇷 Français</option></select></label>
+     <label>Cảm xúc<select id="dubEmotion"><option value="neutral, natural">Bình thường, tự nhiên</option><option value="warm, friendly, smiling">Ấm áp, thân thiện</option><option value="cheerful, upbeat">Vui tươi</option><option value="excited, energetic">Hào hứng, năng lượng</option><option value="calm, soothing">Nhẹ nhàng, êm dịu</option><option value="serious, confident, professional">Nghiêm túc, tự tin</option><option value="sad, emotional">Buồn, xúc động</option><option value="angry, intense">Tức giận, gay gắt</option><option value="whispering, intimate">Thì thầm</option><option value="surprised">Ngạc nhiên</option></select></label>
+     <label>Phong cách<select id="dubStyle"><option value="natural conversational">Hội thoại tự nhiên</option><option value="premium TV commercial voice-over">Quảng cáo TVC</option><option value="news anchor reading">Đọc tin tức</option><option value="storytelling narration">Kể chuyện</option><option value="movie trailer narration">Thuyết minh phim / trailer</option><option value="livestream sales host, persuasive">Livestream bán hàng</option><option value="e-learning instructor, clear">Giảng dạy, hướng dẫn</option><option value="podcast host">Podcast</option></select></label>
+     <label>Tốc độ<select id="dubPace"><option value="moderate">Vừa</option><option value="slow, deliberate">Chậm</option><option value="slightly fast">Hơi nhanh</option><option value="fast">Nhanh</option></select></label>
+    </div>
+    <label class="dl" for="dubExtra">Yêu cầu thêm (tùy chọn)</label>
+    <input type="text" id="dubExtra" placeholder="VD: giọng trầm ấm, nhấn mạnh tên sản phẩm, nhạc nền nhẹ phía sau, có tiếng mưa">
+    <div class="dub-row" style="margin-top:8px">
+     <label>Giọng mẫu để bắt chước (tùy chọn)<span class="dub-file" style="min-height:44px;padding:8px">🎤 <span id="dubRefName">Chọn MP3/WAV 2–30 giây</span><input type="file" id="dubRefVoice" accept="audio/mpeg,audio/wav,audio/x-wav,.mp3,.wav"></span></label>
+     <label>Định dạng<select id="dubFmt"><option value="mp3">MP3</option><option value="wav">WAV</option></select></label>
+    </div>
+    <div class="dub-btns"><button type="button" class="dub-go" id="dubTtsGo">🎙 TẠO GIỌNG NÓI</button><button type="button" id="dubRefClear">Bỏ giọng mẫu</button></div>
+    <div class="dub-cost" id="dubTtsCost"></div>
+    <div class="dub-status" id="dubTtsStatus"></div>
+    <audio id="dubTtsAudio" controls hidden></audio>
+    <p class="dub-note">Seed Audio 1.5 điều khiển giọng bằng mô tả: app tự soạn mô tả chuyên nghiệp từ các lựa chọn trên. Giá Kie: 0,45 credit/giây âm thanh đầu ra (≈ 58đ/giây). Kie chưa công bố danh sách ngôn ngữ đầy đủ cho chế độ này — tiếng Việt nên thử câu ngắn trước.</p>
+   </section>
+   <!-- ===== VIDEO DUB ===== -->
+   <section class="dub-card" id="dubVid" hidden>
+    <h3>🎬 Lồng tiếng video</h3>
+    <label class="dub-file" id="dubVidPick">📁 <span id="dubVidName">Chọn video MP4/MOV (4 giây – 6 phút, ≤ 200 MB)</span><input type="file" id="dubVidFile" accept="video/mp4,video/quicktime,.mp4,.mov"></label>
+    <video id="dubVidPreview" controls playsinline hidden style="margin-top:8px;max-height:360px"></video>
+    <div class="dub-note" id="dubVidInfo"></div>
+    <label class="dl">Cách lồng tiếng</label>
+    <div class="dub-mode">
+     <label><input type="radio" name="dubMode" value="auto" checked> <b>⚡ Dịch & lồng tiếng tự động</b>Video gốc nói <u>tiếng Anh hoặc tiếng Trung</u> → AI dịch và lồng giọng sang ngôn ngữ đích, giữ thời lượng. Không cần prompt.</label>
+     <label><input type="radio" name="dubMode" value="prompt"> <b>✍ Lồng tiếng theo prompt / kịch bản</b>Mọi video (kể cả video AI không tiếng, video tiếng Việt): anh viết lời thoại + yêu cầu giọng, AI tạo tiếng khớp hình.</label>
+    </div>
+    <div class="dub-row">
+     <label>Ngôn ngữ lồng tiếng<select id="dubLang">
+      <option value="vi">🇻🇳 Tiếng Việt</option><option value="en">🇺🇸 Tiếng Anh</option><option value="th">🇹🇭 Tiếng Thái</option><option value="fr">🇫🇷 Tiếng Pháp</option><option value="zh">🇨🇳 Tiếng Trung</option><option value="ja">🇯🇵 Tiếng Nhật</option><option value="ko">🇰🇷 Tiếng Hàn</option><option value="de">🇩🇪 Tiếng Đức</option><option value="es-ES">🇪🇸 Tây Ban Nha (Spain)</option><option value="es-MX">🇲🇽 Tây Ban Nha (Mexico)</option><option value="pt-BR">🇧🇷 Bồ Đào Nha (Brazil)</option><option value="pt-PT">🇵🇹 Bồ Đào Nha (Portugal)</option><option value="it">🇮🇹 Tiếng Ý</option><option value="ru">🇷🇺 Tiếng Nga</option><option value="id">🇮🇩 Tiếng Indonesia</option><option value="ms">🇲🇾 Tiếng Mã Lai</option><option value="fil">🇵🇭 Tiếng Philippines</option><option value="hi">🇮🇳 Tiếng Hindi</option><option value="ar">🇸🇦 Tiếng Ả Rập</option><option value="tr">🇹🇷 Tiếng Thổ Nhĩ Kỳ</option><option value="nl">🇳🇱 Tiếng Hà Lan</option><option value="pl">🇵🇱 Tiếng Ba Lan</option><option value="sv">🇸🇪 Tiếng Thụy Điển</option><option value="fi">🇫🇮 Tiếng Phần Lan</option><option value="da">🇩🇰 Tiếng Đan Mạch</option><option value="no">🇳🇴 Tiếng Na Uy</option><option value="cs">🇨🇿 Tiếng Séc</option><option value="hu">🇭🇺 Tiếng Hungary</option><option value="el">🇬🇷 Tiếng Hy Lạp</option><option value="ro">🇷🇴 Tiếng Romania</option></select></label>
+     <label>Định dạng tiếng<select id="dubVidFmt"><option value="mp3">MP3</option><option value="wav">WAV (chất lượng cao)</option></select></label>
+    </div>
+    <div id="dubPromptBox" hidden>
+     <label class="dl" for="dubLines">Lời thoại / kịch bản lồng tiếng</label>
+     <textarea id="dubLines" placeholder="VD (có thể ghi mốc thời gian):&#10;[0s-4s] Cô gái: &quot;Trời nắng gắt quá!&quot;&#10;[4s-9s] Chàng trai: &quot;Có UVS rồi, lo gì!&quot;"></textarea>
+     <div class="dub-btns" style="margin-top:6px"><button type="button" id="dubAiLines">✨ AI dịch / soạn lời theo ngôn ngữ đã chọn (Gemini 4 Neon)</button></div>
+     <label class="dl" for="dubVoicePrompt">Yêu cầu giọng & âm thanh</label>
+     <textarea id="dubVoicePrompt" style="min-height:80px" placeholder="VD: Cô gái giọng nữ trẻ miền Nam, vui tươi; chàng trai giọng nam trầm, tự tin. Khớp khẩu hình nhân vật. Giữ tiếng gió nhẹ, thêm nhạc nền vui nhỏ."></textarea>
+     <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:6px"><input type="checkbox" id="dubSfx" checked> Thêm hiệu ứng âm thanh & không khí khớp hình (SFX, ambience)</label>
+    </div>
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:10px"><input type="checkbox" id="dubMerge" checked> Tự ghép tiếng lồng vào video → xuất MP4 hoàn chỉnh (giữ nguyên hình gốc)</label>
+    <div class="dub-btns"><button type="button" class="dub-go" id="dubVidGo">🎬 TẠO VIDEO LỒNG TIẾNG</button><button type="button" id="dubResume">↻ Khôi phục tác vụ</button></div>
+    <div class="dub-status" id="dubVidStatus"></div>
+    <div id="dubVidOut" hidden style="margin-top:10px"><video id="dubVidResult" controls playsinline style="max-height:420px"></video><audio id="dubVidAudio" controls style="margin-top:6px"></audio><div class="dub-btns"><a id="dubVidDl" class="dub-ok" style="padding:11px 14px;border-radius:11px;text-decoration:none;font-weight:800" download>⬇ Tải MP4 lồng tiếng</a><a id="dubVidAudioDl" style="padding:11px 14px;border-radius:11px;border:1px solid #e0caca;text-decoration:none;font-weight:800;color:#5b2a22" target="_blank" rel="noopener">⬇ Tải file tiếng</a></div></div>
+    <p class="dub-note">Yêu cầu video của Kie: MP4/MOV, 4–360 giây, ≤ 200 MB, 12–60 fps, khoảng 480p–1080p, tỷ lệ 0,4–2,5. Chế độ tự động cần giọng nói tiếng Anh/Trung rõ ràng trong video gốc. Kie trả về file tiếng (link sống 14 ngày); app ghép tiếng vào video ngay trên máy anh.</p>
+   </section>
+  </div>
+  <aside class="dub-card"><h3>🗂 Lịch sử lồng tiếng</h3><div class="dub-hist" id="dubHist"><p class="dub-note">Chưa có kết quả.</p></div></aside>
+ </div>
+</div>
+<script id="dub-script">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const tab=$('tabDub');if(!tab)return;
+// --- đưa tab vào thanh menu ---
+const nav=document.createElement('button');nav.id='tabBtnDub';nav.textContent='🗣 LỒNG TIẾNG AI';
+($('tabBtnMusic')||$('tabBtnAudioStudio')||$('tabBtnVid')).after(nav);
+const main=$('tabImg')?$('tabImg').parentNode:document.body;if(tab.parentNode!==main)main.appendChild(tab);
+const oldSwitch=window.switchTab;
+window.switchTab=function(name){
+ if(name==='dub'){oldSwitch('img');['tabImg','gobarImg'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});$('tabBtnImg')&&$('tabBtnImg').classList.remove('on');document.body.classList.remove('video-workspace');tab.style.display='block';nav.classList.add('on');try{localStorage.setItem('ideco_last_tab_dub','1')}catch(_){}return}
+ tab.style.display='none';nav.classList.remove('on');return oldSwitch.apply(this,arguments)};
+nav.onclick=()=>window.switchTab('dub');
+$('tabBtnImg')&&$('tabBtnImg').addEventListener('click',()=>{tab.style.display='none';nav.classList.remove('on')});
+// --- tiện ích ---
+const LANG={vi:'Vietnamese',en:'English',th:'Thai',fr:'French',zh:'Mandarin Chinese',ja:'Japanese',ko:'Korean',de:'German','es-ES':'Spanish (Spain)','es-MX':'Spanish (Mexico)','pt-BR':'Brazilian Portuguese','pt-PT':'European Portuguese',it:'Italian',ru:'Russian',id:'Indonesian',ms:'Malay',fil:'Filipino',hi:'Hindi',ar:'Arabic',tr:'Turkish',nl:'Dutch',pl:'Polish',sv:'Swedish',fi:'Finnish',da:'Danish',no:'Norwegian',cs:'Czech',hu:'Hungarian',el:'Greek',ro:'Romanian'};
+const ACCENT={'vi-N':['Vietnamese','a Northern Vietnamese (Hanoi) accent'],'vi-S':['Vietnamese','a Southern Vietnamese (Saigon) accent'],'vi-C':['Vietnamese','a Central Vietnamese (Hue) accent'],'vi-STD':['Vietnamese','a clear standard Vietnamese broadcaster accent'],'en-US':['English','a General American accent'],'en-GB':['English','a British RP accent'],zh:['Mandarin Chinese','a standard Mandarin accent'],ja:['Japanese','a standard Tokyo accent'],ko:['Korean','a standard Seoul accent'],th:['Thai','a standard Bangkok accent'],fr:['French','a Parisian French accent']};
+const sleep=ms=>new Promise(o=>setTimeout(o,ms));
+const fmtN=n=>Number(n).toLocaleString('vi-VN',{maximumFractionDigits:1});
+function say(id,t,kind){const e=$(id);e.textContent=t;e.className='dub-status'+(kind?' '+kind:'')}
+function key(){return (typeof API_KEY!=='undefined'&&API_KEY)||''}
+function apiBase(){return (typeof API_BASE!=='undefined'&&API_BASE)||'https://api.kie.ai'}
+async function netFetch(url,opt,label,tries=3){let last;for(let t=0;t<tries;t++){try{if(t)await sleep(1500*t);return await fetch(url,opt)}catch(e){last=e}}throw Error(label+': mất kết nối tới Kie ('+(last&&last.message||last)+')')}
+async function upload(blob,name,label,onStage){
+ const pick=d=>d&&d.data&&(d.data.downloadUrl||d.data.fileUrl||d.data.url);
+ try{onStage&&onStage('Đang tải '+label+' lên Kie ('+fmtN(blob.size/1048576)+' MB)...');const fd=new FormData();fd.append('file',blob,name);fd.append('uploadPath','ideco/dub');fd.append('fileName',name);
+  const r=await netFetch('https://kieai.redpandaai.co/api/file-stream-upload',{method:'POST',headers:{Authorization:'Bearer '+key()},body:fd},'Upload '+label);
+  const d=await r.json().catch(()=>({}));const u=pick(d);if(r.ok&&u)return u;}catch(_){}
+ if(blob.size>25*1048576)throw Error('Không tải được '+label+' lên Kie. File lớn ('+fmtN(blob.size/1048576)+' MB) — thử lại khi mạng ổn định hoặc nén video nhỏ hơn.');
+ const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>no(fr.error);fr.readAsDataURL(blob)});
+ const r=await netFetch((typeof UPLOAD_URL!=='undefined'&&UPLOAD_URL)||'https://kieai.redpandaai.co/api/file-base64-upload',{method:'POST',headers:{Authorization:'Bearer '+key(),'Content-Type':'application/json'},body:JSON.stringify({base64Data:b64,uploadPath:'ideco/dub',fileName:name})},'Upload '+label);
+ const d=await r.json().catch(()=>({}));const u=pick(d);if(!r.ok||!u)throw Error('Upload '+label+': '+(d.msg||('HTTP '+r.status)));return u;
+}
+async function createTask(model,input,label){
+ const r=await netFetch(apiBase()+'/api/v1/jobs/createTask',{method:'POST',headers:{Authorization:'Bearer '+key(),'Content-Type':'application/json'},body:JSON.stringify({model,input})},'Gửi tác vụ '+label,1);
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||Number(d.code)!==200||!d.data||!d.data.taskId)throw Error('Kie từ chối tác vụ '+label+' (mã '+(d.code||r.status)+'): '+(d.msg||d.message||('HTTP '+r.status)));
+ return d.data.taskId;
+}
+async function poll(taskId,onStage,maxMin=20){
+ const t0=Date.now();let fails=0;
+ while(Date.now()-t0<maxMin*60000){
+  await sleep(fails?Math.min(15000,2500*fails):3500);
+  let d;try{const r=await fetch(apiBase()+'/api/v1/jobs/recordInfo?taskId='+encodeURIComponent(taskId),{headers:{Authorization:'Bearer '+key()}});if(r.status>=500||r.status===429)throw Error('HTTP '+r.status);d=await r.json();fails=0}
+  catch(e){if(++fails>40)throw Error('Mất kết nối khi theo dõi tác vụ '+taskId+'. Tác vụ vẫn chạy trên Kie — bấm ↻ Khôi phục tác vụ, không gửi lại.');onStage&&onStage('Mạng chập chờn, đang hỏi lại... (mã '+taskId+')');continue}
+  const x=d&&d.data||{};const stt=String(x.state||x.status||'').toLowerCase();
+  if(stt==='success'){let res=x.resultJson;try{if(typeof res==='string')res=JSON.parse(res)}catch(_){}
+   const urls=(res&&(res.resultUrls||res.result_urls||res.audioUrls))||x.resultUrls||[];const url=Array.isArray(urls)?urls[0]:urls;if(!url)throw Error('Kie báo xong nhưng không có link kết quả');return url}
+  if(stt==='fail'||stt==='failed'||stt==='error')throw Error('Kie báo lỗi: '+(x.failMsg||x.errorMessage||x.msg||'không rõ lý do')+(x.failCode?' (mã '+x.failCode+')':''));
+  onStage&&onStage('Kie đang xử lý ('+(stt||'đang chờ')+') · '+Math.round((Date.now()-t0)/1000)+' giây · mã '+taskId);
+ }
+ throw Error('Quá thời gian chờ. Tác vụ '+taskId+' có thể vẫn chạy trên Kie — bấm ↻ Khôi phục tác vụ sau ít phút.');
+}
+async function fetchBlob(url){
+ try{const r=await fetch(url);if(r.ok){const b=await r.blob();if(b.size>500)return b}}catch(_){}
+ try{if(window.StudioVault&&window.StudioVault.fetchBlob){const b=await window.StudioVault.fetchBlob(url,true);if(b&&b.size>500)return b}}catch(_){}
+ return null;
+}
+// --- lịch sử ---
+const HL='ideco_dub_history_v1';
+function hist(){try{return JSON.parse(localStorage.getItem(HL)||'[]')}catch(_){return []}}
+function addHist(it){const h=hist();h.unshift(it);try{localStorage.setItem(HL,JSON.stringify(h.slice(0,40)))}catch(_){}drawHist()}
+const localMp4={};
+function drawHist(){
+ const box=$('dubHist'),h=hist();if(!h.length){box.innerHTML='<p class="dub-note">Chưa có kết quả.</p>';return}
+ box.innerHTML='';h.forEach(it=>{const d=document.createElement('div');d.className='dub-item';
+  const age=(Date.now()-it.t)/86400000;
+  d.innerHTML='<b>'+(it.kind==='tts'?'🎙 Giọng nói':'🎬 Lồng tiếng video')+'</b> · '+(it.lang||'')+' · '+new Date(it.t).toLocaleString('vi-VN')+'<div style="margin-top:4px;color:#5b4a4a"></div><audio controls preload="none" style="margin-top:6px"></audio><div class="acts"></div>';
+  d.children[1].textContent=(it.note||'').slice(0,160);const au=d.querySelector('audio');au.src=it.url;
+  const acts=d.querySelector('.acts');const a=document.createElement('a');a.href=it.url;a.target='_blank';a.rel='noopener';a.textContent=age>14?'Link hết hạn (14 ngày)':'⬇ Tải tiếng';acts.appendChild(a);
+  if(localMp4[it.taskId]){const m=document.createElement('a');m.href=localMp4[it.taskId];m.download='IDECO_long_tieng_'+(it.langCode||'')+'.mp4';m.textContent='⬇ MP4 lồng tiếng';acts.appendChild(m)}
+  const c=document.createElement('button');c.type='button';c.textContent='📋 Mã tác vụ';c.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(it.taskId);c.textContent='✓ '+it.taskId};acts.appendChild(c);
+  box.appendChild(d)});
+}
+drawHist();
+// --- chuyển chế độ ---
+tab.querySelectorAll('[data-dubsw]').forEach(b=>b.onclick=()=>{tab.querySelectorAll('[data-dubsw]').forEach(x=>x.classList.toggle('on',x===b));$('dubTts').hidden=b.dataset.dubsw!=='tts';$('dubVid').hidden=b.dataset.dubsw!=='video'});
+tab.querySelectorAll('input[name=dubMode]').forEach(r=>r.onchange=()=>{$('dubPromptBox').hidden=modeV()!=='prompt'});
+const modeV=()=>(tab.querySelector('input[name=dubMode]:checked')||{}).value||'auto';
+// ================= TTS =================
+let refVoice=null;
+$('dubRefVoice').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ if(f.size>15*1048576){say('dubTtsStatus','✕ Giọng mẫu tối đa 15 MB.','err');return}
+ const d=await mediaDur(f,'audio');if(d&&(d<2||d>30)){say('dubTtsStatus','✕ Giọng mẫu phải dài 2–30 giây (hiện '+fmtN(d)+'s).','err');return}
+ refVoice={file:f,url:null};$('dubRefName').textContent='✓ '+f.name+(d?' · '+fmtN(d)+'s':'');say('dubTtsStatus','✓ Đã chọn giọng mẫu: AI sẽ bắt chước chất giọng này.','ok')};
+$('dubRefClear').onclick=()=>{refVoice=null;$('dubRefVoice').value='';$('dubRefName').textContent='Chọn MP3/WAV 2–30 giây';say('dubTtsStatus','')};
+function ttsPrompt(){
+ const text=$('dubText').value.trim();const [lang,acc]=ACCENT[$('dubAccent').value]||['Vietnamese','a neutral accent'];
+ const g=$('dubGender').value==='male'?'male':'female';
+ const desc='A '+$('dubAge').value+' '+g+' '+lang+' speaker with '+acc+'. Tone: '+$('dubEmotion').value+'. Delivery: '+$('dubStyle').value+', '+$('dubPace').value+' pace, clear articulation, studio-quality close-mic recording, no background noise'+(refVoice?', matching the timbre of the reference voice':'')+'.';
+ const extra=$('dubExtra').value.trim();
+ const safe=text.replace(/"/g,'”');
+ return desc+(extra?' Additional direction: '+extra+'.':'')+' Speak only in '+lang+'. The speaker says: "'+safe+'"';
+}
+function ttsCost(){const t=$('dubText').value.trim();if(!t){$('dubTtsCost').textContent='';return}
+ const words=t.split(/\s+/).filter(Boolean).length,pace=$('dubPace').value.startsWith('slow')?2.1:$('dubPace').value.startsWith('fast')?3.2:2.7;const sec=Math.max(2,words/pace);
+ $('dubTtsCost').textContent='💰 Ước tính ~'+fmtN(sec)+' giây giọng nói × 0,45 credit = '+fmtN(sec*0.45)+' credit ≈ '+fmtN(sec*0.45*130)+'đ';}
+['dubText','dubPace'].forEach(id=>$(id).addEventListener('input',ttsCost));$('dubPace').addEventListener('change',ttsCost);
+let busyT=false;
+$('dubTtsGo').onclick=async()=>{
+ if(busyT)return;const text=$('dubText').value.trim();if(!text)return say('dubTtsStatus','✕ Nhập lời cần đọc trước.','err');
+ if(!key())return say('dubTtsStatus','✕ Chưa có API key Kie.','err');
+ const prompt=ttsPrompt();if(prompt.length>10000)return say('dubTtsStatus','✕ Lời quá dài (tối đa khoảng 9.000 ký tự).','err');
+ busyT=true;$('dubTtsGo').disabled=true;$('dubTtsAudio').hidden=true;
+ try{
+  const input={prompt,output_format:$('dubFmt').value};
+  if(refVoice){if(!refVoice.url)refVoice.url=await upload(refVoice.file,'giong_mau_'+Date.now()+'.'+(/wav/i.test(refVoice.file.type||refVoice.file.name)?'wav':'mp3'),'giọng mẫu',t=>say('dubTtsStatus',t));input.reference_audio_urls=[refVoice.url]}
+  say('dubTtsStatus','Đang gửi tác vụ tạo giọng nói...');
+  const id=await createTask('bytedance/seed-audio-1-5-text-to-audio',input,'giọng nói');
+  try{localStorage.setItem('ideco_dub_pending',JSON.stringify({id,kind:'tts',t:Date.now()}))}catch(_){}
+  const url=await poll(id,t=>say('dubTtsStatus','🎙 '+t),10);
+  $('dubTtsAudio').src=url;$('dubTtsAudio').hidden=false;try{$('dubTtsAudio').play()}catch(_){}
+  const accLbl=$('dubAccent').selectedOptions[0].textContent.trim();
+  addHist({kind:'tts',url,taskId:id,t:Date.now(),lang:accLbl,note:($('dubGender').value==='male'?'Nam':'Nữ')+' · '+$('dubEmotion').selectedOptions[0].textContent+' · '+text});
+  try{localStorage.removeItem('ideco_dub_pending')}catch(_){}
+  say('dubTtsStatus','✓ Đã tạo giọng nói. Nghe bên dưới hoặc tải ở Lịch sử (link Kie sống 14 ngày).','ok');
+ }catch(e){say('dubTtsStatus','✕ '+(e.message||e),'err')}
+ finally{busyT=false;$('dubTtsGo').disabled=false}
+};
+// ================= VIDEO =================
+function mediaDur(file,kind){return new Promise(ok=>{const el=document.createElement(kind);el.preload='metadata';const u=URL.createObjectURL(file);let done=false;const fin=v=>{if(done)return;done=true;URL.revokeObjectURL(u);ok(v)};
+ el.onloadedmetadata=()=>fin(kind==='video'?{d:el.duration,w:el.videoWidth,h:el.videoHeight}:el.duration);el.onerror=()=>fin(null);setTimeout(()=>fin(null),10000);el.src=u})}
+let vid=null;
+$('dubVidFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ const m=await mediaDur(f,'video');const errs=[];
+ if(f.size>200*1048576)errs.push('dung lượng '+fmtN(f.size/1048576)+' MB > 200 MB');
+ if(m){if(m.d<4||m.d>360)errs.push('thời lượng '+fmtN(m.d)+'s (cần 4–360s)');const px=m.w*m.h;if(m.w&&(px<407696||px>2086876))errs.push('độ phân giải '+m.w+'×'+m.h+' (cần khoảng 480p–1080p)');const ar=m.w/Math.max(1,m.h);if(m.w&&(ar<0.4||ar>2.5))errs.push('tỷ lệ khung '+fmtN(ar))}
+ vid={file:f,url:null,meta:m};
+ const pv=$('dubVidPreview');if(pv.dataset.u)URL.revokeObjectURL(pv.dataset.u);pv.dataset.u=URL.createObjectURL(f);pv.src=pv.dataset.u;pv.hidden=false;
+ $('dubVidName').textContent='✓ '+f.name;
+ $('dubVidInfo').textContent=(m?('⏱ '+fmtN(m.d)+' giây · '+m.w+'×'+m.h+' · '):'')+fmtN(f.size/1048576)+' MB'+(errs.length?' · ⚠ Kie có thể từ chối: '+errs.join('; '):' · ✓ đạt yêu cầu của Kie');
+ $('dubVidInfo').style.color=errs.length?'#b42318':'#1f6f43';
+ if(m&&!$('dubLines').value.trim())$('dubLines').placeholder='Video dài '+fmtN(m.d)+' giây. VD:\n[0s-4s] Cô gái: "..."\n[4s-9s] Chàng trai: "..."';
+};
+$('dubAiLines').onclick=async()=>{
+ const src=$('dubLines').value.trim();const lang=LANG[$('dubLang').value];const dur=vid&&vid.meta?vid.meta.d:0;
+ if(!src)return say('dubVidStatus','✕ Gõ lời thoại hoặc ý tưởng (tiếng Việt cũng được) để AI dịch/soạn.','err');
+ const btn=$('dubAiLines');btn.disabled=true;say('dubVidStatus','✨ Gemini 4 Neon đang soạn lời '+lang+'...');
+ try{
+  const msg=[{role:'system',content:'You are a professional dubbing scriptwriter and translator. Output ONLY the final dubbing script, no commentary.'},
+   {role:'user',content:'Rewrite the following into a natural, speakable dubbing script in '+lang+(dur?(' for a '+Math.round(dur)+'-second video'):'')+'. Keep speaker labels, add time ranges like [0s-4s] covering the video, keep each line short enough to say in its slot (about 2.5 words per second), keep brand/product names unchanged, put spoken words in double quotes.\n\nSOURCE:\n'+src}];
+  let r=await fetch('https://api.kie.ai/gemini-4-neon-openai/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+((typeof GEMINI_API_KEY!=='undefined'&&GEMINI_API_KEY)||key()),'Content-Type':'application/json'},body:JSON.stringify({model:'gemini-4-neon-openai',messages:msg,stream:false,reasoning_effort:'high'})});
+  if(!r.ok&&typeof GEMINI_API_BASE!=='undefined')r=await fetch(GEMINI_API_BASE+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+GEMINI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:'gemini-3-8-flash',messages:msg,stream:false})});
+  const d=await r.json().catch(()=>({}));const c=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;const t=Array.isArray(c)?c.map(x=>x.text||'').join(''):c;
+  if(!r.ok||!t)throw Error('AI lỗi '+r.status);
+  $('dubLines').value=String(t).replace(/^```[a-z]*\s*|```$/g,'').trim();say('dubVidStatus','✓ Đã soạn lời '+lang+'. Kiểm tra lại rồi bấm 🎬 TẠO VIDEO LỒNG TIẾNG.','ok');
+ }catch(e){say('dubVidStatus','✕ '+(e.message||e),'err')}finally{btn.disabled=false}
+};
+function videoPrompt(){
+ const lang=LANG[$('dubLang').value];const lines=$('dubLines').value.trim();const voice=$('dubVoicePrompt').value.trim();
+ return ['Professional '+lang+' dubbing / voice-over for this video. All speech must be in '+lang+'.',
+  voice?'Voice direction: '+voice+'.':'Voices: natural, expressive voices that fit each on-screen character (gender and age as seen).',
+  'Sync each line to the on-screen speaker\'s mouth movements and timing; natural pauses; clean broadcast-quality mix.',
+  $('dubSfx').checked?'Add subtle matching sound effects and ambience under the dialogue.':'Dialogue only, no music or sound effects.',
+  'Dialogue (time ranges are guidance):',lines].join('\n');
+}
+let busyV=false;
+async function finishVideo(id,url,langCode,modeLbl){
+ $('dubVidAudio').src=url;$('dubVidAudioDl').href=url;$('dubVidOut').hidden=false;$('dubVidResult').hidden=true;$('dubVidDl').hidden=true;
+ let note='';
+ if($('dubMerge').checked&&vid&&vid.file){
+  if(typeof window.IDECO_WAN_BG_MERGE!=='function'){note=' · Bộ ghép MP4 chưa tải được (cần mở app qua HTTPS) — tải file tiếng để ghép thủ công.'}
+  else{say('dubVidStatus','⬇ Đang tải file tiếng về máy để ghép...');const audio=await fetchBlob(url);
+   if(!audio)note=' · Không tải được file tiếng về máy để ghép (trình duyệt chặn) — dùng nút Tải file tiếng.';
+   else{const dur=(vid.meta&&vid.meta.d)||0;let mp4=null;
+    try{const res=await window.IDECO_WAN_BG_MERGE([vid.file],audio,dur||60,'record',(stage,pct)=>say('dubVidStatus','🎬 Ghép tiếng vào video · '+String(stage).replace(/WAN|15s/g,'')+' · '+pct+'%'));
+     mp4=res&&res.blob instanceof Blob?res.blob:res;}
+    catch(err){note=' · Chưa ghép được MP4 ('+String(err&&err.message||err).replace(/Không mất video 15s\.?/,'').trim()+') — file tiếng vẫn còn, bấm "Tải file tiếng" hoặc thử lại khi mạng ổn định.';}
+    if(mp4 instanceof Blob&&mp4.size>1024){const u=URL.createObjectURL(mp4);localMp4[id]=u;$('dubVidResult').src=u;$('dubVidResult').hidden=false;$('dubVidDl').href=u;$('dubVidDl').download='IDECO_long_tieng_'+langCode+'_'+Date.now()+'.mp4';$('dubVidDl').hidden=false;$('dubVidAudio').hidden=true;try{if(typeof mediaPut==='function')mediaPut('dub-'+id,mp4)}catch(_){}}
+    else if(!note)note=' · Ghép MP4 chưa thành công — tải file tiếng để ghép thủ công.';}}
+ }
+ addHist({kind:'video',url,taskId:id,t:Date.now(),lang:$('dubLang').selectedOptions[0].textContent.trim(),langCode,note:modeLbl+(vid?' · '+vid.file.name:'')});
+ try{localStorage.removeItem('ideco_dub_pending')}catch(_){}
+ say('dubVidStatus','✓ Hoàn tất lồng tiếng '+$('dubLang').selectedOptions[0].textContent.trim()+note,note?'':'ok');
+}
+$('dubVidGo').onclick=async()=>{
+ if(busyV)return;if(!vid)return say('dubVidStatus','✕ Chọn video cần lồng tiếng trước.','err');
+ if(!key())return say('dubVidStatus','✕ Chưa có API key Kie.','err');
+ const mode=modeV(),langCode=$('dubLang').value;
+ if(mode==='prompt'&&!/["“”]/.test($('dubLines').value))return say('dubVidStatus','✕ Chế độ theo prompt cần lời thoại đặt trong ngoặc kép "..." (Kie yêu cầu có lời nói cụ thể).','err');
+ busyV=true;$('dubVidGo').disabled=true;$('dubVidOut').hidden=true;
+ try{
+  if(!vid.url)vid.url=await upload(vid.file,'video_long_tieng_'+Date.now()+'.'+(/mov|quicktime/i.test(vid.file.type||vid.file.name)?'mov':'mp4'),'video',t=>say('dubVidStatus','⬆ '+t));
+  let id,modeLbl;
+  if(mode==='auto'){
+   say('dubVidStatus','Đang gửi tác vụ dịch & lồng tiếng tự động...');
+   id=await createTask('bytedance/seed-audio-1-5-video-dubbing',{video_url:vid.url,target_language:langCode,output_format:$('dubVidFmt').value},'lồng tiếng tự động');modeLbl='Tự động dịch';
+  }else{
+   const prompt=videoPrompt();if(prompt.length>10000)throw Error('Prompt quá dài (tối đa 10.000 ký tự).');
+   say('dubVidStatus','Đang gửi tác vụ lồng tiếng theo kịch bản...');
+   id=await createTask('bytedance/seed-audio-1-5-video-to-audio',{video_url:vid.url,prompt,output_format:$('dubVidFmt').value},'lồng tiếng theo prompt');modeLbl='Theo kịch bản';
+  }
+  try{localStorage.setItem('ideco_dub_pending',JSON.stringify({id,kind:'video',langCode,modeLbl,t:Date.now()}))}catch(_){}
+  const url=await poll(id,t=>say('dubVidStatus','🎬 '+t),25);
+  await finishVideo(id,url,langCode,modeLbl);
+ }catch(e){say('dubVidStatus','✕ '+(e.message||e)+(/No clear speech/i.test(e.message||'')?'\n→ Video gốc không có giọng nói tiếng Anh/Trung rõ ràng: chuyển sang chế độ "Lồng tiếng theo prompt / kịch bản".':''),'err')}
+ finally{busyV=false;$('dubVidGo').disabled=false}
+};
+$('dubResume').onclick=async()=>{
+ let p=null;try{p=JSON.parse(localStorage.getItem('ideco_dub_pending')||'null')}catch(_){}
+ const id=prompt('Mã tác vụ Kie cần khôi phục:',p&&p.id||'');if(!id)return;
+ try{const url=await poll(id.trim(),t=>say('dubVidStatus','↻ '+t),10);
+  if(p&&p.kind==='tts'&&p.id===id.trim()){$('dubTtsAudio').src=url;$('dubTtsAudio').hidden=false;addHist({kind:'tts',url,taskId:id,t:Date.now(),lang:'',note:'Khôi phục'});say('dubVidStatus','✓ Đã khôi phục giọng nói (xem tab Văn bản → Giọng nói / Lịch sử).','ok');return}
+  await finishVideo(id.trim(),url,(p&&p.langCode)||$('dubLang').value,(p&&p.modeLbl)||'Khôi phục');
+ }catch(e){say('dubVidStatus','✕ '+(e.message||e),'err')}
+};
+})();
+</script>
 </body>
 </html>
 <style>
