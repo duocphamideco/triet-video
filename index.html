@@ -1718,7 +1718,7 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
         <input type="file" id="vScRefFile" accept="image/*" multiple hidden>
       </div>
       <div class="vsc-refs-box vsc-music" id="vScMusicBox">
-        <div class="vsc-refs-head"><b>🎵 Nhạc cho MV ca nhạc (MP3 / WAV)</b><span>AI phân tích nhịp (BPM), đoạn điệp khúc, năng lượng → soạn ca sĩ hát + vũ đạo khớp nhạc · <b style="color:#16a34a">v77: nhận audio từ tab Cắt Audio</b></span></div>
+        <div class="vsc-refs-head"><b>🎵 Nhạc cho MV ca nhạc (MP3 / WAV)</b><span>AI phân tích nhịp (BPM), đoạn điệp khúc, năng lượng → soạn ca sĩ hát + vũ đạo khớp nhạc · <b style="color:#16a34a">v78: nhận audio từ Cắt Audio / block MV</b></span></div>
         <button type="button" class="vsc-add" id="vScMusicAdd" style="min-height:64px;width:100%"><big>🎵</big>Đính kèm file nhạc MP3 / WAV</button>
         <input type="file" id="vScMusicFile" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac,.mp3,.wav,.m4a" hidden>
         <div id="vScMusicPanel" hidden>
@@ -15325,7 +15325,15 @@ root.innerHTML=`
 <div class="mv20-options"><button type="button" data-mv20-source="text">✍️ Từ văn bản (không cần ảnh)</button><button type="button" data-mv20-source="upload">📁 Upload ảnh trực tiếp</button><button type="button" data-mv20-source="generated">🖼 Dùng ảnh đã tạo</button></div>
 <div id="mv20VideoImagePanel"><div class="mvrow"><label>Ảnh tham chiếu cho video <input type="file" id="mv10Image" accept="image/*"></label></div><img id="mv10ImageView" style="max-width:180px;max-height:140px;border-radius:10px;display:none" alt="Ảnh tham chiếu"><p class="mvnote" id="mv19ImageNote">Có thể tải ảnh trực tiếp hoặc tạo ảnh ở khu vực riêng phía dưới, rồi bấm “Dùng ảnh này cho video”.</p></div>
 <p class="mvnote" style="margin:4px 0 0;font-size:11px;color:#7a8aa3">Phiên bản MV: 08/12/2026 · 23:00 (sửa upload ảnh Android)</p><p class="mvnote" id="mv20SourceNote">Grok và WAN có thể tạo video từ văn bản. OmniHuman cần ảnh nhân vật + đoạn nhạc.</p></div>
-<style>#mvAiBox{display:none!important}</style><!-- Đã tắt: AI soạn prompt block ở MV TIMELINE (dùng tab Dựng Video thay thế) -->
+<style>#mvAiBox{display:none!important}</style><style>.vsc-in-mv #vScMvRun{display:none!important}#mvVscHost .sec{margin:10px 0 0;box-shadow:none}</style>
+<div id="mvVscBox" style="display:none;border:2px solid #e8433a;border-radius:14px;padding:12px;margin:10px 0;background:#fff8f6">
+ <div style="font-weight:900;color:#b42318;font-size:16px">📝 Kịch bản AI cho block HappyWan · dùng đúng bộ soạn của tab Dựng Video</div>
+ <div style="margin:4px 0 8px;font-size:13px;color:#6b4f4f">Đoạn nhạc của block dùng cho 2 nơi: <b>① AI phân tích nhạc để soạn kịch bản</b> và <b>② audio tham chiếu khớp môi khi Generate</b>. Ảnh nhân vật của block được dùng làm ảnh tham chiếu (nếu bộ soạn chưa có ảnh).</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="mvVscOpen" style="background:#e8433a;color:#fff;border-color:#e8433a;font-weight:800">📝 MỞ BỘ SOẠN KỊCH BẢN CHO BLOCK NÀY</button><button type="button" id="mvVscClose" hidden>✕ Đóng bộ soạn (trả về tab Dựng Video)</button></div>
+ <div id="mvVscStatus" style="margin-top:6px;font-size:13px;font-weight:700;color:#155e3b"></div>
+ <div id="mvVscHost"></div>
+</div>
+<!-- Đã tắt: AI soạn prompt block ở MV TIMELINE (dùng tab Dựng Video thay thế) -->
 <div id="mvAiBox" class="mvaibox" style="display:none">
  <div class="mvai-head"><b>✨ AI soạn prompt cho block · HappyWan hát + vũ đạo</b><span>App đo nhịp (BPM) và năng lượng đoạn nhạc của block → Gemini 4 Neon xem ảnh nhân vật, viết prompt hát + vũ đạo chi tiết theo từng giây</span></div>
  <textarea id="mvAiIdea" placeholder="Ý tưởng MV chung (dùng cho mọi block), VD: MV K-pop nam ca sĩ hát và nhảy trên sân khấu neon tím, mưa ánh sáng, cảm xúc tự tin rồi bùng nổ ở điệp khúc."></textarea>
@@ -16196,7 +16204,35 @@ try{$('mvAiIdea').value=state.aiIdea||localStorage.getItem('ideco_mv_ai_idea')||
 $('mvAiIdea').addEventListener('input',e=>{state.aiIdea=e.target.value;try{localStorage.setItem('ideco_mv_ai_idea',e.target.value)}catch(_){}persist()});
 ['mvAiStyle','mvAiFrame','mvAiLang','mvAiPLang'].forEach(k=>$(k).addEventListener('change',()=>{try{localStorage.setItem('ideco_mv_ai_opts',JSON.stringify({mvAiStyle:$('mvAiStyle').value,mvAiFrame:$('mvAiFrame').value,mvAiLang:$('mvAiLang').value,mvAiPLang:$('mvAiPLang').value}))}catch(_){}}));
 $('mvAiLyrics').addEventListener('input',e=>{const b=selected();if(b){b.aiLyrics=e.target.value;persist()}});
-function mvAiPaint(){const b=selected(),box=$('mvAiBox');if(!box)return;const show=b?.model==='happywan';box.style.display=show?'block':'none';if(!show)return;
+/* ===== MV TIMELINE · Kịch bản AI giống hệt tab Dựng Video cho block HappyWan ===== */
+let mvVscFor=null;
+function mvVscPaint(){const b=selected(),box=$('mvVscBox');if(!box)return;const show=!!b&&b.model==='happywan';box.style.display=show?'block':'none';
+ if(mvVscFor&&(!b||b.id!==mvVscFor)){if(window.IDECO_VSC_DETACH_MV)window.IDECO_VSC_DETACH_MV();mvVscFor=null;$('mvVscClose').hidden=true;$('mvVscStatus').textContent=''}
+ if(show&&!mvVscFor)$('mvVscOpen').textContent='📝 MỞ BỘ SOẠN KỊCH BẢN CHO BLOCK '+b.start.toFixed(1)+'s → '+(b.start+b.len).toFixed(1)+'s'}
+$('mvVscOpen').onclick=async()=>{const b=selected();if(!b||b.model!=='happywan')return;const btn=$('mvVscOpen');if(btn.disabled)return;btn.disabled=true;
+ try{if(typeof window.IDECO_VSC_ATTACH_MV!=='function')throw Error('Bộ soạn kịch bản của tab Dựng Video chưa sẵn sàng, tải lại trang.');
+  if(!state.audioId)throw Error('Chưa có nhạc trên timeline MV.');
+  const src=await mv15DecodedAudio();const len=Math.min(Number(b.len)||45,45,src.duration-b.start);if(len<2)throw Error('Block quá ngắn hoặc nằm ngoài file nhạc.');
+  $('mvVscStatus').textContent='Đang lấy đoạn nhạc block '+b.start.toFixed(1)+' → '+(b.start+len).toFixed(1)+'s...';
+  const wav=mvHappyWav(src,b.start,len);
+  const file=new File([wav],'MV_block_'+b.start.toFixed(1)+'-'+(b.start+len).toFixed(1)+'s.wav',{type:'audio/wav'});
+  const images=[];try{if(mv20UsesImage(b)){await mv19EnsureReferenceImage(b);const im=await mediaGet(b.imageId);if(im&&im.size)images.push(new File([im],'nhan_vat_block.'+(/png/.test(im.type||'')?'png':'jpg'),{type:im.type||'image/jpeg'}))}}catch(e){console.warn('[MV kịch bản] ảnh block',e)}
+  const bid=b.id,label='BLOCK '+b.start.toFixed(1)+'s → '+(b.start+len).toFixed(1)+'s';
+  const ok=await window.IDECO_VSC_ATTACH_MV({host:$('mvVscHost'),file,images,label,onInsert:(p,script)=>{
+   const bb=state.blocks.find(x=>x.id===bid);if(!bb)throw Error('Không tìm thấy block.');
+   if(typeof mv30Locked==='function'&&mv30Locked(bb))throw Error(typeof mv30LockedNote==='function'?mv30LockedNote(bb):'Block đang/đã tạo video, không sửa prompt được.');
+   bb.prompt=p;bb.vscScript=script;bb.lip=true;if(bb.happyMode==='frame')bb.happyMode='ref';persist();
+   if(window.IDECO_VSC_DETACH_MV)window.IDECO_VSC_DETACH_MV();mvVscFor=null;$('mvVscClose').hidden=true;
+   render();$('mv10Prompt').value=p;
+   $('mvVscStatus').textContent='✓ Đã chèn prompt vào '+label+'. Bấm 🎬 GENERATE VIDEO NGAY TẠI MV — đoạn nhạc block được gửi làm audio tham chiếu (Audio1) để khớp lời.';
+   $('mv10Prompt').scrollIntoView({behavior:'smooth',block:'center'})}});
+  mvVscFor=bid;$('mvVscClose').hidden=false;
+  $('mvVscStatus').textContent=ok?'✓ Đã nạp đoạn nhạc block ('+len.toFixed(1)+'s) vào bộ soạn'+(images.length?' + ảnh nhân vật block':'')+'. Nhập ý tưởng → ✨ TẠO KỊCH BẢN AI → ➡ CHÈN PROMPT VÀO BLOCK.':'⚠ Chưa phân tích được đoạn nhạc block — xem dòng trạng thái trong bộ soạn.';
+ }catch(e){$('mvVscStatus').textContent='✕ '+(e.message||e)}finally{btn.disabled=false}};
+$('mvVscClose').onclick=()=>{if(window.IDECO_VSC_DETACH_MV)window.IDECO_VSC_DETACH_MV();mvVscFor=null;$('mvVscClose').hidden=true;$('mvVscStatus').textContent='Đã trả bộ soạn về tab Dựng Video.';mvVscPaint()};
+(function(){const sw=window.switchTab;if(typeof sw==='function'&&!sw.__vscWrap){const w=function(t){if(t==='vid'&&window.IDECO_VSC_MV_ACTIVE&&window.IDECO_VSC_MV_ACTIVE()){window.IDECO_VSC_DETACH_MV();mvVscFor=null;try{$('mvVscClose').hidden=true}catch(_){}}return sw.apply(this,arguments)};w.__vscWrap=true;window.switchTab=w}})();
+
+function mvAiPaint(){try{mvVscPaint()}catch(_){}const b=selected(),box=$('mvAiBox');if(!box)return;const show=b?.model==='happywan';box.style.display=show?'block':'none';if(!show)return;
  if(document.activeElement!==$('mvAiLyrics'))$('mvAiLyrics').value=b.aiLyrics||'';
  $('mvAiPlanBox').style.display=b.aiPlan?'block':'none';$('mvAiPlan').textContent=b.aiPlan||'';
  $('mvAiGo').textContent='✨ AI SOẠN PROMPT BLOCK '+(state.blocks.indexOf(b)+1)+' · '+formatSec(b.start)+' → '+formatSec(b.start+b.len);}
@@ -17634,6 +17670,22 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   cancelAnimationFrame(playTimer);const tick=()=>{if(au.paused){$('vScSegPlay').textContent='▶ Nghe đoạn';drawWave();return}if(au.currentTime>=s0+L){au.pause();$('vScSegPlay').textContent='▶ Nghe đoạn';drawWave();return}drawWave();playTimer=requestAnimationFrame(tick)};playTimer=requestAnimationFrame(tick)};
  // Cho tab Cắt Audio / Audio Studio nạp thẳng đoạn audio vào ô "Nhạc cho MV ca nhạc" của Kịch bản AI.
  window.IDECO_VSC_SET_MUSIC=async file=>{if(!file)return false;try{const inp=$('vScMusicFile');const dt=new DataTransfer();dt.items.add(file);inp.files=dt.files}catch(_){}return await vscLoadMusic(file)};
+ // Gắn NGUYÊN khung Kịch bản AI của Dựng Video vào block MV TIMELINE (cùng tham số, cùng bộ gọi Gemini 4 Neon).
+ let vscMv=null;const vscHome={p:null,n:null};
+ window.IDECO_VSC_ATTACH_MV=async opt=>{
+  const box=$('vScBox');if(!vscHome.p){vscHome.p=box.parentNode;vscHome.n=box.nextSibling}
+  opt.host.innerHTML='';opt.host.appendChild(box);box.classList.add('vsc-in-mv');vscMv=opt;
+  $('vScInsert').textContent='➡ CHÈN PROMPT VÀO '+opt.label;
+  const g=$('vScGenre'),mo=[...g.options].find(o=>/MV ca nhạc/i.test(o.text));if(mo)g.value=mo.value;
+  if(opt.images&&opt.images.length&&!refCount()){try{const dt=new DataTransfer();opt.images.forEach(f=>dt.items.add(f));const inp=$('vScRefFile');inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(o=>setTimeout(o,600))}catch(e){console.warn('[Kịch bản AI·MV] ảnh nhân vật',e)}}
+  const ok=await window.IDECO_VSC_SET_MUSIC(opt.file);
+  if(ok){$('vScSegStart').value='0';$('vScSegLen').value='45';$('vScMvOn').checked=true;try{drawWave()}catch(_){}
+   st('🎵 Đang dùng đoạn nhạc '+opt.label+' ('+window.__vscMusic.duration.toFixed(1)+'s · '+window.__vscMusic.bpm+' BPM). Nhập ý tưởng rồi bấm ✨ TẠO KỊCH BẢN AI.')}
+  return ok};
+ window.IDECO_VSC_DETACH_MV=()=>{const box=$('vScBox');if(!vscMv&&!box.classList.contains('vsc-in-mv'))return;
+  if(vscHome.p){if(vscHome.n&&vscHome.n.parentNode===vscHome.p)vscHome.p.insertBefore(box,vscHome.n);else vscHome.p.insertBefore(box,vscHome.p.firstChild)}
+  box.classList.remove('vsc-in-mv');vscMv=null;$('vScInsert').textContent='➡ CHÈN KỊCH BẢN VÀO DỰNG VIDEO'};
+ window.IDECO_VSC_MV_ACTIVE=()=>!!vscMv;
  $('vScMusicDel').onclick=()=>{const au=$('vScMusicAudio');au.pause();window.__vscMusic=null;$('vScMusicPanel').hidden=true;$('vScMusicAdd').innerHTML='<big>🎵</big>Đính kèm file nhạc MP3 / WAV';st('Đã bỏ file nhạc.')};
  window.addEventListener('resize',()=>{if(window.__vscMusic)drawWave()});
  const MV_SCHEMA={type:'object',additionalProperties:false,required:['title','concept','song_reading','style','look','characters','choreography','scenes','video_prompt','parts','director_notes'],properties:{
@@ -17827,7 +17879,7 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   try{toast('Đã chèn kịch bản vào Dựng Video')}catch(_){}
   box.scrollIntoView({behavior:'smooth',block:'center'});box.style.boxShadow='0 0 0 3px #1f6f43';setTimeout(()=>box.style.boxShadow='',1800);
  }
- $('vScGo').onclick=generate;$('vScAgain').onclick=generate;$('vScInsert').onclick=insert;
+ $('vScGo').onclick=generate;$('vScAgain').onclick=generate;$('vScInsert').onclick=()=>{if(vscMv){const p=($('vScVideo').value||'').trim();if(!p){st('Chưa có prompt dựng video — bấm ✨ TẠO KỊCH BẢN AI trước.',true);return}try{vscMv.onInsert(p,$('vScOut').value||'')}catch(e){st('✕ '+(e.message||e),true)}return}insert()};
  $('vScCopy').onclick=async()=>{const t=$('vScOut').value+'\n\n--- PROMPT VIDEO ---\n'+$('vScVideo').value;try{await navigator.clipboard.writeText(t);st('✓ Đã copy kịch bản + prompt.')}catch(_){$('vScOut').select();document.execCommand('copy');st('✓ Đã copy kịch bản.')}};
  $('vScClear').onclick=()=>{$('vScIdea').value='';$('vScOut').value='';$('vScVideo').value='';last=null;$('vScResult').style.display='none';st('');save()};
  ['vScIdea','vScOut','vScVideo'].forEach(id=>$(id).addEventListener('input',()=>{save();if(id==='vScVideo')meta()}));
@@ -18846,7 +18898,7 @@ body.clip-mode #v79Selection{display:flex}
 
 
 <script id="ideco-import-video-audio">
-console.log('[IDECO V77] Kho nhạc: Chèn MV TIMELINE / Cắt Audio / Dựng video + sửa LỖI CLOUD · HappyWan chờ 60 phút · MV tự căn khớp môi · 11/12 ready');
+console.log('[IDECO V78] MV TIMELINE: Kịch bản AI giống tab Dựng Video cho block HappyWan · Kho nhạc chèn MV/Cắt/Dựng · HappyWan chờ 60 phút · tự căn khớp môi · 11/12 ready');
 window.IDECO_IMPORT_VIDEO_AUDIO=async function(file){
  console.log('[IDECO V74] Chèn audio:',file&&file.name,file&&file.size,'· IDECO_VSC_SET_MUSIC =',typeof window.IDECO_VSC_SET_MUSIC);
  // 1) Nạp vào ô "Nhạc cho MV ca nhạc" của Kịch bản AI (chạy trước, không phụ thuộc bước 2)
