@@ -17520,10 +17520,13 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   for(let k=0;k<steps.length;k++){const [lb,url,key,body]=steps[k];
    if(k>0)st('⏳ '+log[log.length-1]+' · đang thử '+lb+'...',true);
    let res=null;
-   for(let t=0;t<3;t++){
+   for(let t=0;t<4;t++){
     try{res=await post(url,body,key);
      if((res.r.status===401||res.r.status===403)&&key!==API_KEY)res=await post(url,body,API_KEY);
-     if([429,500,502,503,504].includes(res.r.status)&&t<2){st(lb+' đang bận ('+res.r.status+') · tự thử lại...');await new Promise(o=>setTimeout(o,2500*(t+1)));continue}
+     if([429,500,502,503,504].includes(res.r.status)&&t<3){const w=[3,6,10][t];st(lb+' đang bận ('+res.r.status+') · tự thử lại sau '+w+' giây ('+(t+2)+'/4)...');await new Promise(o=>setTimeout(o,w*1000));continue}
+     // Kie hay trả HTTP 200 nhưng thân báo lỗi tạm thời {"code":500,"msg":"internal error, please try again later."} → chờ rồi thử lại ĐÚNG cách này, không bỏ sang cách khác ngay
+     {const bc=Number(res.data&&res.data.code),bm=String(res.data&&(res.data.msg||res.data.message||(res.data.error&&res.data.error.message))||'');
+      if(res.r.ok&&!String(textOf(res.data)||'').trim()&&((bc&&bc!==200&&(bc===429||bc>=500))||/internal error|try again|busy|overload|rate limit|unavailable|timeout|timed out/i.test(bm))&&t<3){const w=[3,6,10][t];st(lb+': Kie báo lỗi tạm thời ('+(bm||bc).slice(0,60)+') · tự thử lại sau '+w+' giây ('+(t+2)+'/4)...');await new Promise(o=>setTimeout(o,w*1000));continue}}
      break}
     catch(e){res=null;const m=String(e&&e.message||e);if(t<2&&!/không phản hồi/.test(m)){st('Mạng chập chờn · kết nối lại '+lb+' ('+(t+2)+'/3)...');await new Promise(o=>setTimeout(o,1500*(t+1)));continue}log.push(lb+': '+m);break}}
    if(!res)continue;
@@ -18898,7 +18901,7 @@ body.clip-mode #v79Selection{display:flex}
 
 
 <script id="ideco-import-video-audio">
-console.log('[IDECO V79] Âm nhạc: ô Style sửa/xóa/gõ tự do · MV TIMELINE Kịch bản AI như Dựng Video · Kho nhạc chèn MV/Cắt/Dựng · 12/12 ready');
+console.log('[IDECO V80] Kịch bản AI tự thử lại khi Kie báo internal error · Âm nhạc: Style sửa/xóa/gõ · MV TIMELINE Kịch bản như Dựng Video · 12/12 ready');
 window.IDECO_IMPORT_VIDEO_AUDIO=async function(file){
  console.log('[IDECO V74] Chèn audio:',file&&file.name,file&&file.size,'· IDECO_VSC_SET_MUSIC =',typeof window.IDECO_VSC_SET_MUSIC);
  // 1) Nạp vào ô "Nhạc cho MV ca nhạc" của Kịch bản AI (chạy trước, không phụ thuộc bước 2)
