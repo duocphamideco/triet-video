@@ -1718,7 +1718,7 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
         <input type="file" id="vScRefFile" accept="image/*" multiple hidden>
       </div>
       <div class="vsc-refs-box vsc-music" id="vScMusicBox">
-        <div class="vsc-refs-head"><b>🎵 Nhạc cho MV ca nhạc (MP3 / WAV)</b><span>AI phân tích nhịp (BPM), đoạn điệp khúc, năng lượng → soạn ca sĩ hát + vũ đạo khớp nhạc · <b style="color:#16a34a">v84: GPT-6.2 Sol · nhận audio từ Cắt Audio / block MV</b></span></div>
+        <div class="vsc-refs-head"><b>🎵 Nhạc cho MV ca nhạc (MP3 / WAV)</b><span>AI phân tích nhịp (BPM), đoạn điệp khúc, năng lượng → soạn ca sĩ hát + vũ đạo khớp nhạc · <b style="color:#16a34a">v85: GPT-6.2 Sol · nhận audio từ Cắt Audio / block MV</b></span></div>
         <button type="button" class="vsc-add" id="vScMusicAdd" style="min-height:64px;width:100%"><big>🎵</big>Đính kèm file nhạc MP3 / WAV</button>
         <input type="file" id="vScMusicFile" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac,.mp3,.wav,.m4a" hidden>
         <div id="vScMusicPanel" hidden>
@@ -16224,9 +16224,9 @@ $('mvVscOpen').onclick=async()=>{const b=selected();if(!b||b.model!=='happywan')
   $('mvVscStatus').textContent='Đang lấy đoạn nhạc block '+b.start.toFixed(1)+' → '+(b.start+len).toFixed(1)+'s...';
   const wav=mvHappyWav(src,b.start,len);
   const file=new File([wav],'MV_block_'+b.start.toFixed(1)+'-'+(b.start+len).toFixed(1)+'s.wav',{type:'audio/wav'});
-  const images=[];try{if(mv20UsesImage(b)){await mv19EnsureReferenceImage(b)}const keys=[b.imageId,...(Array.isArray(b.mv35Refs)?b.mv35Refs:[])].filter((k,n,a)=>k&&a.indexOf(k)===n);for(const k of keys){const im=await mediaGet(k);if(im&&im.size)images.push(new File([im],'anh_block_'+images.length+'.'+(/png/.test(im.type||'')?'png':'jpg'),{type:im.type||'image/jpeg'}))}}catch(e){console.warn('[MV kịch bản] ảnh block',e)}
+  const images=[];try{if(mv20UsesImage(b)){await mv19EnsureReferenceImage(b)}const keys=[b.imageId,...(Array.isArray(b.mv35Refs)?b.mv35Refs:[])].filter((k,n,a)=>k&&a.indexOf(k)===n);const fl=[];for(const k of keys){const im=await mediaGet(k);if(im&&im.size)fl.push({key:k,file:im})}if(window.IDECO_VSC_SYNC_SOURCE)await window.IDECO_VSC_SYNC_SOURCE('mvblock',fl);fl.forEach(x=>images.push(x.file))}catch(e){console.warn('[MV kịch bản] ảnh block',e)}
   const bid=b.id,label='BLOCK '+b.start.toFixed(1)+'s → '+(b.start+len).toFixed(1)+'s';
-  const ok=await window.IDECO_VSC_ATTACH_MV({host:$('mvVscHost'),file,images,label,onInsert:(p,script)=>{
+  const ok=await window.IDECO_VSC_ATTACH_MV({host:$('mvVscHost'),file,images:[],label,onInsert:(p,script)=>{
    const bb=state.blocks.find(x=>x.id===bid);if(!bb)throw Error('Không tìm thấy block.');
    if(typeof mv30Locked==='function'&&mv30Locked(bb))throw Error(typeof mv30LockedNote==='function'?mv30LockedNote(bb):'Block đang/đã tạo video, không sửa prompt được.');
    bb.prompt=p;bb.vscScript=script;bb.lip=true;if(bb.happyMode==='frame')bb.happyMode='ref';persist();
@@ -16244,7 +16244,7 @@ $('mv10Image').addEventListener('change',async e=>{const fs=[...(e.target.files|
    const arr=[b.imageId,...(Array.isArray(b.mv35Refs)?b.mv35Refs:[])].filter((k,n,a)=>k&&a.indexOf(k)===n);
    for(let n=1;n<fs.length&&arr.length<3;n++){const f0=fs[n];const buf=await f0.arrayBuffer();const k='image-'+b.id+'-ref'+Date.now()+n;await mediaPut(k,new File([buf],f0.name||('anh_'+n+'.jpg'),{type:f0.type||'image/jpeg'}));arr.push(k)}
    b.mv35Refs=arr.slice(0,3);b.mv35CompositeUrl=null;persist();try{render()}catch(_){}}}catch(er){console.warn('[MV] ảnh phụ block',er)}
- if(window.IDECO_VSC_ADD_REFS){try{const r=await window.IDECO_VSC_ADD_REFS(fs,'char');if(r.added)status('✓ Đã chèn '+fs.length+' ảnh vào block'+(fs.length>3?' (block dùng tối đa 3 ảnh)':'')+' và '+r.added+' ảnh vào Ảnh tham chiếu kịch bản'+(r.full?' (đã đủ 5 ô)':'')+'.')}catch(_){}}});
+ setTimeout(()=>{try{window.IDECO_MV_SYNC_REFS&&window.IDECO_MV_SYNC_REFS()}catch(_){}},1200);});
 $('mvVscClose').onclick=()=>{if(window.IDECO_VSC_DETACH_MV)window.IDECO_VSC_DETACH_MV();mvVscFor=null;$('mvVscClose').hidden=true;$('mvVscStatus').textContent='Đã trả bộ soạn về tab Dựng Video.';mvVscPaint()};
 (function(){const sw=window.switchTab;if(typeof sw==='function'&&!sw.__vscWrap){const w=function(t){if(t==='vid'&&window.IDECO_VSC_MV_ACTIVE&&window.IDECO_VSC_MV_ACTIVE()){window.IDECO_VSC_DETACH_MV();mvVscFor=null;try{$('mvVscClose').hidden=true}catch(_){}}return sw.apply(this,arguments)};w.__vscWrap=true;window.switchTab=w}})();
 
@@ -17005,9 +17005,9 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
   const k='mv35-ref-'+b.id+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
   const type=blob.type||'image/jpeg';
   const f=new File([blob],(name||'frame')+'.'+(type.includes('png')?'png':'jpg'),{type});
-  await mediaPut(k,f);try{if(window.IDECO_VSC_ADD_REFS)window.IDECO_VSC_ADD_REFS([f],'char')}catch(_){}
+  await mediaPut(k,f);
   if(makeMain){b.mv35Refs=[k,...arr];b.imageId=k;}else{b.mv35Refs=[...arr,k];if(!b.imageId)b.imageId=k;}
-  b.mv35Refs=b.mv35Refs.slice(0,3);b.mv20Source='upload';invalidate(b);persist();
+  b.mv35Refs=b.mv35Refs.slice(0,3);b.mv20Source='upload';invalidate(b);persist();mvSyncScriptRefs();
   return k;
  }
  async function getCapture(){
@@ -17024,7 +17024,13 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
   const arr=sorted();const i=arr.findIndex(x=>x.id===b.id);
   return arr.slice(i+1).find(x=>x.start>=b.start+b.len-.08)||null;
  }
+ let syncChain=Promise.resolve();
+ // Ảnh của block HappyWan đang chọn = ảnh tham chiếu kịch bản (thêm/xóa ở block → cập nhật theo)
+ function mvSyncScriptRefs(){const b=selected();if(!b||b.model!=='happywan'||!window.IDECO_VSC_SYNC_SOURCE)return syncChain;const keys=normalize(b).slice(),bid=b.id;
+  syncChain=syncChain.then(async()=>{const files=[];for(const k of keys){const bl=await mediaGet(k);if(bl&&bl.size)files.push({key:k,file:bl})}if(selected()?.id!==bid)return;await window.IDECO_VSC_SYNC_SOURCE('mvblock',files)}).catch(e=>console.warn('[MV→kịch bản] đồng bộ ảnh',e));return syncChain}
+ window.IDECO_MV_SYNC_REFS=mvSyncScriptRefs;
  async function drawRefs(){
+  mvSyncScriptRefs();
   const b=selected(),items=$('mv35RefItems'),counter=$('mv35RefCount');
   if(!items||!counter)return;
   previewUrl.forEach(u=>URL.revokeObjectURL(u));previewUrl=[];items.replaceChildren();
@@ -17042,7 +17048,7 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
    const set=document.createElement('button');set.type='button';set.textContent='Đặt chính';set.style.cssText='font-size:11px;padding:5px';set.disabled=locked(b)||i===0;
    set.onclick=()=>{if(locked(b))return msg('Block đã khóa, không đổi ảnh tham chiếu.');b.mv35Refs=[k,...normalize(b).filter(x=>x!==k)];b.imageId=k;invalidate(b);persist();render();};
    const del=document.createElement('button');del.type='button';del.textContent='Xóa';del.style.cssText='font-size:11px;padding:5px';del.disabled=locked(b);
-   del.onclick=async()=>{if(locked(b))return msg('Block đã khóa, không xóa ảnh.');b.mv35Refs=normalize(b).filter(x=>x!==k);if(b.imageId===k)b.imageId=b.mv35Refs[0]||null;invalidate(b);persist();render();/* do not delete original shared media */};
+   del.onclick=async()=>{if(locked(b))return msg('Block đã khóa, không xóa ảnh.');b.mv35Refs=normalize(b).filter(x=>x!==k);if(b.imageId===k)b.imageId=b.mv35Refs[0]||null;invalidate(b);persist();render();mvSyncScriptRefs();/* do not delete original shared media */};
    act.append(set,del);box.append(img,label,act);items.append(box);
   }
  }
@@ -17459,7 +17465,7 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
    d.querySelector('img').src=r.dataUrl||r.uploadedUrl;d.querySelector('input').value=m.name;
    d.querySelector('select').onchange=e=>{refMeta[i]=Object.assign({},refMeta[i],{type:e.target.value});saveMeta();drawRefs()};
    d.querySelector('input').oninput=e=>{refMeta[i]=Object.assign({},refMeta[i],{name:e.target.value});saveMeta()};
-   d.querySelector('.x').onclick=()=>{sl[i]=null;refMeta[i]=null;saveMeta();try{renderVSlots()}catch(_){drawRefs()}};
+   d.querySelector('.x').onclick=()=>{if(refMeta[i]&&refMeta[i].src)vscSyncSkip.add(refMeta[i].src);sl[i]=null;refMeta[i]=null;saveMeta();try{renderVSlots()}catch(_){drawRefs()}};
    g.appendChild(d)});
   if(filled<5){const a=document.createElement('button');a.type='button';a.className='vsc-add';a.innerHTML='<big>＋</big>'+(filled?'Thêm ảnh':'Đính kèm ảnh nhân vật / sản phẩm')+'<small style="font-weight:600;color:#8a6d6d">còn '+(5-filled)+' ô · chọn nhiều ảnh</small>';a.onclick=()=>{$('vScRefFile').value='';$('vScRefFile').click()};g.appendChild(a)}
  }
@@ -17711,6 +17717,14 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
    sl[i]={dataUrl,uploadedUrl:null};refMeta[i]={type:type||'char',name:''};added++}
   if(added){saveMeta();try{renderVSlots()}catch(_){drawRefs()}}
   return {added,dup,full}};
+ const vscSyncSkip=new Set();
+ window.IDECO_VSC_SYNC_SOURCE=async(tag,files)=>{const sl=slots();let changed=false;const keep=new Set(files.map(x=>tag+':'+x.key));
+  for(let i=0;i<sl.length;i++){const m=refMeta[i];if(sl[i]&&m&&m.src&&m.src.indexOf(tag+':')===0&&!keep.has(m.src)){sl[i]=null;refMeta[i]=null;changed=true}}
+  for(const x of files){const src=tag+':'+x.key;if(vscSyncSkip.has(src))continue;if(refMeta.some((m,i)=>m&&m.src===src&&sl[i]))continue;
+   const dataUrl=await new Promise(ok=>{try{compressImage(x.file,1600,0.86,ok)}catch(_){ok(null)}});if(!dataUrl)continue;
+   const ex=sl.findIndex(r=>r&&r.dataUrl===dataUrl);if(ex>=0){refMeta[ex]=Object.assign({type:'char',name:''},refMeta[ex]||{},{src});changed=true;continue}
+   const i=sl.findIndex(r=>!r);if(i<0)break;sl[i]={dataUrl,uploadedUrl:null};refMeta[i]={type:'char',name:'',src};changed=true}
+  if(changed){saveMeta();try{renderVSlots()}catch(_){drawRefs()}}return changed};
  window.IDECO_VSC_ATTACH_MV=async opt=>{
   const box=$('vScBox');if(!vscHome.p){vscHome.p=box.parentNode;vscHome.n=box.nextSibling}
   opt.host.innerHTML='';opt.host.appendChild(box);box.classList.add('vsc-in-mv');vscMv=opt;
@@ -17725,7 +17739,7 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   if(vscHome.p){if(vscHome.n&&vscHome.n.parentNode===vscHome.p)vscHome.p.insertBefore(box,vscHome.n);else vscHome.p.insertBefore(box,vscHome.p.firstChild)}
   box.classList.remove('vsc-in-mv');vscMv=null;$('vScInsert').textContent='➡ CHÈN KỊCH BẢN VÀO DỰNG VIDEO'};
  window.IDECO_VSC_MV_ACTIVE=()=>!!vscMv;
- try{const sm=$('vScModel');const sv=localStorage.getItem('ideco_vsc_model');if(sm&&sv&&[...sm.options].some(o=>o.value===sv))sm.value=sv;const lbl=()=>{const e=$('vScEngine');if(e&&sm)e.textContent=(sm.value==='neon'?'Gemini 4 Neon':'GPT-6.2 Sol')+' · biên kịch chuyên nghiệp · cùng API Kie · v84'};lbl();if(sm)sm.addEventListener('change',()=>{try{localStorage.setItem('ideco_vsc_model',sm.value)}catch(_){}lbl()})}catch(_){}
+ try{const sm=$('vScModel');const sv=localStorage.getItem('ideco_vsc_model');if(sm&&sv&&[...sm.options].some(o=>o.value===sv))sm.value=sv;const lbl=()=>{const e=$('vScEngine');if(e&&sm)e.textContent=(sm.value==='neon'?'Gemini 4 Neon':'GPT-6.2 Sol')+' · biên kịch chuyên nghiệp · cùng API Kie · v85'};lbl();if(sm)sm.addEventListener('change',()=>{try{localStorage.setItem('ideco_vsc_model',sm.value)}catch(_){}lbl()})}catch(_){}
  $('vScMusicDel').onclick=()=>{const au=$('vScMusicAudio');au.pause();window.__vscMusic=null;$('vScMusicPanel').hidden=true;$('vScMusicAdd').innerHTML='<big>🎵</big>Đính kèm file nhạc MP3 / WAV';st('Đã bỏ file nhạc.')};
  window.addEventListener('resize',()=>{if(window.__vscMusic)drawWave()});
  const MV_SCHEMA={type:'object',additionalProperties:false,required:['title','concept','song_reading','style','look','characters','choreography','scenes','video_prompt','parts','director_notes'],properties:{
@@ -18952,7 +18966,7 @@ body.clip-mode #v79Selection{display:flex}
 
 
 <script id="ideco-import-video-audio">
-console.log('[IDECO V84] Kịch bản: thêm phong cách phòng trà/sân khấu/gala/hài/quảng cáo hài/hành động, bỏ mặc định K-pop · ảnh block vào tham chiếu kịch bản · 12/12 ready');
+console.log('[IDECO V85] Ảnh block HappyWan đồng bộ 2 chiều với Ảnh tham chiếu kịch bản (thêm/xóa) · phong cách mới, bỏ mặc định K-pop · 12/12 ready');
 window.IDECO_IMPORT_VIDEO_AUDIO=async function(file){
  console.log('[IDECO V74] Chèn audio:',file&&file.name,file&&file.size,'· IDECO_VSC_SET_MUSIC =',typeof window.IDECO_VSC_SET_MUSIC);
  // 1) Nạp vào ô "Nhạc cho MV ca nhạc" của Kịch bản AI (chạy trước, không phụ thuộc bước 2)
