@@ -1710,7 +1710,7 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
   <!-- ===== TAB DỰNG VIDEO ===== -->
   <div id="tabVid" style="display:none">
     <div class="sec" id="vScBox">
-      <div class="vsc-head"><span class="vsc-title">🎬 Ý tưởng kịch bản · AI soạn</span><span class="vsc-sub" id="vScEngine">Gemini 4 Neon · biên kịch chuyên nghiệp · cùng API Kie</span></div>
+      <div class="vsc-head"><span class="vsc-title">🎬 Ý tưởng kịch bản · AI soạn</span><span class="vsc-sub" id="vScEngine">GPT-6.2 Sol · biên kịch chuyên nghiệp · cùng API Kie</span></div>
       <textarea id="vScIdea" placeholder="VD: Tạo kịch bản 45s phim hài hước với 2 nhân vật: anh shipper vụng về và cô chủ tiệm bánh khó tính. Phong cách movies Hollywood, có tình huống bất ngờ ở cuối."></textarea>
       <div class="vsc-refs-box">
         <div class="vsc-refs-head"><b>📎 Ảnh tham chiếu cho kịch bản</b><span>AI xem ảnh để nhận diện khuôn mặt, sản phẩm, bối cảnh · dùng chung với Ảnh 1–5 khi dựng video</span></div>
@@ -1718,7 +1718,7 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
         <input type="file" id="vScRefFile" accept="image/*" multiple hidden>
       </div>
       <div class="vsc-refs-box vsc-music" id="vScMusicBox">
-        <div class="vsc-refs-head"><b>🎵 Nhạc cho MV ca nhạc (MP3 / WAV)</b><span>AI phân tích nhịp (BPM), đoạn điệp khúc, năng lượng → soạn ca sĩ hát + vũ đạo khớp nhạc · <b style="color:#16a34a">v78: nhận audio từ Cắt Audio / block MV</b></span></div>
+        <div class="vsc-refs-head"><b>🎵 Nhạc cho MV ca nhạc (MP3 / WAV)</b><span>AI phân tích nhịp (BPM), đoạn điệp khúc, năng lượng → soạn ca sĩ hát + vũ đạo khớp nhạc · <b style="color:#16a34a">v84: GPT-6.2 Sol · nhận audio từ Cắt Audio / block MV</b></span></div>
         <button type="button" class="vsc-add" id="vScMusicAdd" style="min-height:64px;width:100%"><big>🎵</big>Đính kèm file nhạc MP3 / WAV</button>
         <input type="file" id="vScMusicFile" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac,.mp3,.wav,.m4a" hidden>
         <div id="vScMusicPanel" hidden>
@@ -1740,7 +1740,7 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
       <div class="vsc-grid">
         <label>Thời lượng<select id="vScDur"><option value="auto">Theo ý tưởng / ô Thời lượng</option><option value="6">6 giây</option><option value="10">10 giây</option><option value="15">15 giây</option><option value="30">30 giây</option><option value="45">45 giây</option></select></label>
         <label>Thể loại<select id="vScGenre"><option value="">Theo ý tưởng</option><option>Hài hước</option><option>Hành động</option><option>Tình cảm lãng mạn</option><option>Phiêu lưu</option><option>Kinh dị nhẹ / hồi hộp</option><option>Cảm động / gia đình</option><option>Quảng cáo sản phẩm (TVC)</option><option>Khoa học viễn tưởng</option><option>MV ca nhạc</option></select></label>
-        <label>Phong cách<select id="vScStyle"><option value="">Theo ý tưởng</option><option>Phim điện ảnh Hollywood</option><option>Phim Hàn Quốc</option><option>Hoạt hình 3D kiểu Pixar</option><option>Anime Nhật Bản</option><option>Phim Việt Nam đời thường</option><option>TVC quảng cáo cao cấp</option><option>Phim tài liệu</option><option>Vlog / TikTok</option><option>MV K-pop (vũ đạo nhóm, sân khấu)</option><option>MV Ballad cảm xúc</option><option>MV Rap / Hip-hop đường phố</option></select></label>
+        <label>Phong cách<select id="vScStyle"><option value="">Theo ý tưởng</option><option>Phim điện ảnh Hollywood</option><option>Phim Hàn Quốc</option><option>Hoạt hình 3D kiểu Pixar</option><option>Anime Nhật Bản</option><option>Phim Việt Nam đời thường</option><option>TVC quảng cáo cao cấp</option><option>Phim tài liệu</option><option>Vlog / TikTok</option><option>Phòng trà ca nhạc (acoustic, ấm cúng)</option><option>Sân khấu biểu diễn ca nhạc (live concert)</option><option>Biểu diễn ca nhạc truyền hình / gala</option><option>Phim hài</option><option>Quảng cáo hài hước</option><option>Phim hành động</option><option>MV K-pop (vũ đạo nhóm, sân khấu)</option><option>MV Ballad cảm xúc</option><option>MV Rap / Hip-hop đường phố</option></select></label>
         <label>Số nhân vật<select id="vScChars"><option value="">Theo ý tưởng</option><option value="1">1 nhân vật</option><option value="2">2 nhân vật</option><option value="3">3 nhân vật</option><option value="4">4 nhân vật</option></select></label>
         <label>Lời thoại<select id="vScLang"><option value="vi">Tiếng Việt</option><option value="en">Tiếng Anh</option><option value="none">Không thoại (chỉ hình + nhạc)</option></select></label>
         <label>Model soạn kịch bản<select id="vScModel"><option value="gpt" selected>GPT-6.2 Sol · bám kịch bản & ảnh tốt nhất</option><option value="neon">Gemini 4 Neon</option></select></label>
@@ -16224,7 +16224,7 @@ $('mvVscOpen').onclick=async()=>{const b=selected();if(!b||b.model!=='happywan')
   $('mvVscStatus').textContent='Đang lấy đoạn nhạc block '+b.start.toFixed(1)+' → '+(b.start+len).toFixed(1)+'s...';
   const wav=mvHappyWav(src,b.start,len);
   const file=new File([wav],'MV_block_'+b.start.toFixed(1)+'-'+(b.start+len).toFixed(1)+'s.wav',{type:'audio/wav'});
-  const images=[];try{if(mv20UsesImage(b)){await mv19EnsureReferenceImage(b);const im=await mediaGet(b.imageId);if(im&&im.size)images.push(new File([im],'nhan_vat_block.'+(/png/.test(im.type||'')?'png':'jpg'),{type:im.type||'image/jpeg'}))}}catch(e){console.warn('[MV kịch bản] ảnh block',e)}
+  const images=[];try{if(mv20UsesImage(b)){await mv19EnsureReferenceImage(b)}const keys=[b.imageId,...(Array.isArray(b.mv35Refs)?b.mv35Refs:[])].filter((k,n,a)=>k&&a.indexOf(k)===n);for(const k of keys){const im=await mediaGet(k);if(im&&im.size)images.push(new File([im],'anh_block_'+images.length+'.'+(/png/.test(im.type||'')?'png':'jpg'),{type:im.type||'image/jpeg'}))}}catch(e){console.warn('[MV kịch bản] ảnh block',e)}
   const bid=b.id,label='BLOCK '+b.start.toFixed(1)+'s → '+(b.start+len).toFixed(1)+'s';
   const ok=await window.IDECO_VSC_ATTACH_MV({host:$('mvVscHost'),file,images,label,onInsert:(p,script)=>{
    const bb=state.blocks.find(x=>x.id===bid);if(!bb)throw Error('Không tìm thấy block.');
@@ -16235,8 +16235,16 @@ $('mvVscOpen').onclick=async()=>{const b=selected();if(!b||b.model!=='happywan')
    $('mvVscStatus').textContent='✓ Đã chèn prompt vào '+label+'. Bấm 🎬 GENERATE VIDEO NGAY TẠI MV — đoạn nhạc block được gửi làm audio tham chiếu (Audio1) để khớp lời.';
    $('mv10Prompt').scrollIntoView({behavior:'smooth',block:'center'})}});
   mvVscFor=bid;$('mvVscClose').hidden=false;
-  $('mvVscStatus').textContent=ok?'✓ Đã nạp đoạn nhạc block ('+len.toFixed(1)+'s) vào bộ soạn'+(images.length?' + ảnh nhân vật block':'')+'. Nhập ý tưởng → ✨ TẠO KỊCH BẢN AI → ➡ CHÈN PROMPT VÀO BLOCK.':'⚠ Chưa phân tích được đoạn nhạc block — xem dòng trạng thái trong bộ soạn.';
+  $('mvVscStatus').textContent=ok?'✓ Đã nạp đoạn nhạc block ('+len.toFixed(1)+'s) vào bộ soạn'+(images.length?' + '+images.length+' ảnh của block vào Ảnh tham chiếu kịch bản':'')+'. Nhập ý tưởng → ✨ TẠO KỊCH BẢN AI → ➡ CHÈN PROMPT VÀO BLOCK.':'⚠ Chưa phân tích được đoạn nhạc block — xem dòng trạng thái trong bộ soạn.';
  }catch(e){$('mvVscStatus').textContent='✕ '+(e.message||e)}finally{btn.disabled=false}};
+
+/* Ảnh chèn vào block: ảnh 1 = ảnh chính (xử lý cũ), ảnh 2–3 = ảnh tham chiếu phụ của block; tất cả cũng vào "Ảnh tham chiếu cho kịch bản". */
+$('mv10Image').addEventListener('change',async e=>{const fs=[...(e.target.files||[])];if(!fs.length)return;const b=selected();
+ try{if(b&&fs.length>1&&!(typeof mv30Locked==='function'&&mv30Locked(b))){await new Promise(o=>setTimeout(o,800));
+   const arr=[b.imageId,...(Array.isArray(b.mv35Refs)?b.mv35Refs:[])].filter((k,n,a)=>k&&a.indexOf(k)===n);
+   for(let n=1;n<fs.length&&arr.length<3;n++){const f0=fs[n];const buf=await f0.arrayBuffer();const k='image-'+b.id+'-ref'+Date.now()+n;await mediaPut(k,new File([buf],f0.name||('anh_'+n+'.jpg'),{type:f0.type||'image/jpeg'}));arr.push(k)}
+   b.mv35Refs=arr.slice(0,3);b.mv35CompositeUrl=null;persist();try{render()}catch(_){}}}catch(er){console.warn('[MV] ảnh phụ block',er)}
+ if(window.IDECO_VSC_ADD_REFS){try{const r=await window.IDECO_VSC_ADD_REFS(fs,'char');if(r.added)status('✓ Đã chèn '+fs.length+' ảnh vào block'+(fs.length>3?' (block dùng tối đa 3 ảnh)':'')+' và '+r.added+' ảnh vào Ảnh tham chiếu kịch bản'+(r.full?' (đã đủ 5 ô)':'')+'.')}catch(_){}}});
 $('mvVscClose').onclick=()=>{if(window.IDECO_VSC_DETACH_MV)window.IDECO_VSC_DETACH_MV();mvVscFor=null;$('mvVscClose').hidden=true;$('mvVscStatus').textContent='Đã trả bộ soạn về tab Dựng Video.';mvVscPaint()};
 (function(){const sw=window.switchTab;if(typeof sw==='function'&&!sw.__vscWrap){const w=function(t){if(t==='vid'&&window.IDECO_VSC_MV_ACTIVE&&window.IDECO_VSC_MV_ACTIVE()){window.IDECO_VSC_DETACH_MV();mvVscFor=null;try{$('mvVscClose').hidden=true}catch(_){}}return sw.apply(this,arguments)};w.__vscWrap=true;window.switchTab=w}})();
 
@@ -16974,7 +16982,7 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
  <div class="mvrow" style="margin:6px 0"><button id="mv35AddImages" type="button">＋ Thêm ảnh tham chiếu</button><span class="mvnote">Ảnh số 1 là ảnh chính · Tối đa 3 ảnh</span></div>
  <div id="mv35RefItems" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px"></div>`;
  p.appendChild(gallery);
- const extraPicker=document.createElement('input');extraPicker.type='file';extraPicker.multiple=true;extraPicker.accept='image/*';extraPicker.hidden=true;main.appendChild(extraPicker);
+ const extraPicker=document.createElement('input');extraPicker.type='file';extraPicker.multiple=true;extraPicker.accept='image/*';extraPicker.hidden=true;extraPicker.id='mv35ExtraPicker';main.appendChild(extraPicker);
  picker.multiple=false; // Android: chế độ nhiều ảnh đổi sang trình chọn tích-chọn, dễ "chạm không ăn"; thêm ảnh phụ dùng nút ＋ riêng.
  let capture=null,captureUrl=null,previewUrl=[];
  let captureFrom=null;
@@ -16997,7 +17005,7 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
   const k='mv35-ref-'+b.id+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
   const type=blob.type||'image/jpeg';
   const f=new File([blob],(name||'frame')+'.'+(type.includes('png')?'png':'jpg'),{type});
-  await mediaPut(k,f);
+  await mediaPut(k,f);try{if(window.IDECO_VSC_ADD_REFS)window.IDECO_VSC_ADD_REFS([f],'char')}catch(_){}
   if(makeMain){b.mv35Refs=[k,...arr];b.imageId=k;}else{b.mv35Refs=[...arr,k];if(!b.imageId)b.imageId=k;}
   b.mv35Refs=b.mv35Refs.slice(0,3);b.mv20Source='upload';invalidate(b);persist();
   return k;
@@ -17695,12 +17703,20 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
  window.IDECO_VSC_SET_MUSIC=async file=>{if(!file)return false;try{const inp=$('vScMusicFile');const dt=new DataTransfer();dt.items.add(file);inp.files=dt.files}catch(_){}return await vscLoadMusic(file)};
  // Gắn NGUYÊN khung Kịch bản AI của Dựng Video vào block MV TIMELINE (cùng tham số, cùng bộ gọi Gemini 4 Neon).
  let vscMv=null;const vscHome={p:null,n:null};
+ window.IDECO_VSC_ADD_REFS=async(files,type)=>{const sl=slots();let added=0,dup=0,full=false;
+  for(const f of (files||[])){if(!f)continue;
+   const dataUrl=await new Promise(ok=>{try{compressImage(f,1600,0.86,ok)}catch(_){ok(null)}});if(!dataUrl)continue;
+   if(sl.some(x=>x&&x.dataUrl===dataUrl)){dup++;continue}
+   const i=sl.findIndex(x=>!x);if(i<0){full=true;break}
+   sl[i]={dataUrl,uploadedUrl:null};refMeta[i]={type:type||'char',name:''};added++}
+  if(added){saveMeta();try{renderVSlots()}catch(_){drawRefs()}}
+  return {added,dup,full}};
  window.IDECO_VSC_ATTACH_MV=async opt=>{
   const box=$('vScBox');if(!vscHome.p){vscHome.p=box.parentNode;vscHome.n=box.nextSibling}
   opt.host.innerHTML='';opt.host.appendChild(box);box.classList.add('vsc-in-mv');vscMv=opt;
   $('vScInsert').textContent='➡ CHÈN PROMPT VÀO '+opt.label;
   const g=$('vScGenre'),mo=[...g.options].find(o=>/MV ca nhạc/i.test(o.text));if(mo)g.value=mo.value;
-  if(opt.images&&opt.images.length&&!refCount()){try{const dt=new DataTransfer();opt.images.forEach(f=>dt.items.add(f));const inp=$('vScRefFile');inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(o=>setTimeout(o,600))}catch(e){console.warn('[Kịch bản AI·MV] ảnh nhân vật',e)}}
+  let refRes=null;if(opt.images&&opt.images.length){try{refRes=await window.IDECO_VSC_ADD_REFS(opt.images,'char')}catch(e){console.warn('[Kịch bản AI·MV] ảnh nhân vật',e)}}opt.refRes=refRes;
   const ok=await window.IDECO_VSC_SET_MUSIC(opt.file);
   if(ok){$('vScSegStart').value='0';$('vScSegLen').value='45';$('vScMvOn').checked=true;try{drawWave()}catch(_){}
    st('🎵 Đang dùng đoạn nhạc '+opt.label+' ('+window.__vscMusic.duration.toFixed(1)+'s · '+window.__vscMusic.bpm+' BPM). Nhập ý tưởng rồi bấm ✨ TẠO KỊCH BẢN AI.')}
@@ -17709,7 +17725,7 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   if(vscHome.p){if(vscHome.n&&vscHome.n.parentNode===vscHome.p)vscHome.p.insertBefore(box,vscHome.n);else vscHome.p.insertBefore(box,vscHome.p.firstChild)}
   box.classList.remove('vsc-in-mv');vscMv=null;$('vScInsert').textContent='➡ CHÈN KỊCH BẢN VÀO DỰNG VIDEO'};
  window.IDECO_VSC_MV_ACTIVE=()=>!!vscMv;
- try{const sm=$('vScModel');const sv=localStorage.getItem('ideco_vsc_model');if(sm&&sv)sm.value=sv;if(sm)sm.addEventListener('change',()=>{try{localStorage.setItem('ideco_vsc_model',sm.value)}catch(_){}})}catch(_){}
+ try{const sm=$('vScModel');const sv=localStorage.getItem('ideco_vsc_model');if(sm&&sv&&[...sm.options].some(o=>o.value===sv))sm.value=sv;const lbl=()=>{const e=$('vScEngine');if(e&&sm)e.textContent=(sm.value==='neon'?'Gemini 4 Neon':'GPT-6.2 Sol')+' · biên kịch chuyên nghiệp · cùng API Kie · v84'};lbl();if(sm)sm.addEventListener('change',()=>{try{localStorage.setItem('ideco_vsc_model',sm.value)}catch(_){}lbl()})}catch(_){}
  $('vScMusicDel').onclick=()=>{const au=$('vScMusicAudio');au.pause();window.__vscMusic=null;$('vScMusicPanel').hidden=true;$('vScMusicAdd').innerHTML='<big>🎵</big>Đính kèm file nhạc MP3 / WAV';st('Đã bỏ file nhạc.')};
  window.addEventListener('resize',()=>{if(window.__vscMusic)drawWave()});
  const MV_SCHEMA={type:'object',additionalProperties:false,required:['title','concept','song_reading','style','look','characters','choreography','scenes','video_prompt','parts','director_notes'],properties:{
@@ -17727,24 +17743,38 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   if(j.parts&&j.parts.length>1){L.push('','🎬 CÁC CLIP HAPPYWAN NỐI TIẾP');j.parts.forEach((b,i)=>L.push('Clip '+(i+1)+' · '+fmtS(b.start)+' → '+fmtS(b.end)+' · '+b.section))}
   if(j.look)L.push('','🎨 Màu sắc & ánh sáng: '+j.look);if(j.director_notes)L.push('🎬 Ghi chú đạo diễn: '+j.director_notes);return L.join('\n')}
  async function generateMV(){
-  if(busy)return;const m=window.__vscMusic;const idea=$('vScIdea').value.trim()||'MV K-pop năng động, ca sĩ hát và nhảy vũ đạo đồng bộ theo nhạc';
+  if(busy)return;const m=window.__vscMusic;const idea=$('vScIdea').value.trim()||'MV ca nhạc, ca sĩ hát khớp lời theo nhạc, cảm xúc hợp với bài hát';
   const L=segLen(),s0=Number($('vScSegStart').value)||0,segL=L;const parts=partsOf(L);
   const refs=$('vScUseRefs').checked?refCount():0;const lyrics=$('vScLyrics').value.trim();const lang=$('vScLang').value;
   const secTxt=m.sections.map(x=>fmtS(x.start)+'-'+fmtS(x.end)+' '+x.label+' (energy '+x.energy.toFixed(2)+')').join('; ');
-  const sys='You are a top K-pop music-video director, choreographer and AI-video prompt engineer (HappyWan, Seedance, Hailuo). You design MVs where singers perform and dance exactly on the beat, shot like a big-label K-pop MV (dynamic camera on the downbeat, formation changes on phrase boundaries, hero close-ups on hook lines). Output ONE JSON object only.';
+  // Phong cách → chỉ dẫn tiếng Anh cho AI (không còn mặc định K-pop)
+  const STYLE_GUIDE={
+   'Phòng trà ca nhạc (acoustic, ấm cúng)':{line:'Intimate Vietnamese "phòng trà" live-music lounge',dir:'cozy lounge stage, warm tungsten/amber spotlights, small round tables with candles and an attentive audience, live band (acoustic guitar, piano, upright bass, saxophone), standing mic or mic stand',move:'no dance routine: natural singer performance — gentle sway, hand gestures on emotional lines, eye contact with the audience, stepping toward the mic stand, slow walk between tables on the chorus',cam:'slow dolly-ins, gentle handheld, shallow depth of field, close-ups on the face during sustained notes, audience reaction cutaways only during instrumental bars'},
+   'Sân khấu biểu diễn ca nhạc (live concert)':{line:'Big live-concert stage performance',dir:'large concert stage, LED screens, moving-head lights, haze, crowd with light sticks, live band on risers',move:'stage performance: walking the stage, engaging the crowd, mic hand gestures, raising arm on the hook, duet singers facing each other on shared lines; light backing dancers only if the idea asks',cam:'crane/jib sweeps on the downbeat, crowd-over-shoulder shots, hero close-ups on the hook, light cues on the drops'},
+   'Biểu diễn ca nhạc truyền hình / gala':{line:'Elegant TV music gala performance',dir:'polished TV studio stage, glossy floor, symmetrical lighting rig, orchestra or band, formal outfits',move:'graceful performance, minimal choreography, expressive hands and posture, duet interplay',cam:'smooth multi-camera TV style: wide establishing, medium two-shot, close-ups on emotional lines'},
+   'Phim hài':{line:'Comedy short film',dir:'bright natural lighting, everyday locations, exaggerated but readable expressions',move:'comedic blocking and timing: setup → escalation → punchline landing on strong beats; physical gags feasible for AI video',cam:'clear framing for jokes, reaction close-ups, quick push-ins on punchlines'},
+   'Quảng cáo hài hước':{line:'Funny TV commercial (TVC)',dir:'clean commercial lighting, product clearly visible and hero-lit, upbeat colors',move:'humorous mini-story that ends with the product solving the problem; actors deliver the gag on the beat; product hero shot near the end',cam:'commercial polish: product macro shots, snappy push-ins, end-card framing (no on-screen text unless asked)'},
+   'Phim hành động':{line:'Action film sequence',dir:'cinematic contrast lighting, dynamic locations, dust/sparks/rain as appropriate',move:'clear action beats synced to the music (chase, dodge, strike, slide) — readable, not chaotic, no gore',cam:'tracking shots, low angles, whip-pans on the downbeat, slow-motion on impacts'},
+   'MV K-pop (vũ đạo nhóm, sân khấu)':{line:'High-energy K-pop music video',dir:'big-label K-pop set design, bold color lighting',move:'synchronized K-pop choreography per 8-count, point choreography on the hook, formation changes on phrase boundaries',cam:'dynamic camera on the downbeat, hero close-ups on hook lines'},
+   'MV Ballad cảm xúc':{line:'Emotional ballad music video',dir:'soft cinematic light, meaningful locations',move:'no dance: emotional acting and gentle singing performance',cam:'slow push-ins, long takes, close-ups on the eyes on key lines'},
+   'MV Rap / Hip-hop đường phố':{line:'Street hip-hop music video',dir:'urban street locations, night neon or graffiti walls',move:'rap performance with confident hand flows, crew moves on the hook',cam:'fisheye/handheld energy, low angles, cuts on the snare'}
+  };
+  const styleSel=$('vScStyle').value||'';const SG=STYLE_GUIDE[styleSel]||{line:styleSel?('Music video in this style: '+styleSel):'Music video whose style follows the MV idea and the song mood',dir:'set design that matches the idea and the song mood',move:'performance that suits the song: dance only if the idea or style asks for dancing; otherwise natural singing performance and acting',cam:'camera moves synced to the beat, close-ups on the face while singing'};
+  const sys0='You are a top K-pop music-video director, choreographer and AI-video prompt engineer (HappyWan, Seedance, Hailuo). You design MVs where singers perform and dance exactly on the beat, shot like a big-label K-pop MV (dynamic camera on the downbeat, formation changes on phrase boundaries, hero close-ups on hook lines). Output ONE JSON object only.';
+  const sys='You are a top music-video and short-film director, performance coach and AI-video prompt engineer (HappyWan, Seedance, Hailuo). You adapt completely to the requested STYLE (phòng trà, live concert, gala, comedy, funny commercial, action, K-pop, ballad, hip-hop…) and NEVER default to K-pop unless the STYLE says K-pop. Every shot is timed exactly to the measured beat and the singers sing the audio with accurate lip-sync. Output ONE JSON object only.';
   const user=[
    'MV IDEA (Vietnamese): '+idea,
-   'STYLE: '+($('vScStyle').value||'MV K-pop')+'. '+($('vScChars').value?'NUMBER OF SINGERS/DANCERS ON SCREEN: '+$('vScChars').value+'.':''),
+   'STYLE (follow strictly, do NOT turn it into K-pop unless stated): '+SG.line+'. Set/look: '+SG.dir+'. Performance: '+SG.move+'. Camera: '+SG.cam+'. '+($('vScChars').value?'NUMBER OF SINGERS/DANCERS ON SCREEN: '+$('vScChars').value+'.':''),
    'MUSIC ANALYSIS (measured from the audio file): duration '+m.duration.toFixed(1)+'s, tempo '+m.bpm+' BPM (beat '+m.beat.toFixed(3)+'s, one 8-count '+(m.beat*8).toFixed(2)+'s), first downbeat ≈ '+m.offset.toFixed(2)+'s. Sections: '+secTxt+'.',
    'MV SEGMENT: '+fmtS(s0)+' to '+fmtS(s0+segL)+' of the song ('+segL.toFixed(1)+'s ≈ '+Math.round(segL/m.beat/8*10)/10+' eight-counts). Time ranges in choreography/scenes are relative to the MV segment (0s = segment start).',
    lyrics?('LYRICS (place the lines that fall in the segment; mouth shapes must follow them): '+lyrics.slice(0,3000)):'No lyrics given: describe singing generally (open vowels on long notes, closed mouth on rests) without inventing exact words.',
-   refs?('REFERENCE IMAGES attached in order: '+refEntries().map(roleText).join('; ')+'. Singers must be EXACTLY the people in these images (face, hair, skin tone); outfits may be restyled into a coordinated K-pop stage outfit only if the user idea asks, otherwise keep them. Refer to them as "the singer from Image1" etc.'):'No reference images: invent consistent singers (age, hair, outfit) and keep them identical in every shot.',
-   'Choreography: give one entry per 8-count (or per 2 eight-counts for long segments) with the exact time range, counts ("1-8"), a concrete K-pop move (point choreography on the hook), and formation. Moves must be feasible for AI video (full-body, clear silhouettes, no props juggling).',
-   'video_prompt: ONE English prompt (max 1800 chars) for the SEGMENT as a timed shot list [0-4s] ... . Start with style line (e.g. "High-energy K-pop music video, '+m.bpm+' BPM, stage lighting, 4K look"). Every shot: camera move synced to beats, singer singing Audio1 with accurate lip movement and expressions, dance moves on the beat, lighting cues on the drops. No on-screen text.',
-   'parts: the MV is rendered as '+parts.length+' HappyWan clip(s) played back-to-back: '+parts.map((x,i)=>'Part'+(i+1)+' '+x.start+'-'+(x.start+x.len).toFixed(1)+'s').join(', ')+'. Return EXACTLY these '+parts.length+' parts (start/end in seconds relative to the MV segment) with the song section name and an English HappyWan prompt (max 1500 chars) as a timed shot list relative to the PART START (0s = start of that part), same singers, outfits and stage in every part'+(parts.length>1?', Part2 continues the energy (formation change / dance break / hero close-up on the hook)':'')+'. video_prompt = the prompt of Part1.',
-   'All Vietnamese-facing fields (concept, song_reading, look, characters, choreography, scenes, director_notes) in natural Vietnamese. Singing language: '+(lang==='en'?'English':lang==='none'?'instrumental (no vocals, performance dance only)':'Vietnamese')+'.'
+   refs?('REFERENCE IMAGES attached in order: '+refEntries().map(roleText).join('; ')+'. Singers must be EXACTLY the people in these images (face, hair, skin tone); outfits may be restyled to fit the STYLE only if the user idea asks, otherwise keep them. Refer to them as "the singer from Image1" etc.'):'No reference images: invent consistent singers (age, hair, outfit) and keep them identical in every shot.',
+   'Choreography: give one entry per 8-count (or per 2 eight-counts for long segments) with the exact time range, counts ("1-8"), and the concrete movement for that time range that fits the STYLE ('+SG.move+'). Use dance moves only if the STYLE/idea calls for dancing; otherwise describe performance gestures, acting or action beats. Moves must be feasible for AI video (clear silhouettes, no props juggling).',
+   'video_prompt: ONE English prompt (max 1800 chars) for the SEGMENT as a timed shot list [0-4s] ... . Start with the style line "'+SG.line+', '+m.bpm+' BPM, cinematic 4K look". Every shot: camera move synced to beats, singer singing Audio1 with accurate lip movement and expressions, movement that fits the STYLE on the beat, lighting cues on the drops. No on-screen text.',
+   'parts: the MV is rendered as '+parts.length+' HappyWan clip(s) played back-to-back: '+parts.map((x,i)=>'Part'+(i+1)+' '+x.start+'-'+(x.start+x.len).toFixed(1)+'s').join(', ')+'. Return EXACTLY these '+parts.length+' parts (start/end in seconds relative to the MV segment) with the song section name and an English HappyWan prompt (max 1500 chars) as a timed shot list relative to the PART START (0s = start of that part), same singers, outfits and stage in every part'+(parts.length>1?', Part2 continues the energy in the same STYLE (new angle / hero close-up on the hook)':'')+'. video_prompt = the prompt of Part1.',
+   'All Vietnamese-facing fields (concept, song_reading, look, characters, choreography, scenes, director_notes) in natural Vietnamese. Singing language: '+(lang==='en'?'English':lang==='none'?'instrumental (no vocals, performance only)':'Vietnamese')+'.'
   ].join('\n');
-  busy=true;$('vScGo').disabled=true;$('vScAgain').disabled=true;st('🎤 Gemini 4 Neon đang dựng concept MV, vũ đạo theo '+m.bpm+' BPM...');
+  busy=true;$('vScGo').disabled=true;$('vScAgain').disabled=true;st('🎤 '+((($('vScModel')||{}).value==='neon')?'Gemini 4 Neon':'GPT-6.2 Sol')+' đang dựng concept MV · '+(styleSel||'theo ý tưởng')+' · '+m.bpm+' BPM...');
   try{
    let j=null,err=null;curSchema=MV_SCHEMA;
    for(let t=0;t<2&&!j;t++){try{j=extractJSON(await ask([{role:'system',content:sys},{role:'user',content:user}]))}catch(e){err=e;if(t===0)st('AI trả về sai định dạng · đang soạn lại...')}}
@@ -18922,7 +18952,7 @@ body.clip-mode #v79Selection{display:flex}
 
 
 <script id="ideco-import-video-audio">
-console.log('[IDECO V82] MV TIMELINE: KHÓA khớp môi HappyWan theo đoạn nhạc block · Kịch bản AI GPT-6.2 Sol + Neon dự phòng · 12/12 ready');
+console.log('[IDECO V84] Kịch bản: thêm phong cách phòng trà/sân khấu/gala/hài/quảng cáo hài/hành động, bỏ mặc định K-pop · ảnh block vào tham chiếu kịch bản · 12/12 ready');
 window.IDECO_IMPORT_VIDEO_AUDIO=async function(file){
  console.log('[IDECO V74] Chèn audio:',file&&file.name,file&&file.size,'· IDECO_VSC_SET_MUSIC =',typeof window.IDECO_VSC_SET_MUSIC);
  // 1) Nạp vào ô "Nhạc cho MV ca nhạc" của Kịch bản AI (chạy trước, không phụ thuộc bước 2)
