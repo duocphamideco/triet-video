@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%23ee3a23%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2243%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%22%20font-size%3D%2231%22%20font-weight%3D%22800%22%20fill%3D%22white%22%3EI%3C%2Ftext%3E%3C%2Fsvg%3E">
-<title>IDECO STUDIO V92 · LARGE VIDEO UPSCALE</title>
+<title>IDECO STUDIO V93 · SMART VIDEO CUT 45 MB</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -1567,6 +1567,7 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
     <button id="tabBtnAudioStudio">🎧 AUDIO STUDIO V5 · TÁCH TIẾNG VIDEO</button>
     <button id="tabBtnClip">✂ CLIP</button>
     <button id="tabBtnMusic">🎵 ÂM NHẠC</button>
+    <button id="vc93Nav">✂ CẮT VIDEO 45 MB</button>
     <button id="tabBtnKieUpscale">⬆ NÂNG CẤP VIDEO AI</button>
     <button id="tabBtnUpscale">⬆ NÂNG CẤP GPU</button>
   </div>
@@ -2223,6 +2224,13 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
   <!-- ===== V66.4 TAB CẮT ÂM THANH ===== -->
   <div id="tabAudioStudio" style="display:none"><iframe id="audioStudioFrame" title="IDECO Audio Studio — Cắt, Ghép, Nén" style="display:block;width:100%;height:calc(100dvh - 165px);min-height:640px;border:0;border-radius:14px;background:#0c1120" allow="autoplay"></iframe></div>
   <div id="tabAudioProcess" style="display:none"></div>
+<div id="vc93Tab" style="display:none;max-width:1500px;margin:auto">
+<style>#vc93Tab .v93btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#vc93Tab button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700}#vc93Tab button:disabled{opacity:.45;cursor:not-allowed}#vc93Tab #vc93Start{background:var(--red);color:white;border-color:var(--red)}#vc93Tab progress{width:100%;height:12px;accent-color:var(--red)}#vc93Tab table{width:100%;border-collapse:collapse;font-size:12px}#vc93Tab th,#vc93Tab td{text-align:left;border-bottom:1px solid var(--line);padding:9px;overflow-wrap:anywhere}#vc93Tab td button{margin:2px;padding:6px 9px}#vc93Tab p{margin:8px 0;font-size:13px;line-height:1.5}#vc93Tab video{width:100%;max-height:420px;background:#111;border-radius:10px}</style>
+<div class="sec"><h2>✂ CẮT VIDEO THÔNG MINH · 45 MB</h2><p>Chọn video trên máy (tối đa 1 GB, tùy RAM). Tự tính số đoạn, cắt thành MP4 độc lập, mỗi file không vượt 45.000.000 byte. Cắt cục bộ, không dùng API key hay credit Kie.</p>
+<input id="vc93File" type="file" accept="video/*,.mp4,.mov,.mkv,.webm" disabled><p id="vc93Estimate" class="ref-hint">Chọn file để tính số đoạn dự kiến.</p><label class="emplock"><input id="vc93Limit" type="checkbox" checked disabled>Giới hạn mỗi đoạn 60 giây (phù hợp Kie Upscale); bỏ chọn để ưu tiên dung lượng, tối đa 10 phút/đoạn.</label><p class="ref-hint">Giữ kích thước gốc (làm tròn cạnh lẻ lên 1 pixel nếu cần), mã hóa H.264 chất lượng cao và AAC; không thay đổi tốc độ. Lần đầu cần mạng tải FFmpeg WASM.</p><div class="v93btns"><button id="vc93Start" disabled>✂ TỰ ĐỘNG CẮT VIDEO</button><button id="vc93Cancel" disabled>Dừng</button></div>
+<p id="vc93Status" role="status">Đang mở bộ nhớ tạm…</p><label class="lbl">Tiến trình tổng theo thời lượng đã lưu</label><progress id="vc93Progress" max="100" value="0"></progress><label class="lbl" style="margin-top:8px">Tiến trình đoạn đang cắt (ước tính)</label><progress id="vc93Step" max="100" value="0"></progress><p>Thời gian xử lý: <span id="vc93Clock">—</span></p></div>
+<div class="sec"><h2>DANH SÁCH VIDEO ĐÃ CẮT</h2><p id="vc93Summary">0 file</p><div class="v93btns"><button id="vc93Save" disabled>💾 Lưu tạm</button><button id="vc93All" disabled>⬇ Tải tất cả</button><button id="vc93Clear" disabled>🗑 Xóa tất cả</button></div><p class="ref-hint">Tự lưu từng đoạn vào IndexedDB, Local Storage chỉ lưu thống kê. Danh sách phục hồi khi mở lại cùng địa chỉ/trình duyệt; xóa dữ liệu trình duyệt có thể làm mất file. Nên tải về máy.</p><div style="overflow:auto"><table><thead><tr><th>Tên file</th><th>Dung lượng</th><th>Vị trí nguồn</th><th>Thời lượng</th><th>Kích thước</th><th>Thao tác</th></tr></thead><tbody id="vc93Rows"></tbody></table></div><p id="vc93PreviewLabel"></p><video id="vc93Preview" controls playsinline hidden></video></div></div>
+
   <div id="tabKieUpscale" style="display:none;max-width:1500px;margin:0 auto">
     <style>
     #tabKieUpscale .ku-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}#tabKieUpscale .ku-grid>*{min-width:0}#tabKieUpscale h2{font-size:19px;margin-bottom:8px}#tabKieUpscale h3{font-size:15px;margin-bottom:10px}#tabKieUpscale input:not([type=file]),#tabKieUpscale select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;background:#fff;color:var(--ink)}#tabKieUpscale .ku-btn{border:1px solid var(--line);border-radius:10px;padding:11px 14px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:700}#tabKieUpscale .ku-btn:disabled{opacity:.5;cursor:not-allowed}#tabKieUpscale .ku-primary{background:var(--red);border-color:var(--red);color:white;width:100%;font-size:16px;margin-top:12px}#tabKieUpscale .ku-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#tabKieUpscale .ku-row>*{min-width:0}#tabKieUpscale video{width:100%;max-height:430px;background:#111;border-radius:12px;margin:10px 0}#tabKieUpscale .ku-cost{border:1px solid #d8e7dc;background:#f4faf5;border-radius:12px;padding:14px;margin-top:12px}#tabKieUpscale .ku-cost strong{font-size:24px;color:#147a42}#tabKieUpscale .ku-note{font-size:12px;color:var(--muted);line-height:1.6;margin:6px 0}#tabKieUpscale .ku-status{background:#17171b;color:#fff;padding:14px;border-radius:12px;overflow-wrap:anywhere;line-height:1.6;margin-top:12px}#tabKieUpscale progress{width:100%;height:12px;accent-color:var(--red)}#tabKieUpscale .ku-log{font-size:12px;overflow-wrap:anywhere}#tabKieUpscale [hidden]{display:none!important}@media(max-width:800px){#tabKieUpscale .ku-grid{grid-template-columns:1fr}}
@@ -19858,6 +19866,81 @@ L('Reset').onclick=async()=>{if(busy||lbusy||!confirm('Xóa dữ liệu cục b�
 (async()=>{try{lp=await dbGet('project')||null;if(lp){L('Res').value=lp.res;L('Info').textContent=lp.name+' · '+lfmt(lp.size/1e6)+' MB · '+lp.parts.length+' đoạn đã lưu';for(const p of lp.parts)if(p.state==='submitting')p.state='unknown';if(lp.phase==='running')lp.phase='ready';await lsave();lstatus(lp.phase==='preparing'?'Lần chia trước chưa hoàn tất. Xóa dự án và chia lại (chưa tính phí).':'Đã khôi phục dự án. Bấm tiếp tục để kiểm tra các task đã gửi.',0);const b=await dbGet(lkey('final'));if(b)await lshow(b)}}catch(e){lstatus('✕ Không khôi phục được dự án: '+e.message,0)}finally{lready=true;lrender()}})();
 
 refreshGallery();renderHistory();estimate();
+})();
+
+</script>
+
+<script id="vc93Worker" type="text/plain">
+let core,urls=[],logs=[];
+const send=(kind,data={})=>self.postMessage({kind,...data});
+async function init(){
+ const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/';
+ send('status',{text:'Đang tải FFmpeg WASM (lần đầu khoảng 31 MB)…'});
+ for(const [file,type] of [['ffmpeg-core.js','text/javascript'],['ffmpeg-core.wasm','application/wasm']]){const r=await fetch(base+file);if(!r.ok)throw Error('Không tải được '+file+' · HTTP '+r.status);urls.push(URL.createObjectURL(new Blob([await r.arrayBuffer()],{type})));}
+ importScripts(urls[0]);core=await self.createFFmpegCore({mainScriptUrlOrBlob:urls[0]+'#'+btoa(JSON.stringify({wasmURL:urls[1],workerURL:''}))});
+ core.setLogger(({message})=>{logs.push(String(message));if(logs.length>120)logs.shift()});core.setProgress(({progress})=>{if(Number.isFinite(progress)&&progress>=0&&progress<=1)send('progress',{p:Math.round(progress*100)})});
+}
+async function inputs(items){
+ const fs=core.FS;try{if(fs.filesystems?.WORKERFS&&fs.mount){fs.mkdir('/input');fs.mount(fs.filesystems.WORKERFS,{blobs:items.map(x=>({name:x.name,data:x.blob}))},'/input');return items.map(x=>'/input/'+x.name)}}catch(e){send('status',{text:'Không dùng được đọc file trực tiếp; chuyển sang bộ nhớ RAM.'})}
+ const out=[];for(const x of items){fs.writeFile(x.name,new Uint8Array(await x.blob.arrayBuffer()));out.push(x.name)}return out;
+}
+function cmd(args,label,allow=false){logs=[];core.setTimeout(-1);core.exec('-hide_banner','-nostdin','-y',...args);const code=core.ret,detail=logs.slice(-12).join('\n');core.reset();if(code!==0&&!allow)throw Error(label+' (FFmpeg '+code+'): '+detail.slice(-800));return {code,detail}}
+function blob(name,type){const v=core.FS.readFile(name);return new Blob([v],{type})}
+function unlink(name){try{core.FS.unlink(name)}catch(e){}}
+async function prepareCut({file,seconds,maxSeconds}){
+ const [src]=await inputs([{name:'source.'+(/\.([a-z0-9]+)$/i.exec(file.name||'')?.[1]||'mp4'),blob:file}]);
+ const cap=45000000,target=42000000;let i=0,from=0;
+ // Source average bitrate determines the first interval; later intervals adapt to actual output sizes.
+ let next=Math.min(maxSeconds,Math.max(.25,seconds*target/file.size));
+ async function segment(start,len){
+  const name='cut.mp4';unlink(name);
+  const rate=Math.min(100000000,Math.max(150000,Math.floor(target*8/len-256000)));
+  const args=['-ss',start.toFixed(6),'-i',src,'-t',len.toFixed(6),'-map','0:v:0','-map','0:a:0?','-c:v','libx264','-preset','veryfast','-crf','18','-maxrate',String(rate),'-bufsize',String(rate),'-pix_fmt','yuv420p','-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2','-fps_mode','passthrough','-c:a','aac','-b:a','192k','-movflags','+faststart',name];
+  send('status',{text:'Đang cắt đoạn '+(i+1)+' · '+start.toFixed(2)+' – '+(start+len).toFixed(2)+' giây…'});
+  cmd(args,'Cắt MP4'); const stat=core.FS.stat(name);if(!stat.size)throw Error('Đoạn MP4 rỗng.');
+  if(stat.size>cap){unlink(name);if(len<=.25)throw Error('Không thể đưa đoạn xuống 45 MB.');const half=len/2;await segment(start,half);await segment(start+half,len-half);return;}
+  const b=blob(name,'video/mp4');unlink(name);const n=i++;
+  // Backpressure: wait for browser to validate and store each part before continuing.
+  await new Promise((ok,no)=>{ack={n,ok,no};send('part',{i:n,blob:b,from:start,to:start+len});});
+  from=start+len;send('overall',{p:Math.min(99,Math.floor(from/seconds*100))});
+  next=Math.min(maxSeconds,Math.max(.25,len*Math.min(1.5,target/b.size)));
+ }
+ while(from<seconds-0.000001){const remaining=seconds-from;let len=Math.min(next,remaining);if(remaining-len<.25){if(remaining<=maxSeconds)len=remaining;else if(remaining-len>0)len=remaining-.25;}await segment(from,len);}
+ send('done',{count:i});
+}
+let ack=null;
+self.onmessage=async e=>{if(e.data.action==='ack'){if(ack&&ack.n===e.data.i){const a=ack;ack=null;e.data.error?a.no(Error(e.data.error)):a.ok();}return;}try{await init();await prepareCut(e.data)}catch(e){send('error',{text:String(e.message||e)})}finally{for(const u of urls)URL.revokeObjectURL(u)}};
+
+</script>
+<script id="vc93Main">
+(function(){'use strict';
+const $=id=>document.getElementById('vc93'+id), cap=45000000, max=1000000000;
+const tab=$('Tab'),nav=$('Nav');const old=window.switchTab;
+window.switchTab=function(name){const show=name==='cut45';const r=old.apply(this,show?['img']:arguments);tab.style.display=show?'block':'none';nav.classList.toggle('on',show);if(show){document.getElementById('tabImg').style.display='none';document.getElementById('gobarImg').style.display='none';document.getElementById('tabBtnImg').classList.remove('on');document.body.classList.add('workspace-wide');}return r;};nav.onclick=()=>window.switchTab('cut45');
+let file=null,meta=null,rows=[],ready=false,busy=false,worker=null,workerUrl='',previewUrl='',dbp=null,selection=0,cancelled=false,session='',pending=Promise.resolve(),started=0,clock=null;
+const fmt=n=>Number(n).toLocaleString('vi-VN',{maximumFractionDigits:2}), mb=n=>fmt(n/1e6)+' MB', time=n=>fmt(n)+' s';
+function status(t,p){$('Status').textContent=t;if(p===null)$('Progress').removeAttribute('value');else if(p!==undefined)$('Progress').value=p;}
+function db(){if(!dbp)dbp=new Promise((ok,no)=>{const r=indexedDB.open('ideco_video_cut45_v93',1);r.onupgradeneeded=()=>{r.result.createObjectStore('meta',{keyPath:'id'});r.result.createObjectStore('blobs')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error||Error('Không mở được IndexedDB'));});return dbp;}
+async function tx(stores,mode,fn){const d=await db();return new Promise((ok,no)=>{const t=d.transaction(stores,mode);let r;try{r=fn(t)}catch(e){t.abort();no(e);return}t.oncomplete=()=>ok(r?.result);t.onabort=t.onerror=()=>no(t.error||Error('Lỗi bộ nhớ trình duyệt hoặc hết dung lượng'));});}
+const all=()=>tx(['meta'],'readonly',t=>t.objectStore('meta').getAll());const get=id=>tx(['blobs'],'readonly',t=>t.objectStore('blobs').get(id));
+const put=(r,b)=>tx(['meta','blobs'],'readwrite',t=>{t.objectStore('meta').put(r);t.objectStore('blobs').put(b,r.id)});
+const del=id=>tx(['meta','blobs'],'readwrite',t=>{if(id){t.objectStore('meta').delete(id);t.objectStore('blobs').delete(id)}else{t.objectStore('meta').clear();t.objectStore('blobs').clear()}});
+function sync(){try{localStorage.setItem('ideco_cut45_summary_v93',JSON.stringify({count:rows.length,bytes:rows.reduce((s,r)=>s+r.size,0),updated:Date.now()}))}catch(_){} }
+function closePreview(){const v=$('Preview');v.pause();v.removeAttribute('src');v.load();v.hidden=true;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl='';$('PreviewLabel').textContent='';}
+function download(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+async function videoInfo(b){const u=URL.createObjectURL(b),v=document.createElement('video');v.preload='metadata';try{return await new Promise((ok,no)=>{const timer=setTimeout(()=>end(Error('Quá thời gian đọc thông tin video')),20000);function end(e){clearTimeout(timer);v.onloadedmetadata=v.onerror=null;e?no(e):ok({duration:v.duration,w:v.videoWidth,h:v.videoHeight});}v.onloadedmetadata=()=>{if(!Number.isFinite(v.duration)||v.duration<=0||!v.videoWidth)end(Error('Không đọc được thời lượng hoặc hình ảnh'));else end()};v.onerror=()=>end(Error('Trình duyệt không đọc được video. Hãy thử MP4 H.264.'));v.src=u;})}finally{v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}}
+function estimate(){if(!meta||!file){$('Estimate').textContent='Chọn file để tính số đoạn dự kiến.';return}const limit=$('Limit').checked?60:600;const n=Math.max(Math.ceil(file.size/42000000),Math.ceil(meta.duration/limit));$('Estimate').textContent='Dự kiến khoảng '+n+' đoạn · '+mb(file.size)+' · '+time(meta.duration)+' · '+meta.w+' × '+meta.h+'. Số đoạn thực tế phụ thuộc bitrate từng đoạn.';}
+function render(){const locked=busy||!ready;['File','Limit'].forEach(k=>$(k).disabled=locked);$('Start').disabled=locked||!file||!meta;$('Cancel').disabled=!busy;$('Save').disabled=locked||!rows.length;$('Clear').disabled=locked||!rows.length;$('All').disabled=locked||!rows.length;$('Summary').textContent=rows.length+' file · '+mb(rows.reduce((a,r)=>a+r.size,0))+' · '+time(rows.reduce((a,r)=>a+r.duration,0))+' · Đã lưu tạm trong trình duyệt';const list=$('Rows');list.replaceChildren();for(const r of rows){const tr=document.createElement('tr');for(const x of [r.name,mb(r.size),time(r.from)+' → '+time(r.to),time(r.duration),r.w+' × '+r.h]){const td=document.createElement('td');td.textContent=x;tr.append(td)}const td=document.createElement('td');function button(t,fn){const b=document.createElement('button');b.type='button';b.textContent=t;b.disabled=locked;b.onclick=async()=>{try{await fn()}catch(e){status('✕ '+e.message)}};td.append(b)}button('▶ Xem',async()=>{const b=await get(r.id);if(!b)throw Error('File không còn lưu');closePreview();previewUrl=URL.createObjectURL(b);$('Preview').src=previewUrl;$('Preview').hidden=false;$('PreviewLabel').textContent=r.name;$('Preview').scrollIntoView({block:'nearest'});});button('⬇ Tải',async()=>{const b=await get(r.id);if(!b)throw Error('File không còn lưu');download(b,r.name)});button('Xóa',async()=>{if(!confirm('Xóa '+r.name+' khỏi bộ nhớ tạm?'))return;await del(r.id);rows=rows.filter(x=>x.id!==r.id);closePreview();sync();render();});tr.append(td);list.append(tr)}if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='Chưa có đoạn video nào.';tr.append(td);list.append(tr)}}
+$('File').onchange=async e=>{const f=e.target.files[0],token=++selection;file=null;meta=null;estimate();render();if(!f)return;if(!f.size||f.size>max){status('Chọn video dung lượng lớn hơn 0 và tối đa 1 GB.',0);return}status('Đang đọc thông tin video…',null);try{const m=await videoInfo(f);if(token!==selection)return;file=f;meta=m;estimate();status('Sẵn sàng cắt video. Các file cũ vẫn giữ trong danh sách.',0)}catch(e){if(token===selection)status('✕ '+e.message,0)}finally{render()}};
+$('Limit').onchange=estimate;
+function stopWorker(){if(worker)worker.terminate();worker=null;if(workerUrl)URL.revokeObjectURL(workerUrl);workerUrl='';}
+function finish(t,p){stopWorker();busy=false;clearInterval(clock);sync();render();status(t,p)}
+$('Start').onclick=async()=>{if(busy||!file||!meta)return;busy=true;cancelled=false;session='cut_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);pending=Promise.resolve();render();started=Date.now();$('Clock').textContent='0 giây';clock=setInterval(()=>$('Clock').textContent=fmt(Math.floor((Date.now()-started)/1000))+' giây',1000);const f=file,m=meta,limit=$('Limit').checked?60:600;let count=0;try{if(navigator.storage?.estimate){const q=await navigator.storage.estimate();if(q.quota&&q.quota-q.usage<Math.min(f.size,42000000)*1.2)throw Error('Không đủ dung lượng lưu đoạn video. Hãy xóa bớt file cũ.');}if(cancelled){finish('Đã dừng.',0);return}workerUrl=URL.createObjectURL(new Blob([document.getElementById('vc93Worker').textContent],{type:'text/javascript'}));worker=new Worker(workerUrl);worker.onerror=e=>{finish('✕ Worker: '+e.message+' · Các đoạn đã lưu vẫn được giữ.',undefined)};worker.onmessage=e=>{const d=e.data;if(cancelled)return;if(d.kind==='status'){status(d.text);$('Step').value=0;}if(d.kind==='progress')$('Step').value=d.p;if(d.kind==='overall')$('Progress').value=d.p;if(d.kind==='error')finish('✕ '+d.text+' · Các đoạn đã lưu vẫn được giữ.',undefined);if(d.kind==='part'){pending=(async()=>{if(d.blob.size>cap||!d.blob.size)throw Error('File vượt 45 MB hoặc rỗng');const info=await videoInfo(d.blob);if(cancelled)return;if(info.duration>limit+.15)throw Error('Đoạn vượt giới hạn thời lượng');if(Math.abs(info.duration-(d.to-d.from))>Math.max(.3,2/25))throw Error('Thời lượng đoạn không khớp nguồn.');const name=f.name.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_')+'_'+session.slice(-6)+'_part'+String(d.i+1).padStart(3,'0')+'.mp4';const r={id:session+'_'+d.i,name,size:d.blob.size,duration:info.duration,w:info.w,h:info.h,from:d.from,to:d.to,created:Date.now(),index:d.i};await put(r,d.blob);rows.push(r);count++;sync();render();if(!cancelled&&worker)worker.postMessage({action:'ack',i:d.i});})().catch(e=>{if(worker)worker.postMessage({action:'ack',i:d.i,error:e.message});});}if(d.kind==='done'){if(count!==d.count){finish('✕ Chưa lưu đủ đoạn.',undefined);return}finish('✓ Hoàn tất '+count+' đoạn MP4, tất cả ≤45 MB. Đã lưu tạm.',100);$('Step').value=100;}};status('Đang khởi tạo bộ cắt video…',0);worker.postMessage({file:f,seconds:m.duration,maxSeconds:limit});}catch(e){finish('✕ '+e.message,0)}};
+$('Cancel').onclick=async()=>{if(!busy||cancelled)return;cancelled=true;stopWorker();await pending;finish('Đã dừng. Các đoạn đã lưu vẫn còn trong danh sách.',undefined)};
+$('Save').onclick=async()=>{try{sync();let persist=false;if(navigator.storage?.persist)persist=await navigator.storage.persist();status('✓ '+rows.length+' file đã lưu IndexedDB. '+(persist?'Trình duyệt đã cấp quyền lưu bền hơn.':'Có thể bị dọn khi trình duyệt thiếu dung lượng.'));}catch(e){status('Đã lưu tạm; không xin được quyền lưu bền: '+e.message)}};
+$('Clear').onclick=async()=>{if(busy||!confirm('Xóa toàn bộ '+rows.length+' file đã cắt?'))return;try{await del(null);rows=[];closePreview();sync();render();status('Đã xóa danh sách video đã cắt.',0)}catch(e){status('✕ '+e.message)}};
+$('All').onclick=async()=>{if(!rows.length||busy)return;try{if(window.showDirectoryPicker){const dir=await window.showDirectoryPicker({mode:'readwrite'});for(const r of rows){const b=await get(r.id);if(!b)throw Error('Thiếu '+r.name);const h=await dir.getFileHandle(r.name,{create:true});const w=await h.createWritable();await w.write(b);await w.close();}status('✓ Đã lưu '+rows.length+' file vào thư mục đã chọn.');}else{if(!confirm('Trình duyệt có thể hỏi quyền tải nhiều file. Tiếp tục tải '+rows.length+' file?'))return;for(const r of rows){const b=await get(r.id);if(!b)throw Error('Thiếu '+r.name);download(b,r.name);await new Promise(ok=>setTimeout(ok,350));}status('Đã yêu cầu tải '+rows.length+' file. Kiểm tra mục Downloads; nếu bị chặn hãy tải từng đoạn.');}}catch(e){if(e.name!=='AbortError')status('✕ '+e.message)}};
+(async()=>{try{rows=(await all()).sort((a,b)=>a.created-b.created||a.index-b.index);sync();status(rows.length?'Đã khôi phục '+rows.length+' file lưu tạm.':'Sẵn sàng.',0);ready=true;}catch(e){status('✕ Không mở được bộ nhớ lưu tạm: '+e.message,0)}render()})();
 })();
 
 </script>
