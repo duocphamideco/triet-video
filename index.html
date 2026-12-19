@@ -3612,7 +3612,7 @@ function applyVideoModelUi(){
   var d60 = $('vDur60');
   if(d60) d60.disabled = !isPix;
   if(!isPix && $('vDur').value === '60') $('vDur').value = (isHappy || isKling) ? '45' : '15';
-  if(d30)d30.textContent=isSD25||isWan||isHappy||isPix||isKling?'30 giây (1 video)':'30 giây (Grok 1 tác vụ trực tiếp · không Extend)';
+  if(d30)d30.textContent=isMuse?'30 giây (Muse Video 2.0 · 1 video)':isSD25||isWan||isHappy||isPix||isKling?'30 giây (1 video)':'30 giây (Grok 1 tác vụ trực tiếp · không Extend)';
   if(d30) d30.disabled = isSeedance || isH3 || isOmni;
   if((isSeedance || isH3 || isOmni) && $('vDur').value === '30') $('vDur').value = '15';
 
@@ -3793,13 +3793,14 @@ function museVariants(f){
   var base = { prompt: f.prompt, ratio: f.ratio, duration: f.duration, resolution: '720p' }, I = f.images || [], A = f.audios || [];
   if(!I.length && !A.length) return [base];
   function mk(img, aud){ var o = Object.assign({}, base); if(I.length) o[img[0]] = I.map(img[1]); if(A.length) o[aud[0]] = A.map(aud[1]); return o; }
+  /* V105: Kie ghi rõ reference_images = “array of image URLs” → gửi danh sách link trước; object chỉ thử khi Kie báo sai định dạng. */
   return [ mk(['reference_images', function(u){ return u; }], ['reference_audios', function(u){ return u; }]),
            mk(['reference_images', function(u){ return { image_url: u }; }], ['reference_audios', function(u){ return { audio_url: u }; }]),
            mk(['image_urls', function(u){ return u; }], ['audio_urls', function(u){ return u; }]) ];
 }
-async function museCreateTask(f, base, hdrs){
+async function museCreateTask(f, base, hdrs, startAt){
   var vs = museVariants(f), last = '';
-  for(var i = 0; i < vs.length; i++){
+  for(var i = Math.min(startAt || 0, vs.length - 1); i < vs.length; i++){
     var r, d;
     try{ r = await fetch(base + '/api/v1/jobs/createTask', { method: 'POST', headers: hdrs, body: JSON.stringify({ model: 'muse/video-2-0', input: vs[i] }) }); d = await r.json(); }
     catch(e){ throw Error('Chưa xác định Kie đã nhận yêu cầu Muse Video 2.0 hay chưa (' + (e.message || e) + '). Kiểm tra Kie Logs trước khi tạo lại.'); }
@@ -3810,6 +3811,25 @@ async function museCreateTask(f, base, hdrs){
     if(!shapeErr || i === vs.length - 1) throw Error('Kie chưa nhận tác vụ Muse Video 2.0: ' + last);
   }
 }
+/* V105: Kie: “a longer duration allows fewer images” → 15s/30s kèm nhiều ảnh lớn bị Kie nhận rồi báo internal error.
+   Ngân sách ảnh: ≤10s tối đa 4 · 11–15s tối đa 2 · 16–30s 1 ảnh; ảnh thu về cạnh dài 1280px (đủ cho video 720p). */
+/* V106: bỏ giới hạn ảnh theo thời lượng (Kie Playground nhận 5 ảnh cho 30s) — giữ tối đa 8 ảnh (Kie cho ≤20). */
+function museMaxImages(dur, retry){ return 8; }
+/* V107: câu lệnh khớp môi chuẩn theo hướng dẫn Kie/Meta — dòng cuối phải đúng 'Copy the audio from @Audio1 as is.' */
+var MUSE_LIP_TAIL = '\nLIP-SYNC: the singer performs along to @Audio1, matching lips, jaw and breathing to every syllable and held note of the recording, word for word. Keep the face and mouth clearly visible (medium close-up, facing camera), mouth never hidden. Do not add, change or invent any words or sounds.\nCopy the audio from @Audio1 as is.';
+window.IDECO_MUSE_LIP_TAIL = MUSE_LIP_TAIL;
+async function museShrinkBlob(blob, maxSide){
+  maxSide = maxSide || 1280;
+  var bm = await createImageBitmap(blob);
+  try{
+    var sc = Math.min(1, maxSide / Math.max(bm.width, bm.height));
+    if(sc >= 1 && blob.size < 1500000 && /jpe?g/i.test(blob.type || '')) return blob;
+    var c = document.createElement('canvas'); c.width = Math.round(bm.width * sc); c.height = Math.round(bm.height * sc);
+    var g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(bm, 0, 0, c.width, c.height);
+    return await new Promise(function(ok, no){ c.toBlob(function(x){ x ? ok(x) : no(Error('Không thu nhỏ được ảnh')); }, 'image/jpeg', .9); });
+  } finally { bm.close && bm.close(); }
+}
+window.IDECO_MUSE_MAXIMG = museMaxImages; window.IDECO_MUSE_SHRINK = museShrinkBlob;
 window.IDECO_MUSE_CREATE = museCreateTask; window.IDECO_MUSE_RATIO = museNearestRatio; window.IDECO_MUSE_RATIOS = MUSE_RATIOS;
 function uploadAudioRef(audioRef, customHeaders){
   if(!audioRef) return Promise.resolve(null);
@@ -4087,9 +4107,9 @@ function generateVideo(){
         updateVJob('Muse Video 2.0 · đang tải audio WAV ' + mL.toFixed(1) + 's (@Audio1 khớp môi)...', 8);
         audioUrl = await uploadAudioRef({ dataUrl: mdu, name: 'muse2_audio_' + Math.round(mL*10) + '.wav' });
       }
-      var urls = [];
-      for(var k = 0; k < Math.min(refs.length, 8); k++){
-        updateVJob('Muse Video 2.0 · đang tải ảnh ' + (k+1) + '/' + Math.min(refs.length,8) + '...', 9 + k);
+      var urls = [], nImg = Math.min(refs.length, museMaxImages(md));
+      for(var k = 0; k < nImg; k++){
+        updateVJob('Muse Video 2.0 · đang tải ảnh ' + (k+1) + '/' + nImg + '...', 9 + k);
         var rr = refs[k]; if(!rr.uploadedUrl) rr.uploadedUrl = await uploadOneRef(rr.dataUrl); urls.push(rr.uploadedUrl);
       }
       if(urls[0] && $('vJobRefLink')){ $('vJobRefLink').setAttribute('href', urls[0]); $('vJobRefWrap').style.display = 'block'; }
@@ -4099,9 +4119,11 @@ function generateVideo(){
       }
       var mp = prompt;
       if(urls.length) mp = 'Nhân vật / sản phẩm lấy đúng theo ảnh tham chiếu ' + urls.map(function(_, n){ return '@Image' + (n+1); }).join(', ') + ' — giữ nguyên khuôn mặt, kiểu tóc, trang phục, hình dáng và màu sắc trong mọi cảnh. ' + mp;
-      if(audioUrl) mp += ' Âm thanh @Audio1 là giọng nói / bài hát gốc: nhân vật hát/nói đúng theo @Audio1, khẩu hình khớp từng âm tiết và nhịp thở, giữ nguyên âm thanh @Audio1 làm âm thanh của video, không thêm lời khác.';
+      if(audioUrl) mp = mp.replace(/\s+$/, '') + ' Nhân vật hát/nói đúng theo @Audio1, khẩu hình khớp từng âm tiết.' + MUSE_LIP_TAIL;
       updateVJob('Muse Video 2.0 720p · ' + md + ' giây · ' + ratio + ' · đang gửi tác vụ...', 15);
-      var mr = await museCreateTask({ prompt: mp, ratio: ratio, duration: md, images: urls, audios: audioUrl ? [audioUrl] : [] }, API_BASE, headers());
+      var mf = { prompt: mp, ratio: ratio, duration: md, images: urls, audios: audioUrl ? [audioUrl] : [] };
+      var mr = await museCreateTask(mf, API_BASE, headers());
+      window.__museRetry = { fields: mf, variant: mr.variant, left: 1 }; window.__museLastReq = { model: 'muse/video-2-0', input: mr.input, taskId: mr.taskId }; console.log('[Muse 2.0] yêu cầu đã gửi:', JSON.stringify(window.__museLastReq));
       return { code: 200, msg: 'success', data: { taskId: mr.taskId } };
     })().then(afterCreate).catch(onGenErr);
     return;
@@ -4464,6 +4486,16 @@ function pollVideoTask(taskId, prompt, customHeaders){
           clearInterval(vPollTimer);
           var fMsg = String(data.failMsg || data.failCode || 'không rõ nguyên nhân');
           var omR = (vLastEngine === 'omni') ? vOmniRetry : null;
+          /* V104: Muse Video 2.0 lỗi “internal error” lúc xử lý → tự gửi lại với định dạng tham chiếu kế tiếp (lượt lỗi không tính phí) */
+          var muR = (vLastEngine === 'muse2') ? window.__museRetry : null;
+          if(muR && muR.left > 0 && /internal|server|timeout|busy|overload|unavailable|try again|50\d|invalid|reference/i.test(fMsg)){
+            muR.left--;
+            updateVJob('Muse Video 2.0 báo lỗi máy chủ (' + fMsg.slice(0, 60) + ') — tự gửi lại y nguyên lần ' + (2 - muR.left) + '...', 15);
+            museCreateTask(muR.fields, API_BASE, headers(), muR.variant || 0).then(function(r2){
+              muR.variant = r2.variant; pollVideoTask(r2.taskId, prompt, customHeaders);
+            }).catch(function(e2){ failVJob('Muse Video 2.0 thất bại: ' + fMsg + ' — gửi lại cũng lỗi: ' + e2.message); });
+            return;
+          }
           /* Gemini Omni: lỗi phía máy chủ (internal error...) thường là tạm thời → tự gửi lại đúng 1 lần */
           if(omR && omR.left > 0 && /internal|server|timeout|timed out|busy|overload|unavailable|try again|50\d/i.test(fMsg)){
             omR.left--;
@@ -16302,9 +16334,10 @@ async function mvMuCreateTask(b,seg,i){
  if(seg.muSubmitting)throw Error('Lần gửi trước chưa rõ kết quả. Kiểm tra Kie Logs trước khi tạo lại.');
  const offset=b.start+b.segments.slice(0,i).reduce((sum,x)=>sum+Number(x.length),0),audioId=state.audioId;
  const useImg=b.mv20Source!=='text'&&mv20UsesImage(b)&&await mv19EnsureReferenceImage(b);
- const ids=useImg?[b.imageId,...(b.mv35Refs||[])].filter((k,n,a)=>k&&a.indexOf(k)===n).slice(0,4):[];
+ const durPlan=Math.max(4,Math.min(30,Math.round(seg.generate)));
+ const ids=useImg?[b.imageId,...(b.mv35Refs||[])].filter((k,n,a)=>k&&a.indexOf(k)===n).slice(0,5):[];
  const urls=[];let firstBlob=null;
- for(let n=0;n<ids.length;n++){const blob=await mediaGet(ids[n]);if(!blob?.size)throw Error('Có ảnh tham chiếu bị mất. Vui lòng tải lại ảnh của block.');if(!n)firstBlob=blob;let up=blob;try{up=await mvRefImageFull(blob)}catch(_){}
+ for(let n=0;n<ids.length;n++){const blob=await mediaGet(ids[n]);if(!blob?.size)throw Error('Có ảnh tham chiếu bị mất. Vui lòng tải lại ảnh của block.');if(!n)firstBlob=blob;let up=blob;
   b.muRefUrls=b.muRefUrls||{};const ck=ids[n]+'|'+up.size;if(!b.muRefUrls[ck]){mv14State('Muse Video 2.0 · đang upload ảnh '+(n+1)+'/'+ids.length+'...');b.muRefUrls[ck]=await mvHappyUpload(up,'muse2_'+b.id+'_'+n+'.jpg','Ảnh tham chiếu '+(n+1));persist();}urls.push(b.muRefUrls[ck]);}
  const base=(b.prompt||'').trim();if(!base)throw Error('Nhập prompt mô tả cảnh cho Muse Video 2.0.');
  const R=window.IDECO_MUSE_RATIOS||['16:9','9:16','4:3','3:4','1:1','21:9'];let ratio=mv18AspectForAPI(b);
@@ -16319,7 +16352,7 @@ async function mvMuCreateTask(b,seg,i){
   const audioUrl=await mvHappyUpload(wav,'muse2_'+b.id+'_'+i+'.wav','Audio Muse');
   if(state.audioId!==audioId)throw Error('Nhạc timeline đã đổi trong lúc upload; không gửi tác vụ.');
   audios=[audioUrl];dur=Math.max(4,Math.min(30,Math.ceil(aL-0.05)));
-  prompt+=' Nhạc tham chiếu @Audio1 là đúng đoạn bài hát của block: ca sĩ hát rõ khẩu hình theo @Audio1, môi, hàm và nhịp thở khớp từng âm tiết và nốt ngân, chuyển động theo nhịp; giữ nguyên âm thanh @Audio1 làm âm thanh của video, không thêm lời khác.';
+  prompt=prompt.replace(/\s+$/,'')+' Ca sĩ hát đúng theo @Audio1, khẩu hình khớp từng âm tiết và nốt ngân.'+(window.IDECO_MUSE_LIP_TAIL||'\nCopy the audio from @Audio1 as is.');
   seg.audioRemoteUrl=audioUrl;seg.sourceAudioId=audioId;seg.sourceAudioOffset=offset;
  }
  mv88Step(20,'Đang gửi yêu cầu Muse Video 2.0');mv14State('Muse Video 2.0 720p · '+dur+'s · '+ratio+(urls.length?' · '+urls.length+' ảnh':'')+(audios.length?' · @Audio1':''));
@@ -16639,7 +16672,7 @@ blocksEl.addEventListener('pointerup',mvEarUp);blocksEl.addEventListener('pointe
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mvEar.id)mvEarStop()});
 // ĐẶT NHANH ĐỘ DÀI BLOCK (15/30/45/60s). Nút 45s chỉ hiện khi block là HappyWan (1 tác vụ ≤45s, lồng tiếng theo đúng đoạn nhạc).
 function mvPixPaint(b){const row=$('mvPixRow');if(!row)return;const on=b?.model==='pixverse';row.style.display=on?'flex':'none';const b45=$('mvLen45');if(b45)b45.textContent=on?'🎞 45s · PixVerse V7':'🌈 45s · HappyWan lồng tiếng';if(!on)return;const lk=mv30Locked(b);const L=[14,29,44,59].find(v=>Math.abs(b.len-v)<.05);const ls=$('mvPixLen');if(L)ls.value=String(L);ls.disabled=lk;$('mvPixRes').value=['480p','720p'].includes(String(b.resolution).toLowerCase())?String(b.resolution).toLowerCase():'480p';$('mvPixRes').disabled=lk;$('mvPixVoice').value=b.pixVoice||'natural';$('mvPixVoice').disabled=lk||!b.lip;let n=1;try{n=mv14Plan(b).length}catch(_){}$('mvPixInfo').textContent=b.lip?('🎤 Nhép miệng: ảnh nhân vật + đúng đoạn nhạc block → PixVerse V7 reference-to-video. Kie nhận audio tham chiếu dưới 30s/tác vụ (≤29,5s) → block '+formatSec(b.len)+' gửi '+n+' tác vụ'+(n>1?' liền nhau rồi ghép, nhạc gốc giữ nguyên.':'.')):('🎞 Hoạt cảnh không nhép miệng: '+n+' tác vụ (tối đa 60s/tác vụ), MV dùng nhạc gốc.');}
-function mvMuPaint(b){const row=$('mvMuRow');if(!row)return;const on=b?.model==='muse2';row.style.display=on?'flex':'none';if(!on)return;const lk=mv30Locked(b);const L=[10,15,20,29,30].find(v=>Math.abs(b.len-v)<.05);if(L)$('mvMuLen').value=String(L);$('mvMuLen').disabled=lk;let n=1;try{n=mv14Plan(b).length}catch(_){}const nImg=[b.imageId,...(b.mv35Refs||[])].filter(Boolean).length;$('mvMuInfo').textContent=(b.lip?'🎤 '+(nImg?nImg+' ảnh của block = @Image1…@Image'+Math.min(4,nImg)+' (giữ mặt) · ':'')+'đúng đoạn nhạc block = @Audio1 → Muse Video 2.0 hát / lồng tiếng khớp môi trực tiếp, giữ nguyên giọng/nhạc.':'🎬 Hoạt cảnh không hát, MV dùng nhạc gốc.')+' Block '+formatSec(b.len)+' = '+n+' tác vụ (tối đa 30s/tác vụ).';}
+function mvMuPaint(b){const row=$('mvMuRow');if(!row)return;const on=b?.model==='muse2';row.style.display=on?'flex':'none';if(!on)return;const lk=mv30Locked(b);const L=[10,15,20,29,30].find(v=>Math.abs(b.len-v)<.05);if(L)$('mvMuLen').value=String(L);$('mvMuLen').disabled=lk;let n=1;try{n=mv14Plan(b).length}catch(_){}const nImg=[b.imageId,...(b.mv35Refs||[])].filter(Boolean).length;const useN=Math.min(nImg,5);$('mvMuInfo').textContent=(b.lip?'🎤 '+(nImg?useN+' ảnh của block = @Image1'+(useN>1?'…@Image'+useN:'')+' (giữ mặt) · ':'')+'đúng đoạn nhạc block = @Audio1 → Muse Video 2.0 hát / lồng tiếng khớp môi trực tiếp, giữ nguyên giọng/nhạc.':'🎬 Hoạt cảnh không hát, MV dùng nhạc gốc.')+' Block '+formatSec(b.len)+' = '+n+' tác vụ (tối đa 30s/tác vụ).';}
 function mvKlPaint(b){const row=$('mvKlRow');if(!row)return;const on=b?.model==='kling45';row.style.display=on?'flex':'none';if(!on)return;const b45=$('mvLen45');if(b45)b45.textContent='🎬 45s · Kling 4.5';const lk=mv30Locked(b);const L=[15,30,44,45].find(v=>Math.abs(b.len-v)<.05);if(L)$('mvKlLen').value=String(L);$('mvKlLen').disabled=lk;$('mvKlRes').value=String(b.resolution).toLowerCase()==='1080p'?'1080p':'480p';$('mvKlRes').disabled=lk;let n=1;try{n=mv14Plan(b).length}catch(_){}$('mvKlInfo').textContent=(b.lip?'🎤 Ảnh nhân vật làm khung đầu → Kling 4.5 tạo video, ca sĩ hát tự nhiên theo nhịp → MV ghép nhạc gốc của block như HappyWan (không khớp môi hậu kỳ).':'🎬 Hoạt cảnh không hát, MV dùng nhạc gốc.')+' Block '+formatSec(b.len)+' = '+n+' tác vụ Kling.';}
 function mvLenPaint(){try{mvAiPaint()}catch(_){}const b=selected(),box=$('mvLenQuick');if(!box)return;if(b&&$('mv88Voice')){$('mv88Voice').value=b.happyVoice||'natural';$('mv88Voice').disabled=mv30Locked(b);}if(b&&b.model==='happywan'){try{price()}catch(_){}}const hr=$('mvHappyModeRow');if(hr){const show=b?.model==='happywan'&&b.lip;hr.style.display=show?'flex':'none';if(show)$('mvHappyMode').value=b.happyMode==='frame'?'frame':'ref';}box.style.display=b?'flex':'none';const hw=b?.model==='happywan'||b?.model==='pixverse'||b?.model==='kling45';$('mvLen45').style.display=hw?'':'none';mvPixPaint(b);mvKlPaint(b);mvMuPaint(b);box.querySelectorAll('[data-mvlen]').forEach(x=>{const on=b&&Math.abs(b.len-Number(x.dataset.mvlen))<.05;x.style.outline=on?'3px solid #16a34a':'';})}
 function mvSetLen(n){const b=selected();if(!b)return status('Chọn block viền đỏ trước');if(mv30Locked(b))return status(mv30LockedNote(b));
@@ -18386,7 +18419,7 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
       if(MU){/* Muse Video 2.0: ảnh ca sĩ @Image1… + đúng đoạn nhạc clip @Audio1 → khớp môi trực tiếp (chế độ khung đầu: không gửi audio, khớp môi hậu kỳ) */
        const md=Math.max(4,Math.min(30,Math.round(P.len))),MR=window.IDECO_MUSE_RATIOS||['16:9','9:16','4:3','3:4','1:1','21:9'];
        const mn=chars.map((e,k)=>(e.meta.name||('Ca sĩ '+(k+1)))+' = @Image'+(k+1)).join('; ');
-       const mp=[(run.imgs.length?'ẢNH THAM CHIẾU: '+(mn||run.imgs.map((_,k)=>'@Image'+(k+1)).join(', '))+'. ':'')+lock,P.prompt,frame?'Ca sĩ hát tự nhiên theo lời, nốt ngân và nhịp thở; khuôn mặt rõ, khẩu hình rõ ('+last.bpm+' BPM).':'Nhạc tham chiếu @Audio1 là đúng đoạn bài hát của clip: ca sĩ hát rõ khẩu hình theo @Audio1, môi, hàm và nhịp thở khớp từng âm tiết và nốt ngân; giữ nguyên âm thanh @Audio1, không thêm lời hoặc đổi nhịp.'].join('\n');
+       const mp=[(run.imgs.length?'ẢNH THAM CHIẾU: '+(mn||run.imgs.map((_,k)=>'@Image'+(k+1)).join(', '))+'. ':'')+lock,P.prompt,frame?'Ca sĩ hát tự nhiên theo lời, nốt ngân và nhịp thở; khuôn mặt rõ, khẩu hình rõ ('+last.bpm+' BPM).':'Ca sĩ hát đúng theo @Audio1, khẩu hình khớp từng âm tiết và nốt ngân.'+(window.IDECO_MUSE_LIP_TAIL||'\nCopy the audio from @Audio1 as is.')].join('\n');
        ms('🎬 '+tag+' · gửi Muse Video 2.0 720p '+md+'s...');
        const mr=await window.IDECO_MUSE_CREATE({prompt:mp,ratio:MR.includes(asp)?asp:'16:9',duration:md,images:run.imgs.slice(0,8),audios:frame?[]:[R.audioUrl]},kBase(),{Authorization:'Bearer '+kKey(),'Content-Type':'application/json'});
        R.taskId=mr.taskId;R.engine='muse2';saveRun(run)}
