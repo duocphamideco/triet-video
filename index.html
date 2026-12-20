@@ -4612,9 +4612,17 @@ function finishVJob(urls, prompt, credits, taskId){
   resetVBtn();
   var now = Date.now();
   var h = loadVHist();
+  /* V113: chống thêm trùng — Android mở lại tab/tiếp tục poll có thể gọi xong 2 lần cùng 1 tác vụ */
+  window.__vDoneTasks = window.__vDoneTasks || {};
+  if(taskId && window.__vDoneTasks[taskId]){ console.warn('[Dựng Video] bỏ qua kết quả trùng', taskId); return; }
+  if(taskId) window.__vDoneTasks[taskId] = 1;
+  urls = urls.filter(function(u){ return !h.some(function(x){ return x.url === u || (taskId && x.taskId === taskId && x.engine === vLastEngine); }); });
+  if(!urls.length){ renderVGallery(); return; }
   urls.forEach(function(u){ h.unshift({ url: u, prompt: prompt, t: now, taskId: taskId, engine: vLastEngine }); });
   saveVHist(h);
+  window.__vShowAll = false;
   renderVGallery();
+  setTimeout(function(){ var c = document.querySelector('#vGallery .vcard'); if(c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
   refreshCredits();
   /* tự động cất video vào kho trong máy — link Kie.ai hết hạn sau 24h */
   urls.forEach(function(u){
@@ -4859,13 +4867,25 @@ function renderVGallery(){
   $('vEmpty').style.display = h.length ? 'none' : 'block';
   $('vCnt').textContent = h.length ? h.length + ' video' : '';
   refreshCacheBar('vid');
+  /* V113: chỉ hiện video MỚI NHẤT; video cũ ẩn sau nút → Android không phải tải hàng loạt trình phát video cùng lúc */
+  var showAll = !!window.__vShowAll;
   h.forEach(function(item, i){
+    if(i > 0 && !showAll){
+      if(i === 1){
+        var more = document.createElement('button'); more.type = 'button'; more.className = 'vmore';
+        more.style.cssText = 'grid-column:1/-1;width:100%;margin:10px 0;padding:14px;border-radius:14px;border:1px dashed #94a3b8;background:#f8fafc;font-weight:700;font-size:15px;cursor:pointer';
+        more.textContent = '📂 Xem thêm ' + (h.length - 1) + ' video đã tạo trước (đang ẩn cho máy chạy nhẹ)';
+        more.onclick = function(){ window.__vShowAll = true; renderVGallery(); };
+        g.appendChild(more);
+      }
+      return;
+    }
     var card = document.createElement('div');
     card.className = 'vcard';
     var d = new Date(item.t);
     var time = d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
     card.innerHTML =
-      '<video controls playsinline preload="metadata"></video>' +
+      '<video controls playsinline preload="' + (i === 0 ? 'metadata' : 'none') + '"></video>' +
       '<div class="meta"><div class="p"></div><span class="mono">' + time + ' · ' + engineLabel(item.engine) + '</span></div>' +
       '<div class="acts">' +
         '<button data-act="dl">⬇ Tải</button>' +
@@ -4930,6 +4950,13 @@ function renderVGallery(){
     };
     g.appendChild(card);
   });
+  if(showAll && h.length > 1){
+    var less = document.createElement('button'); less.type = 'button';
+    less.style.cssText = 'grid-column:1/-1;width:100%;margin:10px 0;padding:12px;border-radius:14px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer';
+    less.textContent = '⬆ Thu gọn — chỉ hiện video mới nhất';
+    less.onclick = function(){ window.__vShowAll = false; renderVGallery(); var c = document.querySelector('#vGallery .vcard'); if(c) c.scrollIntoView({ block: 'start' }); };
+    g.appendChild(less);
+  }
 }
 function downloadVideo(url){
   toast('Đang tải video...');
