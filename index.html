@@ -1741,9 +1741,7 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
             <button type="button" id="vScMusicDel" class="vsc-del">✕ Bỏ nhạc</button>
           </div>
           <label class="vsc-check" style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;font-weight:700;color:#6b4f4f"><input type="checkbox" id="vScMvOn" checked> Chế độ MV ca nhạc: ca sĩ hát + vũ đạo theo nhịp bài này</label>
-          <textarea id="vScLyrics" placeholder="Dán lời bài hát (lời thường, LRC hoặc SRT). Bấm 🎧 bên dưới để app tự gắn giây cho từng câu." style="min-height:110px;margin-top:6px"></textarea>
-          <div class="vsc-music-row" style="margin-top:6px"><button type="button" id="vScHear" style="background:#6d28d9;color:#fff;border-color:#6d28d9">🎧 AI nghe nhạc · lấy lời đúng giây (Kie, có phí)</button><label>Ngôn ngữ hát <select id="vScHearLang"><option value="vi">Tiếng Việt</option><option value="en">Tiếng Anh</option><option value="ko">Tiếng Hàn</option><option value="zh">Tiếng Hoa</option><option value="">Tự nhận</option></select></label></div>
-          <div class="vsc-meta" id="vScHearInfo">Có mốc giây [0:03.20–0:06.10] thì kịch bản được ép khớp từng câu hát. Dán sẵn lời đúng rồi bấm 🎧 là chính xác nhất.</div>
+          <textarea id="vScLyrics" placeholder="Lời bài hát (tùy chọn) — dán lời để AI biết câu nào hát ở đoạn nào, khẩu hình & biểu cảm sát hơn." style="min-height:70px;margin-top:6px"></textarea>
           <audio id="vScMusicAudio" preload="auto" hidden></audio>
         </div>
       </div>
@@ -15798,43 +15796,39 @@ render();
 .fst-warn{display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:#4a3510;color:#ffe2a3;font-size:12px;line-height:1.5}.fst-warn.on{display:block}
 .fst-ins{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0 4px}
 #mv10Tab .fst-ins label{color:#dbe8f8;font-size:12.5px;display:flex;gap:6px;align-items:center}
-#mvLyBox textarea{min-height:170px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace}
-#mvLyNow{min-height:30px;font-size:17px;font-weight:750;color:#8a2a16;text-align:center}
-.mvly-chip{position:absolute;top:45px;height:32px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10.5px;line-height:30px;padding:0 4px;border:1px solid #e9b9a8;border-radius:5px;background:#fff6f1;color:#7a2d18;pointer-events:none}
-.mvly-chip.now{background:#ffd9c9;border-color:#e0532f}
 @media(max-width:760px){.fst-grid{grid-template-columns:minmax(0,1fr)}.fst-box i{width:26px;height:26px;margin:-14px}#mv10Tab #mv14Top .fst button{min-height:42px}}
 </style>
 <script id="v130-lock">
-/* V130 · KHÓA KHUÔN MẶT + ÁNH SÁNG CHÂN THẬT + LỜI HÁT ĐÚNG GIÂY — một chỗ duy nhất cho mọi model video.
+/* V130 · KHÓA KHUÔN MẶT + ÁNH SÁNG CHÂN THẬT + KHỚP MÔI, KHỚP NHỊP — một chỗ duy nhất cho mọi model video.
    Chạy ngay trước khi gửi Kie: biết đúng model, đúng số ảnh thật sự được gửi, đúng giới hạn prompt. */
 window.IDECO_LOCK=(function(){
  'use strict';
  const LS='ideco_lock_v130';let opt={face:true,light:true};
  try{opt=Object.assign(opt,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(_){}
- const F='[KHÓA NHẬN DIỆN]',C='[NỐI CẢNH]',L='[HÌNH ẢNH]',Y='[LỜI HÁT]';
+ const F='[KHÓA NHẬN DIỆN]',C='[NỐI CẢNH]',L='[HÌNH ẢNH]',Y='[KHỚP MÔI & NHỊP]';
  const RULES=[
   [/^grok-imagine\/extend/,null],
   [/^grok-imagine/,{tag:n=>'@image'+n,max:4950,trim:true}],
-  [/^happywan\//,{tag:n=>'Image'+n,max:6900}],
-  [/^pixverse-v7\/reference/,{tag:n=>'@image'+n+' ',max:19000}],
+  [/^happywan\//,{tag:n=>'Image'+n,max:6900,aud:'Audio1 '}],
+  [/^pixverse-v7\/reference/,{tag:n=>'@image'+n+' ',max:19000,aud:'@audio1 '}],
   [/^pixverse-v7\//,{tag:()=>'ảnh khung đầu',max:19000}],
-  [/^muse\//,{tag:n=>'@Image'+n,max:4900,head:true}],
+  [/^muse\//,{tag:n=>'@Image'+n,max:4900,head:true,aud:'@Audio1 '}],
   [/^kling-/,{tag:()=>'ảnh khung đầu',max:4900}],
-  [/^wan\//,{tag:n=>'Image'+n,max:4900}],
-  [/^minimax-h3\//,{tag:n=>'Image'+n,max:4000,trim:true}],
+  [/^wan\//,{tag:n=>'Image'+n,max:4900,aud:'Audio1 '}],
+  [/^minimax-h3\//,{tag:n=>'Image'+n,max:4000,trim:true,aud:'Audio1 '}],
   [/^omnihuman/,{max:300,tiny:true}],
   [/^longcat\//,{tag:()=>'ảnh nhân vật',max:2000}],
   [/^google\/gemini-omni-flash/,{tag:n=>'ảnh '+n,max:19000}],
   [/^bytedance\/seedance/,{tag:n=>'ảnh '+n,max:4900}]
  ];
  const rule=m=>{for(const [re,r] of RULES)if(re.test(m||''))return r;return null};
- const sec=t=>(Math.round(t*10)/10).toFixed(1);
- function lyricText(lines,len){
-  if(!lines||!lines.length)return '';
-  const say=lines.map(x=>sec(x.s)+'-'+sec(x.e)+'s “'+x.t+'”').join('; ');
-  const gaps=[];let p=0;for(const x of lines){if(x.s-p>=.7)gaps.push(sec(p)+'-'+sec(x.s)+'s');p=Math.max(p,x.e)}if(len-p>=.7)gaps.push(sec(p)+'-'+sec(len)+'s');
-  return Y+' Nhân vật hát đúng từng chữ, đúng giây tính từ đầu clip: '+say+'.'+(gaps.length?' Khép môi tự nhiên, không hát ở: '+gaps.join(', ')+'.':'')+' Khẩu hình mở đúng nguyên âm, ngân đúng độ dài; biểu cảm theo ý nghĩa câu hát. Không hiện chữ hay phụ đề trên hình.';
- }
+ /* Khớp môi + khớp nhịp: model tự nghe audio tham chiếu, prompt chỉ khóa cách thể hiện */
+ function syncText(r,o){
+  const A=r.aud||'âm thanh tham chiếu ',t=o.tempo;
+  const beat=t?' Nhịp khoảng '+t.bpm+' BPM, phách đầu ở '+t.first.toFixed(1)+'s, mỗi phách '+t.beat.toFixed(2)+'s: gật đầu, vai, tay, bước chân và nhấn máy rơi đúng phách.':' Đầu, vai, tay và bước chân cử động đúng nhịp nghe được.';
+  if(!o.audio)return [Y+' Nhân vật hát tự nhiên: miệng mở rõ theo từng âm tiết, nốt ngân giữ khẩu hình, lấy hơi giữa các câu.'+(t?beat:'')+' Mặt và miệng luôn thấy rõ, không bị micro, tay hay tóc che. Không hiện chữ trên hình.'];
+  return [Y+' '+A+'là nguồn duy nhất cho lời và nhịp: nghe thấy hát thì nhân vật hát, nghe thấy nói thì nhân vật nói. Môi và hàm khớp từng âm tiết ngay từ âm đầu tiên, không sớm, không trễ; nốt ngân giữ khẩu hình đến hết nốt; chỗ nghỉ hoặc nhạc dạo thì khép môi, lấy hơi tự nhiên. Giọng nam do nhân vật nam thể hiện, giọng nữ do nhân vật nữ; ai không hát, không nói thì khép môi. Không thêm, bớt hay đổi lời.'+beat+' Khi hát hoặc nói, miệng luôn thấy rõ ở góc chính diện hoặc ba phần tư, không bị micro, tay hay tóc che. Không hiện chữ trên hình.',
+   Y+' Môi khớp từng âm tiết của '+A+'; ngân thì giữ khẩu hình, nghỉ thì khép môi; ai không hát thì khép môi; cử động đúng nhịp; miệng luôn thấy rõ.']}
  function build(model,prompt,n,o){
   o=o||{};const r=rule(model);prompt=String(prompt||'');if(!r)return prompt;
   if(prompt.includes(F)||prompt.includes(L)||prompt.includes(C)||prompt.includes(Y))return prompt;
@@ -15849,10 +15843,10 @@ window.IDECO_LOCK=(function(){
   const light=opt.light&&!prompt.includes('[CHẤT LƯỢNG HÌNH]')?(art?[L+' Sáng rõ, sắc nét, màu trong và sạch, khuôn mặt luôn đủ sáng; không xám đục, không nhòe.']:[
    L+' Chân thật như quay bằng máy quay điện ảnh: ánh sáng đủ sáng, đúng hướng, hợp bối cảnh'+(o.cont?' và cùng tông với khung mở đầu':'')+'; khuôn mặt luôn được chiếu rõ, da có chi tiết tự nhiên; màu trung thực, trắng sạch, vùng tối còn chi tiết; lấy nét vào mắt và khuôn mặt; chuyển động mượt. Không ám xám, không cháy sáng, không tối mặt, không sương khói che mặt, không da nhựa, không nhiễu hạt, không nhòe.',
    L+' Chân thật, sáng rõ, sắc nét, khuôn mặt đủ sáng, màu trung thực; không xám đục, không nhòe.']):[];
-  const ly=!o.short&&o.lyric&&o.lyric.length?[lyricText(o.lyric,o.len||0)]:[];
+  const ly=!o.short&&(o.audio||o.sing)?syncText(r,o):[];
   let base=prompt.trim();const got={};
   const need=[['cont',cont],['face',face],['ly',ly],['light',light]].filter(x=>x[1].length);
-  if(r.trim){const must=(cont[0]||'').length+(face[1]||'').length+(ly[0]||'').length+8;if(base.length+must>r.max&&must<r.max*.6){base=base.slice(0,r.max-must);const k=Math.max(base.lastIndexOf('\n'),base.lastIndexOf('. '));if(k>base.length*.7)base=base.slice(0,k+1);base=base.trim()}}
+  if(r.trim){const must=(cont[0]||'').length+(face[1]||'').length+(ly[1]||'').length+8;if(base.length+must>r.max&&must<r.max*.6){base=base.slice(0,r.max-must);const k=Math.max(base.lastIndexOf('\n'),base.lastIndexOf('. '));if(k>base.length*.7)base=base.slice(0,k+1);base=base.trim()}}
   let left=r.max-base.length;
   need.forEach(([k,v])=>{const list=o.short?v.slice(-1):v;const t=list.find(x=>x.length+1<=left);if(t){got[k]=t;left-=t.length+1}});
   const head=[got.cont,got.face].filter(Boolean),tail=[got.ly,got.light].filter(Boolean);
@@ -15862,18 +15856,18 @@ window.IDECO_LOCK=(function(){
  }
  function count(i){const a=v=>Array.isArray(v)?v.length:v?1:0;return a(i.reference_image_urls)||a(i.reference_images)||a(i.image_references)||a(i.image_urls)||(a(i.first_frame_url)?1:0)||a(i.image_url)}
  function input(model,inp,o){
-  try{if(!inp||!rule(model)||inp.video_list)return inp;const p=build(model,inp.prompt,count(inp),o);return p===inp.prompt||!p?inp:Object.assign({},inp,{prompt:p})}
+  try{if(!inp||!rule(model)||inp.video_list)return inp;const p=build(model,inp.prompt,count(inp),Object.assign({},o,{audio:!!(inp.reference_audio_urls||inp.reference_audios||inp.audio_references||inp.audio_url||inp.audio_urls)}));return p===inp.prompt||!p?inp:Object.assign({},inp,{prompt:p})}
   catch(e){console.warn('[IDECO LOCK]',e);return inp}}
- function fields(f,o){return Object.assign({},f,{prompt:build('muse/video-2-0',f.prompt,(f.images||[]).length,o)})}
+ function fields(f,o){return Object.assign({},f,{prompt:build('muse/video-2-0',f.prompt,(f.images||[]).length,Object.assign({},o,{audio:!!(f.audios||[]).length}))})}
  function paint(){document.querySelectorAll('[data-ideco-lock]').forEach(x=>{x.checked=!!opt[x.dataset.idecoLock]})}
  document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.idecoLock;if(!k)return;opt[k]=e.target.checked;try{localStorage.setItem(LS,JSON.stringify(opt))}catch(_){}paint()});
- const html='<label><input type="checkbox" data-ideco-lock="face"> 🔒 Khóa khuôn mặt theo ảnh tham chiếu</label><label><input type="checkbox" data-ideco-lock="light"> ☀ Ánh sáng sáng rõ, hình ảnh chân thật</label><small>Tự thêm vào prompt lúc gửi, áp dụng cho mọi model video.</small>';
+ const html='<label><input type="checkbox" data-ideco-lock="face"> 🔒 Khóa khuôn mặt theo ảnh tham chiếu</label><label><input type="checkbox" data-ideco-lock="light"> ☀ Ánh sáng sáng rõ, hình ảnh chân thật</label><small>Tự thêm vào prompt lúc gửi, kèm lệnh khớp môi và nhịp khi có nhạc; áp dụng cho mọi model video.</small>';
  function mount(el){const d=document.createElement('div');d.className='ideco-lockrow';d.innerHTML=html;el.after(d);paint()}
  const go=()=>{const v=document.getElementById('vChips');if(v&&!v.parentNode.querySelector('.ideco-lockrow'))mount(v)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
- return {input,fields,build,mount,lyricText,opt};
+ return {input,fields,build,mount,opt};
 })();
-/* Hàm Kie dùng chung cho studio frame + lấy lời */
+/* Hàm Kie dùng chung cho studio frame */
 window.IDECO_KIE=(function(){
  'use strict';
  const key=()=>(typeof API_KEY!=='undefined'&&API_KEY)||'',base=()=>(typeof API_BASE!=='undefined'&&API_BASE)||'https://api.kie.ai';
@@ -15903,105 +15897,35 @@ window.IDECO_KIE=(function(){
  return {key,upload,create,wait,balance,spent,blob};
 })();
 </script>
-<script id="v130-lyric">
-/* V130 · LỜI BÀI HÁT ĐÚNG GIÂY: nghe nhạc → mốc từng chữ, căn lời đã dán vào nhạc, đọc LRC/SRT, ép kịch bản theo lời. */
-window.IDECO_LYRIC=(function(){
- 'use strict';
- const HEAD='🎙 LỜI HÁT ĐÚNG GIÂY';
- const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
- const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
- const tm=t=>{t=Math.max(0,t);let c=Math.round(t*100);const m=Math.floor(c/6000);c-=m*6000;return m+':'+String(Math.floor(c/100)).padStart(2,'0')+'.'+String(c%100).padStart(2,'0')};
- const T='(?:(\\d+):)?(\\d{1,2}):(\\d{1,2}(?:[.,]\\d+)?)';
- const sec=(h,m,s)=>(Number(h)||0)*3600+Number(m)*60+Number(String(s).replace(',','.'));
- const format=lines=>lines.map(x=>'['+tm(x.s)+'–'+tm(x.e)+'] '+x.t).join('\n');
- const isTag=l=>/^[\[(【].{0,40}[\])】]$/.test(l)&&!/\d:\d/.test(l);
- /* Đọc: [0:03.20–0:06.10] câu · LRC [00:03.20] câu · SRT */
- function parse(text){
-  const rows=String(text||'').replace(/\r/g,'').split('\n').map(x=>x.trim());const out=[],plain=[];let srt=null;
-  const R2=new RegExp('^\\[?'+T+'\\s*(?:[-–—→]|-->)\\s*'+T+'\\]?\\s*(.*)$'),R1=new RegExp('^((?:\\['+T+'\\]\\s*)+)(.*)$');
-  for(const l of rows){
-   if(!l){srt=null;continue}
-   let m=l.match(R2);if(m){const x={s:sec(m[1],m[2],m[3]),e:sec(m[4],m[5],m[6]),t:m[7].trim()};out.push(x);srt=x.t?null:x;continue}
-   m=l.match(R1);if(m){const t=m[m.length-1].trim();const g=new RegExp('\\['+T+'\\]','g');let k;while((k=g.exec(m[1])))out.push({s:sec(k[1],k[2],k[3]),e:null,t});srt=null;continue}
-   if(srt){srt.t=(srt.t+' '+l).trim();continue}
-   if(/^\d+$/.test(l)||/^\[[a-z]+:.*\]$/i.test(l)||isTag(l))continue;
-   plain.push(l)}
-  out.sort((a,b)=>a.s-b.s);
-  out.forEach((x,i)=>{if(x.e==null){const n=x.t.split(/\s+/).length,nx=out[i+1]?out[i+1].s:Infinity;x.e=Math.min(nx,x.s+Math.max(1.5,n*.62+.8))}});
-  return {timed:out.length>0,lines:out.filter(x=>x.t&&x.e>x.s),plain}}
- /* Từng chữ của một câu: dùng mốc đã nghe được nếu khớp, nếu không chia đều trong câu */
- function wordsOf(line,store){
-  const w=line.t.split(/\s+/).filter(Boolean);if(!w.length)return [];
-  if(store&&store.length){const g=store.filter(x=>x[1]>=line.s-.06&&x[2]<=line.e+.06);if(g.length===w.length&&g.every((x,i)=>norm(x[0])===norm(w[i])))return g.map(x=>({t:x[0],s:x[1],e:x[2]}))}
-  const d=(line.e-line.s)/w.length;return w.map((t,i)=>({t,s:line.s+i*d,e:line.s+(i+1)*d}))}
- function group(words){
-  const out=[];let c=null;
-  for(const x of words){const brk=c&&(x[1]-c.e>.55||/[.!?,;…]$/.test(c.last)&&c.n>=3||c.n>=10||c.n>=4&&/^\p{Lu}/u.test(x[0]));
-   if(!c||brk){c={s:x[1],e:x[2],t:x[0],n:1,last:x[0]};out.push(c)}else{c.t+=' '+x[0];c.e=x[2];c.n++;c.last=x[0]}}
-  return out.map(x=>({s:x.s,e:x.e,t:x.t}))}
- function near(a,b){if(a===b)return 2;const x=strip(a),y=strip(b);if(x===y)return 1.5;if(!x||!y)return -.6;
-  const m=x.length,n=y.length;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(x[i-1]===y[j-1]?0:1));p=q}
-  const r=1-p[n]/Math.max(m,n);return r>=.5?r:-.6}
- /* Căn lời đã dán (đúng chữ) vào mốc giây nghe được (đúng giờ) */
- function align(plain,heard){
-  const tk=[];plain.forEach((l,li)=>l.split(/\s+/).filter(x=>norm(x)).forEach(t=>tk.push({t,k:norm(t),li})));
-  const hw=heard.map(x=>({k:norm(x[0]),s:x[1],e:x[2]})).filter(x=>x.k);const n=tk.length,m=hw.length;if(!n||!m)return {lines:[],words:[],ratio:0};
-  const G=-.45,W=m+1,S=new Float32Array((n+1)*W),D=new Uint8Array((n+1)*W);
-  for(let i=1;i<=n;i++){S[i*W]=i*G;D[i*W]=1}for(let j=1;j<=m;j++){S[j]=j*G;D[j]=2}
-  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const a=S[(i-1)*W+j-1]+near(tk[i-1].k,hw[j-1].k),b=S[(i-1)*W+j]+G,c=S[i*W+j-1]+G;let v=a,d=0;if(b>v){v=b;d=1}if(c>v){v=c;d=2}S[i*W+j]=v;D[i*W+j]=d}
-  let i=n,j=m,hit=0;while(i>0||j>0){const d=i&&j?D[i*W+j]:i?1:2;if(d===0){if(near(tk[i-1].k,hw[j-1].k)>0){tk[i-1].s=hw[j-1].s;tk[i-1].e=hw[j-1].e;hit++}i--;j--}else if(d===1)i--;else j--}
-  for(let a=0;a<n;){if(tk[a].s!=null){a++;continue}let b=a;while(b<n&&tk[b].s==null)b++;
-   const cnt=b-a,t0=a?tk[a-1].e:Math.max(0,(b<n?tk[b].s:0)-cnt*.4),t1=b<n?tk[b].s:t0+cnt*.4,room=Math.max(.02*cnt,t1-t0),d=Math.min(.5,room/cnt);
-   const toPrev=a&&tk[a-1].li===tk[a].li;let p=toPrev||b>=n?t0:t1-d*cnt;for(let q=a;q<b;q++){tk[q].s=p;tk[q].e=p+d;p+=d}a=b}
-  for(let q=1;q<n;q++){if(tk[q].s<tk[q-1].s)tk[q].s=tk[q-1].s;if(tk[q].e<=tk[q].s)tk[q].e=tk[q].s+.05;if(tk[q-1].e>tk[q].s)tk[q-1].e=Math.max(tk[q-1].s+.02,tk[q].s)}
-  const lines=[];tk.forEach(x=>{const l=lines[lines.length-1];if(l&&l.li===x.li){l.t+=' '+x.t;l.e=x.e}else lines.push({li:x.li,s:x.s,e:x.e,t:x.t})});
-  const r2=v=>Math.round(v*100)/100;
-  return {lines:lines.map(x=>({s:r2(x.s),e:r2(x.e),t:x.t})),words:tk.map(x=>[x.t,r2(x.s),r2(x.e)]),ratio:hit/n}}
- function findWords(o,d){if(!o||typeof o!=='object'||d>7)return null;if(Array.isArray(o.words)&&o.words.some(w=>w&&(w.start!=null||w.start_time!=null)))return o.words;for(const v of Object.values(o)){let q=v;if(typeof v==='string'&&/^\s*\{/.test(v))try{q=JSON.parse(v)}catch(_){}const r=findWords(q,d+1);if(r)return r}return null}
- function findText(o,d){if(!o||typeof o!=='object'||d>7)return '';if(typeof o.text==='string'&&o.text.trim())return o.text;for(const v of Object.values(o)){const r=findText(v,d+1);if(r)return r}return ''}
- async function toUpload(blob){
-  if(/mpeg|mp3|wav|aac|ogg/i.test(blob.type||''))return [blob,/wav/i.test(blob.type)?'wav':/ogg/i.test(blob.type)?'ogg':/aac/i.test(blob.type)?'aac':'mp3'];
-  const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();let b;try{b=await ac.decodeAudioData(await blob.arrayBuffer())}finally{try{ac.close()}catch(_){}}
-  const R=24000,n=Math.floor(b.duration*R),ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(t,o)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
-  w('RIFF',0);v.setUint32(4,36+n*2,true);w('WAVEfmt ',8);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w('data',36);v.setUint32(40,n*2,true);
-  const ch=[...Array(b.numberOfChannels)].map((_,i)=>b.getChannelData(i)),q=b.sampleRate/R;for(let i=0;i<n;i++){const a=Math.floor(i*q),z=Math.max(a+1,Math.floor((i+1)*q));let x=0,c=0;for(let k=a;k<z&&k<b.length;k++)for(const h of ch){x+=h[k];c++}x=Math.max(-1,Math.min(1,c?x/c:0));v.setInt16(44+i*2,x*32767,true)}
-  return [new Blob([ab],{type:'audio/wav'}),'wav']}
- /* job = {taskId} được giữ lại để lần sau hỏi tiếp, không gửi và trừ credit lần nữa */
- async function hear(blob,lang,say,job){
-  const K=window.IDECO_KIE;if(!K.key())throw Error('Chưa có API key Kie.');job=job||{};const before=await K.balance();
-  if(!job.taskId){say('⬆ Đang tải nhạc lên Kie...');const [f,ext]=await toUpload(blob);const u=await K.upload(f,'lyric_'+Date.now()+'.'+ext);say('🎧 Đang gửi AI nghe nhạc...');
-   job.taskId=await K.create('elevenlabs/speech-to-text',{audio_url:u,language_code:lang||'',tag_audio_events:false,diarize:false});job.save&&job.save(job.taskId)}
-  let r;try{r=await K.wait(job.taskId,(s,st)=>say('🎧 AI đang nghe và ghi mốc từng chữ · '+st+' · '+s+'s'),10)}catch(e){if(e.kieFail){job.taskId=null;job.save&&job.save(null)}throw e}
-  let res=r.result;let w=findWords(res,0)||findWords(r.data,0);
-  if(!w){const u=(res.resultUrls||res.result_urls||[])[0];if(u){try{const t=await (await fetch(u)).text();try{res=JSON.parse(t)}catch(_){res={text:t}}w=findWords(res,0)}catch(_){}}}
-  job.taskId=null;job.save&&job.save(null);
-  const num=v=>Number(v);const words=(w||[]).filter(x=>x&&(!x.type||x.type==='word')&&norm(x.text||x.word||'')).map(x=>[String(x.text||x.word).trim(),Math.round(num(x.start??x.start_time)*100)/100,Math.round(num(x.end??x.end_time)*100)/100]).filter(x=>isFinite(x[1])&&isFinite(x[2])&&x[2]>=x[1]);
-  return {words,text:findText(res,0),cost:await K.spent(before)}}
- /* Nghe + (nếu có lời dán) căn lời → {lines, words, note} */
- async function run(blob,text,lang,say,job){
-  const p=parse(text);const plain=p.timed?p.lines.map(x=>x.t):p.plain;const h=await hear(blob,lang,say,job);
-  if(!h.words.length)throw Error('AI không trả mốc giây cho bài này'+(h.text?' (chỉ có chữ: “'+h.text.slice(0,80)+'…”)':' — có thể là nhạc không lời')+'. Có thể dán lời dạng LRC: [00:12.30] câu hát.'+h.cost);
-  if(plain.length){const a=align(plain,h.words);if(a.ratio>=.35)return {lines:a.lines,words:a.words,heard:h.words,note:'✓ Đã căn '+a.lines.length+' câu lời của anh vào nhạc · khớp '+Math.round(a.ratio*100)+'% số chữ'+(a.ratio<.7?' (nên nghe lại vài câu)':'')+h.cost};
-   return {lines:group(h.words),words:h.words,heard:h.words,note:'⚠ Lời đã dán chỉ khớp '+Math.round(a.ratio*100)+'% với bản nhạc nên app dùng lời AI nghe được. Kiểm tra lại đúng bài chưa.'+h.cost}}
-  const l=group(h.words);return {lines:l,words:h.words,heard:h.words,note:'✓ AI nghe được '+l.length+' câu, '+h.words.length+' chữ. Hãy đọc lại và sửa chữ sai (giữ nguyên mốc giây).'+h.cost}}
- /* Cắt phần lời nằm trong [a,b], đổi mốc về 0 = a; chỉ lấy chữ thật sự được hát trong đoạn */
- function slice(lines,words,a,b){const out=[];for(const l of lines){if(l.e<=a+.02||l.s>=b-.02)continue;const w=wordsOf(l,words).filter(x=>{const c=(x.s+x.e)/2;return c>=a&&c<b});if(!w.length)continue;out.push({s:Math.max(0,w[0].s-a),e:Math.min(b,w[w.length-1].e)-a,t:w.map(x=>x.t).join(' '),w:w.map(x=>[x.t,Math.max(0,x.s-a),Math.min(b,x.e)-a])})}return out}
+<script id="v131-beat">
+/* V131 · NHỊP: bản đồ phách đo từ nhạc + đưa điểm cắt cảnh về đúng phách */
+window.IDECO_BEAT=(function(){
  const RG=/(\d+(?::\d{1,2})?(?:[.,]\d+)?)\s*(?:s|giây)?\s*[-–—→]\s*(\d+(?::\d{1,2})?(?:[.,]\d+)?)/;
- const num=t=>t.split(':').reduce((n,v)=>n*60+Number(v.replace(',','.')),0);
- const f1=t=>String(Math.round(t*10)/10);
- /* Ép phân cảnh: liền mạch 0→L, điểm cắt không nằm giữa câu, câu hát của từng cảnh lấy từ mốc thật (không lấy theo AI) */
- function enforce(scenes,lines,L,cuts){
-  const r=scenes.map(x=>{const m=String(x.time||'').match(RG);return m?[num(m[1]),num(m[2])]:null});if(r.some(x=>!x||!(x[1]>x[0])))return {ok:false};
-  const idx=r.map((_,i)=>i).sort((a,b)=>r[a][0]-r[b][0]);const sc=idx.map(i=>scenes[i]),t=idx.map(i=>r[i]);
-  const edge=[0];for(let i=1;i<t.length;i++){let v=t[i][0];const fix=(cuts||[]).find(c=>Math.abs(c-v)<=.3);if(fix!=null)v=fix;else{const l=lines.find(x=>v>x.s+.12&&v<x.e-.12);if(l){const p=[l.s-.05,l.e+.05].filter(q=>q>edge[i-1]+.8&&q<(t[i][1]||L)-.5).sort((a,b)=>Math.abs(a-v)-Math.abs(b-v))[0];if(p!=null&&Math.abs(p-v)<=2)v=p}}
-   edge.push(Math.min(L-.3,Math.max(edge[i-1]+.3,v)))}edge.push(L);
-  const all=lines.flatMap(l=>(l.w||wordsOf(l).map(x=>[x.t,x.s,x.e])).map(w=>({t:w[0],c:(w[1]+w[2])/2,l})));
-  sc.forEach((x,i)=>{const a=i?edge[i]:-1,b=i===sc.length-1?1e9:edge[i+1];x.time=f1(edge[i])+'-'+f1(edge[i+1])+'s';let cur=null;const q=[];for(const w of all)if(w.c>=a&&w.c<b){if(cur===w.l)q[q.length-1]+=' '+w.t;else{q.push(w.t);cur=w.l}}
-   x.vocal=q.length?'“'+q.join('” / “')+'”':'(không hát — khép môi tự nhiên, diễn theo nhạc)'});
-  return {ok:true,scenes:sc}}
- const section=lines=>[HEAD+' (khớp môi theo đúng mốc này)',...lines.map(x=>'• '+f1(x.s)+'-'+f1(x.e)+'s · “'+x.t+'”')].join('\n');
- function removeSection(t){const a=String(t).split('\n');const i=a.findIndex(x=>x.startsWith(HEAD));if(i<0)return t;let j=i+1;while(j<a.length&&/^\s*•/.test(a[j]))j++;a.splice(i,j-i);return a.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
- return {HEAD,parse,format,align,group,run,slice,enforce,section,removeSection,wordsOf,tm};
+ const num=t=>t.split(':').reduce((n,v)=>n*60+Number(v.replace(',','.')),0),f1=t=>String(Math.round(t*10)/10);
+ const first=(m,s0)=>{let t=m.offset;t+=Math.ceil((s0-t)/m.beat-1e-6)*m.beat;return t-s0};
+ /* mô tả cho AI: phách, điểm nhấn, chỗ lắng — tính từ đầu đoạn */
+ function map(m,s0,L){
+  const b0=first(m,s0),bars=[];for(let t=b0;t<L;t+=m.beat*4)bars.push(f1(t));
+  const e=m.energy.slice(Math.floor(s0),Math.ceil(s0+L)),avg=e.reduce((a,b)=>a+b,0)/Math.max(1,e.length);
+  const hit=[],low=[];e.forEach((v,i)=>{if(i&&v-e[i-1]>.14)hit.push(i+'s');if(v<avg*.55)low.push(i)});
+  const gaps=[];low.forEach(i=>{const g=gaps[gaps.length-1];if(g&&g[1]===i)g[1]=i+1;else gaps.push([i,i+1])});
+  return 'BEAT MAP (measured, seconds from segment start): first beat '+b0.toFixed(2)+'s, one beat '+m.beat.toFixed(3)+'s, 4-beat marks at '+bars.slice(0,48).join(', ')+'s. Energy rises at: '+(hit.join(', ')||'none')+'. Quiet moments: '+(gaps.map(g=>g[0]+'-'+g[1]+'s').join(', ')||'none')+'.'}
+ /* cảnh liền mạch 0→L, điểm cắt nằm đúng phách (ưu tiên đầu nhóm 4 phách); ranh giới clip giữ nguyên */
+ function snap(list,m,s0,L,cuts){
+  if(!Array.isArray(list)||!list.length)return false;const r=list.map(x=>{const k=String(x.time||'').match(RG);return k?[num(k[1]),num(k[2])]:null});if(r.some(x=>!x||!(x[1]>x[0])))return false;
+  const id=r.map((_,i)=>i).sort((a,b)=>r[a][0]-r[b][0]),b0=first(m,s0),edge=[0];
+  for(let i=1;i<id.length;i++){const v=r[id[i]][0];let t=(cuts||[]).find(c=>Math.abs(c-v)<=.5);if(t==null){const bar=b0+Math.round((v-b0)/(m.beat*4))*m.beat*4;t=Math.abs(bar-v)<=m.beat*1.05?bar:b0+Math.round((v-b0)/m.beat)*m.beat}
+   if(t<=edge[i-1]+.4||t>=L-.4)t=v;if(t<=edge[i-1]+.1||t>=L-.1)return false;edge.push(t)}
+  edge.push(L);const c=list.slice();id.forEach((k,i)=>{c[k].time=f1(edge[i])+'-'+f1(edge[i+1])+'s';list[i]=c[k]});return true}
+ /* đo lại phách riêng cho đoạn: bước BPM mịn để không trôi nhịp trên đoạn dài */
+ function refine(buf,m,s0,L){try{
+  const sr=buf.sampleRate,hop=256,a=Math.max(0,Math.floor(s0*sr)),F=Math.floor((Math.min(buf.length,a+Math.floor(L*sr))-a)/hop);if(F*hop/sr<m.beat*8)return m;
+  const ch=[...Array(buf.numberOfChannels)].map((_,i)=>buf.getChannelData(i)),e=new Float32Array(F),w=new Float32Array(F),k=Math.exp(-2*Math.PI*150/sr);let lp=0;
+  for(let f=0;f<F;f++){let x2=0,l2=0;for(let i=a+f*hop,z=i+hop;i<z;i++){let x=0;for(const c of ch)x+=c[i];x/=ch.length;lp=k*lp+(1-k)*x;x2+=x*x;l2+=lp*lp}e[f]=Math.log(1e-3+Math.sqrt(x2/hop));w[f]=Math.log(1e-3+Math.sqrt(l2/hop))}
+  const o=new Float32Array(F),g=new Float32Array(F);for(let f=1;f<F;f++)o[f]=Math.max(0,e[f]-e[f-1])+1.5*Math.max(0,w[f]-w[f-1]);for(let f=1;f<F-1;f++)g[f]=o[f]+.6*(o[f-1]+o[f+1]);
+  const fps=sr/hop;let best=-1,B=m.beat,P=0;for(let q=-40;q<=40;q++){const b=m.beat*(1+q*.0005),bf=b*fps;for(let p=0;p<bf;p++){let v=0,n=0;for(let t=p;t<F;t+=bf){v+=g[Math.round(t)]||0;n++}v/=n;if(v>best){best=v;B=b;P=p}}}
+  return Object.assign({},m,{beat:B,bpm:Math.round(600/B)/10,offset:s0+P/fps})}catch(_){return m}}
+ return {map,snap,first,refine};
 })();
 </script>
 <script id="v130-frame-studio">
@@ -16130,7 +16054,7 @@ root.innerHTML=`
 <div class="mvrow"><label>Chế độ cảnh <select id="mv18AudioMode"><option value="silent">🎞 Video hoạt cảnh · không lồng tiếng</option><option value="lip">🎤 Ca sĩ nhép miệng · theo nhạc</option></select></label><label>Khung video <select id="mv18Aspect"><option value="auto">📐 Theo ảnh tham chiếu (mặc định · nét nhất · y như Dựng Video)</option><option value="16:9">16:9 ngang</option><option value="9:16">9:16 dọc</option><option value="1:1">1:1 vuông</option><option value="2:3">2:3 chân dung</option><option value="9:19">9:19 dọc dài (cần crop hậu kỳ)</option><option value="3:4">3:4 dọc</option></select></label></div><p class="mvnote" id="mv18AspectInfo">Tỷ lệ 9:19 cần cắt khung sau khi tạo; API không hỗ trợ trực tiếp. Tỷ lệ được lưu riêng cho từng block.</p><div id="mv130LockAt"></div><div class="mvrow" id="mvQRow" style="align-items:center;gap:8px;padding:7px 10px;margin:4px 0 8px;border:1px solid #9ad7b8;border-radius:12px;background:#effcf5"><label style="font-size:13px;font-weight:700;color:#0f5132"><input type="checkbox" id="mvQOn"> ✨ Tăng sáng / làm nét thêm (tùy chọn)</label><small id="mvQInfo" style="color:#2f6b4f;flex:1;min-width:220px">Mặc định MV gửi y như tab Dựng Video: ảnh gốc, prompt gốc, khung theo ảnh tham chiếu. Bật ô này nếu ảnh tham chiếu tối/nhỏ: app thêm yêu cầu sắc nét + sáng rõ vào prompt và tự cân sáng / làm nét / phóng ảnh trước khi gửi.</small></div><div class="mvrow"><label>Độ phân giải <select id="mv14Res"><option value="480p">480p · tiết kiệm</option><option value="720p">720p</option><option value="768P">768P · MiniMax H3</option><option value="2K">2K · MiniMax H3</option><option value="1080p">1080p · Kling 4.5</option></select></label><span id="mv14GenState">Chưa gửi tác vụ</span></div><p class="mvnote">Grok tạo video theo prompt. WAN 3.0: cắt audio từng đoạn ≤15s để làm tham chiếu. OmniHuman 2.0 / LongCat Avatar 1.6: dùng ảnh và đúng đoạn nhạc để nhép miệng. MV cuối ưu tiên track nhạc gốc.</p><div id="mv20VideoSource" class="mv20-video-source"><h4>🎬 Nguồn tạo video (chọn 1 cách)</h4>
 <div class="mv20-options"><button type="button" data-mv20-source="text">✍️ Từ văn bản (không cần ảnh)</button><button type="button" data-mv20-source="upload">📁 Upload ảnh trực tiếp</button><button type="button" data-mv20-source="generated">🖼 Dùng ảnh đã tạo</button></div>
 <div id="mv20VideoImagePanel"><div class="mvrow"><label>Ảnh tham chiếu cho video <input type="file" id="mv10Image" accept="image/*"></label></div><img id="mv10ImageView" style="max-width:180px;max-height:140px;border-radius:10px;display:none" alt="Ảnh tham chiếu"><p class="mvnote" id="mv19ImageNote">Có thể tải ảnh trực tiếp hoặc tạo ảnh ở khu vực riêng phía dưới, rồi bấm “Dùng ảnh này cho video”.</p></div>
-<p class="mvnote" style="margin:4px 0 0;font-size:11px;color:#7a8aa3">Phiên bản MV: 26/12/2026 · V130 (studio frame 1K/2K · lời đúng giây · khóa mặt mọi model)</p><p class="mvnote" id="mv20SourceNote">Grok và WAN có thể tạo video từ văn bản. OmniHuman cần ảnh nhân vật + đoạn nhạc.</p></div>
+<p class="mvnote" style="margin:4px 0 0;font-size:11px;color:#7a8aa3">Phiên bản MV: 26/12/2026 · V131 (studio frame 1K/2K · khớp nhịp, khớp môi theo nhạc tham chiếu · khóa mặt)</p><p class="mvnote" id="mv20SourceNote">Grok và WAN có thể tạo video từ văn bản. OmniHuman cần ảnh nhân vật + đoạn nhạc.</p></div>
 <style>#mvAiBox{display:none!important}</style><style>.vsc-in-mv #vScMvRun{display:none!important}#mvVscHost .sec{margin:10px 0 0;box-shadow:none}</style>
 <div id="mvVscBox" style="display:none;border:2px solid #e8433a;border-radius:14px;padding:12px;margin:10px 0;background:#fff8f6">
  <div style="font-weight:900;color:#b42318;font-size:16px">📝 Kịch bản AI cho block HappyWan · dùng đúng bộ soạn của tab Dựng Video</div>
@@ -16509,6 +16433,7 @@ mediaGet=function(k){return mvMediaGetRaw(k).then(async v=>{
 })};
 async function mvQualityRun(b,fn){
  try{await mvAutoAspect(b)}catch(_){}
+ if(b.lip)try{await mv15DecodedAudio()}catch(_){}
  if(!mvQOn())return fn();
  const orig=b.prompt||'',hasMark=orig.indexOf(MVQ_MARK)>=0;
  const add=orig.length>1500?MVQ_SHORT:MVQ_TEXT;
@@ -16597,12 +16522,14 @@ async function mv24EnsureFrame(b,seg,idx){
   mv14State('Đang lấy frame cuối đoạn '+idx+' để khóa nối cảnh...');frame=await mv24ExtractLastFrame(video);seg.continuityFrameId='mv24-frame-'+b.id+'-'+idx;await mediaPut(seg.continuityFrameId,frame);persist();}
  mv14State('Đang upload frame nối cảnh...');seg.continuityFrameUrl=await mv24UploadFrame(frame,b,idx);persist();return seg.continuityFrameUrl;
 }
-/* V130: prompt đúng đoạn (block nhiều đoạn → chỉ phân cảnh của đoạn đó) + lời hát đúng giây + khung nối cảnh */
+/* V130: prompt đúng đoạn (block nhiều đoạn → chỉ phân cảnh của đoạn đó) + khung nối cảnh */
 function mvBase(b,i){let t=(b.prompt||'').trim();const segs=b.segments||[];
  if(segs.length>1&&/^🎞 CẢNH QUAY/m.test(t)&&window.IDECO_VSC_PART){try{const at=segs.slice(0,i).reduce((a,x)=>a+Number(x.length),0);t=window.IDECO_VSC_PART(t,{start:at,len:Number(segs[i].length)},segs.length)}catch(e){console.info('[V130] giữ nguyên prompt cả block:',e.message)}}
- if(b.lip&&mvLyLines().length)t=window.IDECO_LYRIC.removeSection(t);return t}
-function mvLockOpts(b,seg,i){const a=b.start+(b.segments||[]).slice(0,i).reduce((x,y)=>x+Number(y.length),0),n=Number(seg.length);
- return {cont:i===0&&!!b.mvContKey&&b.mvContKey===b.imageId,lyric:b.lip?mvLySlice(a,a+n):null,len:n,short:b.model==='muse2'&&(seg.autoRetry||0)>=2}}
+ return t}
+function mvLockOpts(b,seg,i){const a=b.start+(b.segments||[]).slice(0,i).reduce((x,y)=>x+Number(y.length),0);
+ return {cont:i===0&&!!b.mvContKey&&b.mvContKey===b.imageId,sing:!!b.lip,tempo:b.lip?mvTempo(a,Number(seg.length)):null,short:b.model==='muse2'&&(seg.autoRetry||0)>=2}}
+/* nhịp của đoạn, đo từ nhạc timeline đã giải mã */
+const mvTempoMemo=new Map();function mvTempo(at,len){try{if(mv15Decoded?.key!==state.audioId)return null;const k=state.audioId+'|'+at.toFixed(2)+'|'+len;let t=mvTempoMemo.get(k);if(!t){t=window.IDECO_BEAT.refine(mv15Decoded.buffer,mvAiAnalyze(mv15Decoded.buffer),at,len);mvTempoMemo.set(k,t)}return {bpm:t.bpm,beat:t.beat,first:window.IDECO_BEAT.first(t,at)}}catch(_){return null}}
 function mvLock(b,seg,i,model,input){return window.IDECO_LOCK?window.IDECO_LOCK.input(model,input,mvLockOpts(b,seg,i)):input}
 async function mv14TaskCreate(b,seg,idx){
  const chain=!!(b.model==='grok'&&mvGrokChain(b)&&Math.abs(b.len-30)<.06&&b.segments?.length===2);
@@ -17259,7 +17186,7 @@ $('mvVscOpen').onclick=async()=>{const b=selected();if(!b||!mvAiOk(b.model))retu
   const startAt=b.start, audioKey=state.audioId;const file=await mv89BlockFile(JSON.stringify([audioKey,startAt,len]),()=>new File([mvHappyWav(src,startAt,len)],'MV_block_'+startAt.toFixed(1)+'-'+(startAt+len).toFixed(1)+'s.wav',{type:'audio/wav'}));
   const images=[];try{if(mv20UsesImage(b)){await mv19EnsureReferenceImage(b)}const keys=[b.imageId,...(Array.isArray(b.mv35Refs)?b.mv35Refs:[])].filter((k,n,a)=>k&&a.indexOf(k)===n);const fl=await Promise.all(keys.map(async k=>({key:k,file:await mediaGet(k)})));if(fl.some(x=>!x.file?.size))throw Error('Không đọc được ảnh block');if(window.IDECO_VSC_SYNC_SOURCE)await window.IDECO_VSC_SYNC_SOURCE('mvblock',fl);fl.forEach(x=>images.push(x.file))}catch(e){throw Error('Không chuẩn bị được ảnh tham chiếu block: '+(e.message||e))}
   const bid=b.id,label='BLOCK '+b.start.toFixed(1)+'s → '+(b.start+len).toFixed(1)+'s';
-  const ok=await window.IDECO_VSC_ATTACH_MV({host:$('mvVscHost'),file,images:[],label,engine:VE,lyric:()=>mvLyText(startAt,startAt+len),hear:say=>mvLyRun(say),onInsert:(p,script)=>{
+  const ok=await window.IDECO_VSC_ATTACH_MV({host:$('mvVscHost'),file,images:[],label,engine:VE,onInsert:(p,script)=>{
    const bb=state.blocks.find(x=>x.id===bid);if(!bb)throw Error('Không tìm thấy block.');
    if(typeof mv30Locked==='function'&&mv30Locked(bb))throw Error(typeof mv30LockedNote==='function'?mv30LockedNote(bb):'Block đang/đã tạo video, không sửa prompt được.');
    bb.prompt=p;bb.vscScript=script;bb.lip=true;if(bb.happyMode==='frame')bb.happyMode='ref';persist();
@@ -17973,47 +17900,7 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
 })();
 /* ============ END V16 ============ */
 /* V35 - Capture a precise frame directly below the MV preview, then insert into selected block. */
-/* ===== V130 · LỜI BÀI HÁT ĐÚNG GIÂY trên MV TIMELINE ===== */
-function mvLy(){return state.lyric&&state.lyric.audioId===state.audioId?state.lyric:null}
-let mvLyMemo={t:null,l:[]};
-function mvLyLines(){const y=mvLy();if(!y||!y.text)return [];if(mvLyMemo.t!==y.text)mvLyMemo={t:y.text,l:window.IDECO_LYRIC.parse(y.text).lines};return mvLyMemo.l}
-function mvLySlice(a,b){return window.IDECO_LYRIC.slice(mvLyLines(),mvLy()?.words,a,b)}
-function mvLyText(a,b){const l=mvLySlice(a,b);return {text:window.IDECO_LYRIC.format(l),words:l.flatMap(x=>x.w)}}
-let mvLyBusy=false;
-async function mvLyRun(say){
- if(mvLyBusy)throw Error('AI đang nghe nhạc, vui lòng chờ.');if(!state.audioId)throw Error('Chưa có nhạc trên timeline.');
- mvLyBusy=true;$('mvLyGo').disabled=true;const id=state.audioId,tell=t=>{$('mvLyInfo').textContent=t;say&&say(t)};
- try{const f=await mediaGet(id);if(!f)throw Error('Không tìm thấy file nhạc trong máy.');
-  const job={taskId:state.lyricJob?.audioId===id?state.lyricJob.taskId:null,save:t=>{state.lyricJob=t?{audioId:id,taskId:t}:null;persist()}};
-  const r=await window.IDECO_LYRIC.run(f,$('mvLyText').value,$('mvLyLang').value,tell,job);
-  if(state.audioId!==id)throw Error('Nhạc đã đổi trong lúc AI nghe; bấm lại cho bài mới.');
-  state.lyric={audioId:id,text:window.IDECO_LYRIC.format(r.lines),words:r.words};persist();mvLyPaint(true);tell(r.note);return r.note}
- catch(e){tell('✕ '+(e.message||e));throw e}finally{mvLyBusy=false;$('mvLyGo').disabled=false}}
-function mvLyChips(){const t=$('mv10Track');t.querySelectorAll('.mvly-chip').forEach(x=>x.remove());const z=state.zoom||13;for(const l of mvLyLines()){const d=document.createElement('div');d.className='mvly-chip';d.style.left=l.s*z+'px';d.style.width=Math.max(10,(l.e-l.s)*z-1)+'px';d.dataset.s=l.s;d.dataset.e=l.e;d.textContent=l.t;t.appendChild(d)}}
-/* mép block nằm giữa câu hát → môi bị cắt ngang; canh lại về khoảng nghỉ, không làm block dài hơn */
-function mvLyCut(b){if(!b)return {};const L=mvLyLines(),a=b.start,z=b.start+b.len;return {left:L.find(l=>a>l.s+.15&&a<l.e-.15),right:L.find(l=>z>l.s+.15&&z<l.e-.15)}}
-function mvLyBlock(){const b=selected(),L=mvLyLines(),el=$('mvLyBlock'),fix=$('mvLyFix');if(!b||!L.length){el.textContent=L.length?L.length+' câu có mốc giây. Chọn block để xem các câu trong block.':'';fix.hidden=true;return}
- const n=mvLySlice(b.start,b.start+b.len),c=mvLyCut(b);el.textContent='Block '+formatSec(b.start)+' → '+formatSec(b.start+b.len)+': '+(n.length?n.length+' câu hát':'không có lời (nhạc dạo)')+(c.left?' · ⚠ mép trái cắt ngang câu “'+c.left.t+'”':'')+(c.right?' · ⚠ mép phải cắt ngang câu “'+c.right.t+'”':'');fix.hidden=!(c.left||c.right)||mv30Locked(b)}
-function mvLyPaint(force){const y=mvLy(),ta=$('mvLyText');if(!ta)return;if(force||document.activeElement!==ta&&ta.dataset.for!==String(state.audioId)){ta.value=y?.text||'';ta.dataset.for=String(state.audioId)}mvLyChips();mvLyBlock()}
-(function mvLyInit(){
- const p=$('mv10Scroll').closest('.mvpanel'),d=document.createElement('div');d.className='mvpanel';d.id='mvLyBox';
- d.innerHTML='<h3 style="margin:0 0 6px">🎙 Lời bài hát đúng giây</h3><p class="mvnote" style="margin:0 0 8px">Chính xác nhất: dán lời đúng của bài rồi bấm nút tím, app gắn giây cho từng chữ. Không có lời thì để trống, AI tự nghe. Dán được cả file LRC / SRT (miễn phí, không cần AI). Lời này đi vào bộ soạn kịch bản và prompt của mọi block hát.</p>'+
- '<div id="mvLyNow" aria-live="off"></div><textarea id="mvLyText" spellcheck="false" placeholder="Dán lời bài hát ở đây…&#10;hoặc: [0:12.30–0:15.80] câu hát"></textarea>'+
- '<div class="mvrow"><button type="button" id="mvLyGo" style="background:#6d28d9;color:#fff;border-color:#6d28d9">🎧 AI NGHE NHẠC · GẮN GIÂY TỪNG CHỮ (Kie, có phí)</button><label>Ngôn ngữ <select id="mvLyLang"><option value="vi">Tiếng Việt</option><option value="en">Tiếng Anh</option><option value="ko">Tiếng Hàn</option><option value="zh">Tiếng Hoa</option><option value="">Tự nhận</option></select></label><button type="button" id="mvLyM">Lời sớm hơn 0,1s</button><button type="button" id="mvLyP">Lời trễ hơn 0,1s</button></div>'+
- '<div class="mvnote" id="mvLyInfo" role="status"></div><div class="mvrow" style="margin:4px 0 0"><b id="mvLyBlock" style="font-size:13px;color:#334d70"></b><button type="button" id="mvLyFix" hidden>🧲 Canh mép block theo câu hát</button></div>';
- p.after(d);window.IDECO_LOCK&&window.IDECO_LOCK.mount($('mv130LockAt'));
- $('mvLyGo').onclick=()=>mvLyRun().catch(()=>{});
- $('mvLyText').addEventListener('input',()=>{if(!state.audioId)return;const t=$('mvLyText').value,r=window.IDECO_LYRIC.parse(t);$('mvLyText').dataset.for=String(state.audioId);state.lyric=t.trim()?{audioId:state.audioId,text:t,words:mvLy()?.words||[]}:null;persist();mvLyChips();mvLyBlock();$('mvLyInfo').textContent=r.timed?'✓ '+r.lines.length+' câu có mốc giây, đã lưu.':t.trim()?'Đã lưu lời ('+r.plain.length+' câu), chưa có giây. Bấm 🎧 để gắn giây.':''});
- const shift=v=>{const L=mvLyLines(),y=mvLy();if(!L.length)return;y.words=(y.words||[]).map(w=>[w[0],Math.max(0,+(w[1]+v).toFixed(2)),Math.max(.02,+(w[2]+v).toFixed(2))]);y.text=window.IDECO_LYRIC.format(L.map(l=>({s:Math.max(0,l.s+v),e:Math.max(.05,l.e+v),t:l.t})));persist();mvLyPaint(true);$('mvLyInfo').textContent='Đã dời toàn bộ lời '+(v<0?'sớm hơn':'trễ hơn')+' 0,1 giây.'};
- $('mvLyM').onclick=()=>shift(-.1);$('mvLyP').onclick=()=>shift(.1);
- $('mvLyFix').onclick=()=>{const b=selected();if(!b||mv30Locked(b))return;const c=mvLyCut(b),len0=b.len,end=b.start+b.len;let a=b.start,z=end;const lo=boundStart(b);
-  if(c.left)a=c.left.s-.1>=lo?Math.max(lo,Math.floor((c.left.s-.1)*10)/10):Math.ceil((c.left.e+.05)*10)/10;z=Math.min(end,a+len0);const cut=mvLyLines().find(l=>z>l.s+.15&&z<l.e-.15);if(cut)z=Math.floor((cut.s-.05)*10)/10;
-  if(z-a<3)return $('mvLyInfo').textContent='Block quá ngắn để canh theo câu hát; hãy kéo mép bằng tay.';b.start=tenth(a);b.len=tenth(z-a);persist();render();$('mvLyInfo').textContent='✓ Block đã canh theo câu hát: '+formatSec(b.start)+' → '+formatSec(b.start+b.len)+'.'};
- const au=$('mv10Audio');setInterval(()=>{if(root.style.display==='none'||au.paused)return;const t=au.currentTime,l=mvLyLines().find(x=>t>=x.s-.05&&t<=x.e+.1);$('mvLyNow').textContent=l?l.t:'';document.querySelectorAll('#mv10Track .mvly-chip').forEach(x=>x.classList.toggle('now',!!l&&+x.dataset.s===l.s))},150);
- const r0=render;render=function(){const o=r0.apply(this,arguments);mvLyPaint();return o};const s0=renderSelectionOnly;renderSelectionOnly=function(){const o=s0.apply(this,arguments);mvLyBlock();return o};const l0=live;live=function(b){const o=l0.apply(this,arguments);mvLyBlock();return o};
- mvLyPaint();
-})();
-
+window.IDECO_LOCK&&window.IDECO_LOCK.mount($('mv130LockAt'));if(state.lyric||state.lyricJob){delete state.lyric;delete state.lyricJob;persist()}
 (function mv35FrameEditor(){
  const main=$('mv10Tab'),v=$('mv16Video'),aud=$('mv10Audio'),surface=$('mv16Surface');
  const p=$('mv20VideoImagePanel'),picker=$('mv10Image');
@@ -18691,13 +18578,12 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   for(const line of lines){
    if(/^💃 VŨ ĐẠO/.test(line)){mode='dance';out.push(line);continue}
    if(/^🎞 CẢNH QUAY/.test(line)){mode='scene';include=false;out.push(line);continue}
-   if(/^🎙 LỜI HÁT/.test(line)){mode='lyric';out.push(line);continue}
    if(/^🎬 CÁC CLIP/.test(line)){mode='clips';continue}
    if(/^🎨 |^🎬 Ghi chú/.test(line)){mode='global';out.push(line);continue}
    if(mode==='clips')continue;
-   const timed=((mode==='dance'||mode==='lyric')&&/^•\s/.test(line))||(mode==='scene'&&/^CẢNH\s+\d+\s*·/.test(line));
+   const timed=(mode==='dance'&&/^•\s/.test(line))||(mode==='scene'&&/^CẢNH\s+\d+\s*·/.test(line));
    if(timed){const m=line.match(range);if(!m)throw Error('Không đọc được mốc thời gian trong kịch bản: '+line.slice(0,110)+'. Dùng dạng 0-4s hoặc 45-49s.');const a=sec(m[1]),b=sec(m[2]);if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)throw Error('Mốc thời gian phân cảnh không hợp lệ.');include=a<hi-eps&&b>lo+eps;if(include){out.push(line.replace(range,f(Math.max(a,lo)-lo)+'–'+f(Math.min(b,hi)-lo)));if(mode==='scene')scenes++;}continue}
-   if(mode==='global'||(mode==='scene'&&include)|| ((mode==='dance'||mode==='lyric')&&!line.trim()))out.push(line);
+   if(mode==='global'||(mode==='scene'&&include)|| (mode==='dance'&&!line.trim()))out.push(line);
   }
   if(!scenes)throw Error('Không tìm thấy phân cảnh tiếng Việt cho clip '+f(lo)+'–'+f(hi)+'. Hãy soạn lại hoặc sửa mốc thời gian.');
   return 'CLIP '+f(lo)+'–'+f(hi)+' của đoạn MV; thời gian phân cảnh dưới đây tính từ đầu clip.\n'+out.join('\n').trim();
@@ -18733,6 +18619,7 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
    refs?('REFERENCE ROLES: '+refEntries().map(roleText).join('; ')+'. Characters: cast the story around the real people shown, describe them exactly as seen (gender, age, hair, outfit) and never invent a different face. Products: feature each product accurately — same shape, colors, packaging and label/brand as in the image — with at least one clear hero shot and natural use in the story; never redesign the packaging or invent a different brand. Scene/style images: set the location / look to match them. '):'',
    refs?('The '+refs+' reference image(s) are attached in order. Follow the explicitly assigned reference roles above. Only person images may be assigned to characters; never treat a product, scene or style image as a person. Name each referenced product or person using the correct ImageN identifier in the Vietnamese scenes. Preserve faces, outfits, packaging and labels; do not invent contradictory descriptions.'):'No reference images: describe each character\'s look (age, hair, outfit) clearly and keep it identical in every shot.',
    langRule,
+   lang==='none'?'':'SPEECH LOCK: every line belongs to one named on-screen speaker whose mouth is clearly visible (medium or closer, front or three-quarter) for the whole line; one speaker at a time, the others keep their lips closed and react. The line must fit its scene time with about 0.3s of silence before and after; put gestures on the stressed words.',
    'Quality bar: this must read like a professional short-film script a studio would greenlight — original premise (avoid clichés), a memorable final beat, and visual gags or moments that an AI video model can actually render (no tiny text, no complex hand interactions, max '+(chars||'2-3')+' characters on screen).',
    'beats: 4-6 items (Hook, Setup, Escalation, Turn, Payoff/Button…) with time ranges and purpose in Vietnamese.',
    'Return JSON with keys:',
@@ -18866,21 +18753,12 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   let refRes=null;if(opt.images&&opt.images.length){try{refRes=await window.IDECO_VSC_ADD_REFS(opt.images,'char')}catch(e){console.warn('[Kịch bản AI·MV] ảnh nhân vật',e)}}opt.refRes=refRes;
   const ok=await window.IDECO_VSC_SET_MUSIC(opt.file);
   if(ok){const ge=$('vScMvEngine');if(opt.engine&&ge){ge.value=opt.engine;ge.dispatchEvent(new Event('change'))}$('vScSegStart').value='0';$('vScSegLen').value=(opt.engine==='pixverse7'||opt.engine==='muse2')?'30':'45';$('vScSegLen').dispatchEvent(new Event('change'));if(opt.engine&&ge&&ge.value!==opt.engine){ge.value=opt.engine;try{ge.dispatchEvent(new Event('change'))}catch(_){}}$('vScMvOn').checked=true;try{drawWave()}catch(_){}
-   if(opt.lyric){const v=opt.lyric();if(v.text||$('vScLyrics').dataset.auto){$('vScLyrics').value=v.text;$('vScLyrics').dataset.auto='1';vscWords=v.words;hearSay(v.text?'✓ Đã nạp lời đúng giây của block này từ MV TIMELINE.':'Chưa có lời đúng giây. Bấm 🎧 để AI nghe cả bài một lần, dùng cho mọi block.')}}
    st('🎵 Đang dùng đoạn nhạc '+opt.label+' ('+window.__vscMusic.duration.toFixed(1)+'s · '+window.__vscMusic.bpm+' BPM). Nhập ý tưởng rồi bấm ✨ TẠO KỊCH BẢN AI.')}
   return ok};
  window.IDECO_VSC_DETACH_MV=()=>{const box=$('vScBox');if(!vscMv&&!box.classList.contains('vsc-in-mv'))return;
   if(vscHome.p){if(vscHome.n&&vscHome.n.parentNode===vscHome.p)vscHome.p.insertBefore(box,vscHome.n);else vscHome.p.insertBefore(box,vscHome.p.firstChild)}
   box.classList.remove('vsc-in-mv');vscMv=null;$('vScInsert').textContent='➡ CHÈN KỊCH BẢN VÀO DỰNG VIDEO'};
  window.IDECO_VSC_MV_ACTIVE=()=>!!vscMv;
- /* V130 · lời đúng giây trong bộ soạn */
- let vscWords=[],vscHearJob={};
- const hearSay=t=>{$('vScHearInfo').textContent=t};
- $('vScLyrics').addEventListener('input',()=>{delete $('vScLyrics').dataset.auto});
- $('vScHear').onclick=async()=>{const m=window.__vscMusic,bt=$('vScHear');if(!m||bt.disabled)return;bt.disabled=true;
-  try{if(vscMv&&vscMv.hear){const at=vscMv,note=await at.hear(hearSay);if(vscMv===at){const v=at.lyric();$('vScLyrics').value=v.text;$('vScLyrics').dataset.auto='1';vscWords=v.words}hearSay(note)}
-   else{if(vscHearJob.file!==m.file)vscHearJob={file:m.file};const r=await window.IDECO_LYRIC.run(m.file,$('vScLyrics').value,$('vScHearLang').value,hearSay,vscHearJob);if(window.__vscMusic!==m)return hearSay('Nhạc đã đổi trong lúc AI nghe; bấm lại cho bài mới.');vscWords=r.words;$('vScLyrics').value=window.IDECO_LYRIC.format(r.lines);$('vScLyrics').dataset.auto='1';hearSay(r.note)}}
-  catch(e){hearSay('✕ '+(e.message||e))}finally{bt.disabled=false}};
  window.IDECO_V89_MODE_BIND($('vScModel'));$('vScEngine').textContent=({flash:'Gemini 3.8 Flash',neon:'Gemini 4 Neon',gpt:'GPT-6.2 Sol'}[$('vScModel').value])+' · AI FAST SCRIPT V90';
  $('vScMusicDel').onclick=()=>{const au=$('vScMusicAudio');au.pause();window.__vscMusic=null;$('vScMusicPanel').hidden=true;$('vScMusicAdd').innerHTML='<big>🎵</big>Đính kèm file nhạc MP3 / WAV';st('Đã bỏ file nhạc.')};
  window.addEventListener('resize',()=>{if(window.__vscMusic)drawWave()});
@@ -18892,17 +18770,16 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   video_prompt:{type:'string'},director_notes:{type:'string'},
   parts:{type:'array',items:{type:'object',additionalProperties:false,required:['start','end','section','prompt'],properties:{start:{type:'number'},end:{type:'number'},section:{type:'string'},prompt:{type:'string'}}}}}};
  function renderMV(j){const L=[];
-  L.push('🎤 '+(j.title||'MV')+'  ·  '+(j.style||''));if(j.concept)L.push('Concept: '+j.concept);if(j.song_reading)L.push('🎧 Phân tích bài hát: '+j.song_reading);
+  L.push('🎤 '+(j.title||'MV')+'  ·  '+(j.style||''));if(j.concept)L.push('Concept: '+j.concept);if(j.song_reading)L.push('🎧 Phân tích bài hát: '+j.song_reading);if(j._bpm)L.push('🥁 Nhịp: khoảng '+j._bpm+' BPM; động tác, bước chân và chuyển máy rơi đúng phách.');
   if(j.characters&&j.characters.length){L.push('','👥 CA SĨ / NHÂN VẬT');j.characters.forEach(c=>L.push('• '+c.name+(c.ref?' ['+c.ref+']':'')+': '+[c.look,c.role].filter(Boolean).join(' · ')))}
   if(j.choreography&&j.choreography.length){L.push('','💃 VŨ ĐẠO (theo nhịp đếm 8)');j.choreography.forEach(c=>L.push('• '+c.time+' · '+c.counts+' — '+c.move+(c.formation?' · Đội hình: '+c.formation:'')))}
   if(j.scenes&&j.scenes.length){L.push('','🎞 CẢNH QUAY ĐOẠN DỰNG');j.scenes.forEach((x,i)=>{L.push('','CẢNH '+(i+1)+' · '+x.time+' · '+x.shot+' · '+x.camera);if(x.setting)L.push('Bối cảnh: '+x.setting);if(x.action)L.push('Hành động: '+x.action);if(x.vocal)L.push('Hát/khẩu hình: '+x.vocal);if(x.emotion)L.push('Cảm xúc: '+x.emotion)})}
-  if(j._lyric&&j._lyric.length)L.push('',window.IDECO_LYRIC.section(j._lyric));
   if(j.parts&&j.parts.length>1){L.push('','🎬 CÁC CLIP '+mvEngName().toUpperCase()+' NỐI TIẾP');j.parts.forEach((b,i)=>L.push('Clip '+(i+1)+' · '+fmtS(b.start)+' → '+fmtS(b.end)+' · '+b.section))}
   if(j.look)L.push('','🎨 Màu sắc & ánh sáng: '+j.look);if(j.director_notes)L.push('🎬 Ghi chú đạo diễn: '+j.director_notes);return L.join('\n')}
  async function generateMV(){
-  if(busy)return;const m=window.__vscMusic;const idea=$('vScIdea').value.trim()||'MV ca nhạc, ca sĩ hát khớp lời theo nhạc, cảm xúc hợp với bài hát';
-  const L=segLen(),s0=Number($('vScSegStart').value)||0,segL=L;const parts=partsOf(L);
-  const refs=$('vScUseRefs').checked?refCount():0;const lyrics=$('vScLyrics').value.trim();const lang=$('vScLang').value;const lyP=window.IDECO_LYRIC.parse(lyrics),lyT=lyP.timed&&lang!=='none'?window.IDECO_LYRIC.slice(lyP.lines,vscWords,s0,s0+segL):[];
+  if(busy)return;const m0=window.__vscMusic;let m=m0;const idea=$('vScIdea').value.trim()||'MV ca nhạc, ca sĩ hát khớp lời theo nhạc, cảm xúc hợp với bài hát';
+  const L=segLen(),s0=Number($('vScSegStart').value)||0,segL=L;const parts=partsOf(L);m=window.IDECO_BEAT.refine(m0.buffer,m0,s0,segL);
+  const refs=$('vScUseRefs').checked?refCount():0;const lyrics=$('vScLyrics').value.trim();const lang=$('vScLang').value;
   const secTxt=m.sections.map(x=>fmtS(x.start)+'-'+fmtS(x.end)+' '+x.label+' (energy '+x.energy.toFixed(2)+')').join('; ');
   // Phong cách → chỉ dẫn tiếng Anh cho AI (không còn mặc định K-pop)
   const STYLE_GUIDE0={
@@ -18926,10 +18803,11 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
    (window.VSC_LOOK_RULE?window.VSC_LOOK_RULE():''),
    'MUSIC ANALYSIS (measured from the audio file): duration '+m.duration.toFixed(1)+'s, tempo '+m.bpm+' BPM (beat '+m.beat.toFixed(3)+'s, one 8-count '+(m.beat*8).toFixed(2)+'s), first downbeat ≈ '+m.offset.toFixed(2)+'s. Sections: '+secTxt+'.',
    'MV SEGMENT: '+fmtS(s0)+' to '+fmtS(s0+segL)+' of the song ('+segL.toFixed(1)+'s ≈ '+Math.round(segL/m.beat/8*10)/10+' eight-counts). Time ranges in choreography/scenes are relative to the MV segment (0s = segment start).',
-   lyT.length?('TIMED LYRICS — GROUND TRUTH measured from the audio, seconds relative to the MV segment: '+lyT.map(x=>x.s.toFixed(1)+'-'+x.e.toFixed(1)+'s "'+x.t+'"').join(' | ')+'. RULES: (1) read the whole lyric first and state its story and emotion in song_reading; (2) every scene must visualise the MEANING of exactly the lines sung in its own time range — setting, props, gesture, facial expression and symbol come from those words, not generic singing; (3) cut scenes ONLY between lines or in instrumental gaps, never in the middle of a line; one scene covers 1-3 lines; (4) a scene that carries sung lines keeps the singer\'s mouth visible (medium or close shot) for most of its time, wide or story shots go to instrumental gaps; (5) copy the lines verbatim into vocal, no added, missing or reordered words; (6) where no line is listed the mouth is naturally closed.'):
-   lyP.timed?'NO VOCALS in this segment (instrumental): nobody sings, mouths naturally closed; tell the story with acting and camera.':
    lyrics?('LYRICS (place the lines that fall in the segment; mouth shapes must follow them): '+lyrics.slice(0,3000)):'No lyrics given: describe singing generally (open vowels on long notes, closed mouth on rests) without inventing exact words.',
    refs?('REFERENCE IMAGES attached in order: '+refEntries().map(roleText).join('; ')+'. Singers must be EXACTLY the people in these images (face, hair, skin tone); outfits may be restyled to fit the STYLE only if the user idea asks, otherwise keep them. Refer to them as "the singer from Image1" etc.'):'No reference images: invent consistent singers (age, hair, outfit) and keep them identical in every shot.',
+   window.IDECO_BEAT.map(m,s0,segL),
+   'RHYTHM LOCK: start every scene and every main move on a listed 4-beat mark (or an exact beat between two marks). Put the strongest gesture, turn, step or camera accent on the energy rises; slow down, hold a look or breathe in the quiet moments. For each scene name the concrete action that lands on the beat, e.g. "bước chân, vai và cái gật đầu rơi đúng phách"; never write vague phrases such as "di chuyển theo nhạc". Scenes cover 0-'+segL.toFixed(1)+'s with no gap or overlap, each at least one 4-beat group long; no fast cutting while someone is singing or speaking.',
+   'PERFORMANCE LOCK: '+(mvEng()==='kling45'?'the video model cannot hear the audio; the original song is added afterwards':'the video model hears the reference audio itself')+', so leave the words to the audio and direct only HOW they are performed. '+(lang==='none'?'This piece is instrumental: nobody sings or speaks, lips stay naturally closed.':'In every scene the vocal field states in Vietnamese: who performs (character name + ImageN), whether they sing or speak as in the audio, how the mouth behaves (opens with each syllable, holds the vowel on long notes, closes and breathes in on pauses), eyes and emotion. Male voice belongs to the male character, female voice to the female character, harmony to both; anyone not performing keeps the lips closed and reacts. NEVER invent or guess lyrics or dialogue'+(lyrics?'; quote only the lyrics supplied above, verbatim':'')+'. While someone performs, use close, medium close or medium shots at front or three-quarter angle with the mouth unobstructed (no microphone, hand, hair or hard shadow over the lips) and slow camera moves; put wide shots, back views, scenery and fast camera moves in the quiet or instrumental moments.')+' Facial expression and body energy follow the rise and fall of the music.',
    'Choreography: give one entry per 8-count (or per 2 eight-counts for long segments) with the exact time range, counts ("1-8"), and the concrete movement for that time range that fits the STYLE ('+SG.move+'). Use dance moves only if the STYLE/idea calls for dancing; otherwise describe performance gestures, acting or action beats. Moves must be feasible for AI video (clear silhouettes, no props juggling).',
    'video_prompt: return only the compatibility marker "Kịch bản tiếng Việt". The actual video prompt is assembled verbatim from the Vietnamese script, including character references, scenes and choreography. Write every descriptive field in natural Vietnamese with diacritics; preserve original quoted lyrics and names. Do not create a separate English prompt.',
    'parts: the MV is rendered as '+parts.length+' '+mvEngName()+' clip(s): '+parts.map((x,i)=>'Part'+(i+1)+' '+x.start+'-'+(x.start+x.len).toFixed(1)+'s').join(', ')+'. Return exactly these parts with numeric start/end and Vietnamese section name. Set each part prompt to "Kịch bản tiếng Việt" (compatibility marker only). Every scene and choreography entry MUST use numeric second ranges relative to the whole MV segment, e.g. "0-4s", "45-49s". Split scenes and choreography at every part boundary, no gaps or overlaps in scenes. Keep consistent face, outfit, stage and lighting.',
@@ -18940,13 +18818,13 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
    let j=null,err=null;curSchema=MV_SCHEMA;
    j=extractJSON(await ask([{role:'system',content:sys},{role:'user',content:user}]));
    curSchema=null;if(!j)throw err||Error('AI không soạn được MV');if(!Array.isArray(j.scenes)||!j.scenes.length)throw Error('AI chưa trả phân cảnh MV tiếng Việt. Hãy soạn lại.');
-   /* V130: không tin mốc/lời do AI viết — app tự ghi lại câu hát theo mốc đo từ nhạc */
-   let lyNote='';if(lyP.timed&&lang!=='none'){const en=window.IDECO_LYRIC.enforce(j.scenes,lyT,+segL.toFixed(1),parts.slice(1).map(x=>x.start));if(en.ok)j.scenes=en.scenes;j._lyric=lyT;lyNote=en.ok?' · 🎙 đã khớp '+lyT.length+' câu hát vào '+j.scenes.length+' cảnh':' · ⚠ AI ghi mốc cảnh sai dạng, chỉ khớp được bảng lời'}
+   /* V131: đưa điểm cắt cảnh và động tác về đúng phách đo từ nhạc */
+   const v131Cuts=parts.slice(1).map(x=>x.start),v131L=+segL.toFixed(1),v131Ok=window.IDECO_BEAT.snap(j.scenes,m,s0,v131L,v131Cuts);window.IDECO_BEAT.snap(j.choreography,m,s0,v131L,v131Cuts);j._bpm=m.bpm;
    const ap=(Array.isArray(j.parts)&&j.parts.length?j.parts:[]);
    last={duration:Math.round(segL),refsUsed:refs,refsFp:refs?refFingerprint():'',title:j.title||'',cast:(j.characters||[]).map((c,i)=>({name:c.name||('Ca sĩ '+(i+1)),ref:c.ref||''})),mv:true,seg:{start:s0,len:segL,full:false},
     parts:parts.map((x,i)=>{const a=ap.find(y=>Math.abs(Number(y.start)-x.start)<3)||ap[i]||{};return {start:x.start,len:x.len,section:a.section||'',prompt:String(a.prompt||j.video_prompt)}}),bpm:m.bpm,musicName:m.file.name};
    $('vScOut').value=renderMV(j);$('vScVideo').value=$('vScOut').value;$('vScResult').style.display='block';meta();save();mvRunUI();
-   st('✓ Đã soạn MV “'+(j.title||'')+'” '+segL.toFixed(0)+'s · vũ đạo theo '+m.bpm+' BPM'+lyNote+(lyP.timed?'':' · Chưa có lời đúng giây: bấm 🎧 rồi soạn lại để cảnh khớp lời')+'. Bấm 🎬 TẠO MV NGẮN bên dưới để tạo MV ngay tại đây.');
+   st('✓ Đã soạn MV “'+(j.title||'')+'” '+segL.toFixed(0)+'s · vũ đạo theo '+m.bpm+' BPM'+(v131Ok?' · đã đưa '+j.scenes.length+' cảnh về đúng phách':'')+'. Bấm 🎬 TẠO MV NGẮN bên dưới để tạo MV ngay tại đây.');
    $('vScResult').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){curSchema=null;st('✕ '+(e.message||e),true)}
   finally{window.IDECO_V89_PROGRESS('v89ScriptProgress',$('vScStatus').textContent.startsWith('✓')?'done':'error',$('vScStatus').textContent.startsWith('✓')?'Đã hoàn tất MV':'Chưa hoàn tất MV');busy=false;$('vScGo').disabled=false;$('vScAgain').disabled=false}
