@@ -1741,7 +1741,9 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
             <button type="button" id="vScMusicDel" class="vsc-del">✕ Bỏ nhạc</button>
           </div>
           <label class="vsc-check" style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;font-weight:700;color:#6b4f4f"><input type="checkbox" id="vScMvOn" checked> Chế độ MV ca nhạc: ca sĩ hát + vũ đạo theo nhịp bài này</label>
-          <textarea id="vScLyrics" placeholder="Lời bài hát (tùy chọn) — dán lời để AI biết câu nào hát ở đoạn nào, khẩu hình & biểu cảm sát hơn." style="min-height:70px;margin-top:6px"></textarea>
+          <textarea id="vScLyrics" placeholder="Dán lời bài hát (lời thường, LRC hoặc SRT). Bấm 🎧 bên dưới để app tự gắn giây cho từng câu." style="min-height:110px;margin-top:6px"></textarea>
+          <div class="vsc-music-row" style="margin-top:6px"><button type="button" id="vScHear" style="background:#6d28d9;color:#fff;border-color:#6d28d9">🎧 AI nghe nhạc · lấy lời đúng giây (Kie, có phí)</button><label>Ngôn ngữ hát <select id="vScHearLang"><option value="vi">Tiếng Việt</option><option value="en">Tiếng Anh</option><option value="ko">Tiếng Hàn</option><option value="zh">Tiếng Hoa</option><option value="">Tự nhận</option></select></label></div>
+          <div class="vsc-meta" id="vScHearInfo">Có mốc giây [0:03.20–0:06.10] thì kịch bản được ép khớp từng câu hát. Dán sẵn lời đúng rồi bấm 🎧 là chính xác nhất.</div>
           <audio id="vScMusicAudio" preload="auto" hidden></audio>
         </div>
       </div>
@@ -3870,6 +3872,7 @@ function museVariants(f){
            mk(['image_urls', function(u){ return u; }], ['audio_urls', function(u){ return u; }]) ];
 }
 async function museCreateTask(f, base, hdrs, startAt){
+  if(window.IDECO_LOCK) f = window.IDECO_LOCK.fields(f, f.lockOpts); /* V130 */
   var vs = museVariants(f), last = '';
   for(var i = Math.min(startAt || 0, vs.length - 1); i < vs.length; i++){
     var r, d;
@@ -3938,6 +3941,7 @@ function uploadAudioRef(audioRef, customHeaders){
 function createTaskFallback(models, i, customHeaders, attempt){
   attempt = attempt || 0;
   var m = models[i];
+  if(window.IDECO_LOCK) m = { model: m.model, input: window.IDECO_LOCK.input(m.model, m.input) }; /* V130: khóa mặt + ánh sáng */
   var h = typeof customHeaders === 'function' ? customHeaders() : (customHeaders || headers());
   updateVJob('đang gửi yêu cầu (' + m.model + ')...', 16 + i * 2);
   console.log('[IDECO createTask] model=' + m.model, m.input);
@@ -15773,7 +15777,323 @@ render();
 </style>
 <style>
 .v89-ai-progress{padding:10px 12px;margin:8px 0;border:1px solid #a7d8c2;border-radius:12px;background:#f0fdf6;color:#174e37;font:600 12px/1.5 system-ui,sans-serif}.v89-ai-progress progress{width:100%;height:10px;accent-color:#16864e;display:block;margin:6px 0}.v89-ai-progress small{display:block;color:#50695e;font-weight:500}.v89-ai-progress[hidden]{display:none}
-</style><script id="v89-ai-shared">
+</style><style id="v130-style">
+.ideco-lockrow{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:9px 12px;margin:8px 0;border:1px solid #9ad7b8;border-radius:12px;background:#effcf5}
+.ideco-lockrow label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:#0f5132;margin:0}.ideco-lockrow small{color:#2f6b4f;font-size:12px}.ideco-lockrow input{width:auto;margin:0}
+.fst{display:none;margin:10px 0;border-top:1px solid #405b7d;padding-top:12px}.fst.on{display:block}
+.fst-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,1fr);gap:16px;align-items:start}
+.fst-stage{position:relative;margin:0 auto;touch-action:none;line-height:0;background:#000;border-radius:6px;overflow:hidden;width:max-content;max-width:100%}
+.fst-stage canvas{display:block}
+.fst-box{position:absolute;display:none;border:2px solid #fff;box-shadow:0 0 0 4000px #000a;cursor:move;touch-action:none}.fst-box.on{display:block}
+.fst-box i{position:absolute;width:20px;height:20px;margin:-11px;border-radius:50%;background:#fff;border:3px solid #ff5a3c}
+.fst-box i[data-h=nw]{left:0;top:0;cursor:nwse-resize}.fst-box i[data-h=ne]{left:100%;top:0;cursor:nesw-resize}.fst-box i[data-h=sw]{left:0;top:100%;cursor:nesw-resize}.fst-box i[data-h=se]{left:100%;top:100%;cursor:nwse-resize}
+.fst-info{font-size:12px;color:#c4d8f2;margin-top:8px;line-height:1.5;text-align:center}
+.fst h5{margin:0 0 7px;font-size:13px;color:#fff;font-weight:750}.fst section{margin:0 0 14px}
+.fst .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#mv10Tab #mv14Top .fst button{padding:7px 11px;font-size:12.5px;border-radius:8px}
+#mv10Tab #mv14Top .fst button.on{background:#ff6b4a;border-color:#ff9a80;color:#1c0a05}
+#mv10Tab #mv14Top .fst button.free{background:#1f7a53;border-color:#4fb588}#mv10Tab #mv14Top .fst button.ai{background:#6a3fc4;border-color:#a487ea}
+#mv10Tab #mv14Top .fst button:disabled{opacity:.5;cursor:wait}
+.fst .fst-sl,#mv10Tab .fst-sl{display:grid;font-weight:600;grid-template-columns:82px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:12.5px;color:#dbe8f8;margin:5px 0}.fst-sl input{width:100%;accent-color:#ff6b4a}.fst-sl output{text-align:right;font-variant-numeric:tabular-nums}
+.fst-warn{display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:#4a3510;color:#ffe2a3;font-size:12px;line-height:1.5}.fst-warn.on{display:block}
+.fst-ins{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0 4px}
+#mv10Tab .fst-ins label{color:#dbe8f8;font-size:12.5px;display:flex;gap:6px;align-items:center}
+#mvLyBox textarea{min-height:170px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace}
+#mvLyNow{min-height:30px;font-size:17px;font-weight:750;color:#8a2a16;text-align:center}
+.mvly-chip{position:absolute;top:45px;height:32px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10.5px;line-height:30px;padding:0 4px;border:1px solid #e9b9a8;border-radius:5px;background:#fff6f1;color:#7a2d18;pointer-events:none}
+.mvly-chip.now{background:#ffd9c9;border-color:#e0532f}
+@media(max-width:760px){.fst-grid{grid-template-columns:minmax(0,1fr)}.fst-box i{width:26px;height:26px;margin:-14px}#mv10Tab #mv14Top .fst button{min-height:42px}}
+</style>
+<script id="v130-lock">
+/* V130 · KHÓA KHUÔN MẶT + ÁNH SÁNG CHÂN THẬT + LỜI HÁT ĐÚNG GIÂY — một chỗ duy nhất cho mọi model video.
+   Chạy ngay trước khi gửi Kie: biết đúng model, đúng số ảnh thật sự được gửi, đúng giới hạn prompt. */
+window.IDECO_LOCK=(function(){
+ 'use strict';
+ const LS='ideco_lock_v130';let opt={face:true,light:true};
+ try{opt=Object.assign(opt,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(_){}
+ const F='[KHÓA NHẬN DIỆN]',C='[NỐI CẢNH]',L='[HÌNH ẢNH]',Y='[LỜI HÁT]';
+ const RULES=[
+  [/^grok-imagine\/extend/,null],
+  [/^grok-imagine/,{tag:n=>'@image'+n,max:4950,trim:true}],
+  [/^happywan\//,{tag:n=>'Image'+n,max:6900}],
+  [/^pixverse-v7\/reference/,{tag:n=>'@image'+n+' ',max:19000}],
+  [/^pixverse-v7\//,{tag:()=>'ảnh khung đầu',max:19000}],
+  [/^muse\//,{tag:n=>'@Image'+n,max:4900,head:true}],
+  [/^kling-/,{tag:()=>'ảnh khung đầu',max:4900}],
+  [/^wan\//,{tag:n=>'Image'+n,max:4900}],
+  [/^minimax-h3\//,{tag:n=>'Image'+n,max:4000,trim:true}],
+  [/^omnihuman/,{max:300,tiny:true}],
+  [/^longcat\//,{tag:()=>'ảnh nhân vật',max:2000}],
+  [/^google\/gemini-omni-flash/,{tag:n=>'ảnh '+n,max:19000}],
+  [/^bytedance\/seedance/,{tag:n=>'ảnh '+n,max:4900}]
+ ];
+ const rule=m=>{for(const [re,r] of RULES)if(re.test(m||''))return r;return null};
+ const sec=t=>(Math.round(t*10)/10).toFixed(1);
+ function lyricText(lines,len){
+  if(!lines||!lines.length)return '';
+  const say=lines.map(x=>sec(x.s)+'-'+sec(x.e)+'s “'+x.t+'”').join('; ');
+  const gaps=[];let p=0;for(const x of lines){if(x.s-p>=.7)gaps.push(sec(p)+'-'+sec(x.s)+'s');p=Math.max(p,x.e)}if(len-p>=.7)gaps.push(sec(p)+'-'+sec(len)+'s');
+  return Y+' Nhân vật hát đúng từng chữ, đúng giây tính từ đầu clip: '+say+'.'+(gaps.length?' Khép môi tự nhiên, không hát ở: '+gaps.join(', ')+'.':'')+' Khẩu hình mở đúng nguyên âm, ngân đúng độ dài; biểu cảm theo ý nghĩa câu hát. Không hiện chữ hay phụ đề trên hình.';
+ }
+ function build(model,prompt,n,o){
+  o=o||{};const r=rule(model);prompt=String(prompt||'');if(!r)return prompt;
+  if(prompt.includes(F)||prompt.includes(L)||prompt.includes(C)||prompt.includes(Y))return prompt;
+  if(r.tiny){let p=prompt.trim();const add=[opt.face&&n?'Giữ đúng khuôn mặt, tuổi, tóc, trang phục như ảnh.':'',opt.light?'Mặt sáng rõ, chân thật.':''].filter(Boolean);for(const a of add)if(Array.from(p+' '+a).length<=r.max)p=(p+' '+a).trim();return p}
+  const tags=[];for(let k=1;k<=n;k++)tags.push(r.tag(k));
+  let names=tags.length>3?tags[0].trim()+' đến '+tags[tags.length-1]:[...new Set(tags)].join(', ');names=names.replace(/^ả/,'Ả');
+  const art=/anime|hoạt hình|cartoon|pixar|chibi|claymation|đất sét|tranh vẽ/i.test(prompt);
+  const face=opt.face&&n?[
+   F+' '+names+(/ $/.test(names)?'':' ')+'là ảnh gốc của nhân vật / sản phẩm. Mọi khung hình là CÙNG MỘT người như ảnh: khuôn mặt, xương hàm, gò má, mắt, mí, lông mày, mũi, môi, răng, màu da, độ tuổi, kiểu tóc, râu, kính và trang phục. Không làm đẹp thành người khác, không già đi hay trẻ lại, không méo mặt khi quay đầu, khi hát hoặc khi máy quay di chuyển; ở toàn cảnh vẫn đúng người đó. Nhiều người thì mỗi người đúng ảnh của mình, không trộn khuôn mặt. Sản phẩm giữ đúng hình dáng, màu và nhãn. Mô tả nào khác ảnh thì làm theo ảnh.',
+   F+' '+names+(/ $/.test(names)?'':' ')+'là ảnh gốc: giữ đúng cùng một khuôn mặt, tuổi, màu da, tóc, trang phục trong mọi khung hình; không đổi người, không méo mặt.']:[];
+  const cont=o.cont&&n?[C+' '+r.tag(1).replace(/^ả/,'Ả')+(/ $/.test(r.tag(1))?'':' ')+'là khung hình cuối của cảnh trước. Mở đầu đúng tư thế, vị trí, trang phục, bối cảnh, ánh sáng và góc máy của khung này rồi chuyển động tiếp liền mạch; không cắt cảnh, không mờ dần, không dựng lại từ đầu.'+(n>1&&tags[1]!==tags[0]?' Nét mặt lấy theo '+tags.slice(1,4).join(', ')+(/ $/.test(tags[1])?'':' ')+'(ảnh gốc rõ nét).':'')]:[];
+  const light=opt.light&&!prompt.includes('[CHẤT LƯỢNG HÌNH]')?(art?[L+' Sáng rõ, sắc nét, màu trong và sạch, khuôn mặt luôn đủ sáng; không xám đục, không nhòe.']:[
+   L+' Chân thật như quay bằng máy quay điện ảnh: ánh sáng đủ sáng, đúng hướng, hợp bối cảnh'+(o.cont?' và cùng tông với khung mở đầu':'')+'; khuôn mặt luôn được chiếu rõ, da có chi tiết tự nhiên; màu trung thực, trắng sạch, vùng tối còn chi tiết; lấy nét vào mắt và khuôn mặt; chuyển động mượt. Không ám xám, không cháy sáng, không tối mặt, không sương khói che mặt, không da nhựa, không nhiễu hạt, không nhòe.',
+   L+' Chân thật, sáng rõ, sắc nét, khuôn mặt đủ sáng, màu trung thực; không xám đục, không nhòe.']):[];
+  const ly=!o.short&&o.lyric&&o.lyric.length?[lyricText(o.lyric,o.len||0)]:[];
+  let base=prompt.trim();const got={};
+  const need=[['cont',cont],['face',face],['ly',ly],['light',light]].filter(x=>x[1].length);
+  if(r.trim){const must=(cont[0]||'').length+(face[1]||'').length+(ly[0]||'').length+8;if(base.length+must>r.max&&must<r.max*.6){base=base.slice(0,r.max-must);const k=Math.max(base.lastIndexOf('\n'),base.lastIndexOf('. '));if(k>base.length*.7)base=base.slice(0,k+1);base=base.trim()}}
+  let left=r.max-base.length;
+  need.forEach(([k,v])=>{const list=o.short?v.slice(-1):v;const t=list.find(x=>x.length+1<=left);if(t){got[k]=t;left-=t.length+1}});
+  const head=[got.cont,got.face].filter(Boolean),tail=[got.ly,got.light].filter(Boolean);
+  if(r.head){/* Muse: dòng DURATION phải ở đầu, dòng “Copy the audio…” phải ở cuối */
+   const m=base.match(/^DURATION:[^\n]*\n/);const first=m?m[0]:'';return first+[...head,...tail].join('\n')+(head.length+tail.length?'\n':'')+base.slice(first.length)}
+  return [...head,base,...tail].join('\n');
+ }
+ function count(i){const a=v=>Array.isArray(v)?v.length:v?1:0;return a(i.reference_image_urls)||a(i.reference_images)||a(i.image_references)||a(i.image_urls)||(a(i.first_frame_url)?1:0)||a(i.image_url)}
+ function input(model,inp,o){
+  try{if(!inp||!rule(model)||inp.video_list)return inp;const p=build(model,inp.prompt,count(inp),o);return p===inp.prompt||!p?inp:Object.assign({},inp,{prompt:p})}
+  catch(e){console.warn('[IDECO LOCK]',e);return inp}}
+ function fields(f,o){return Object.assign({},f,{prompt:build('muse/video-2-0',f.prompt,(f.images||[]).length,o)})}
+ function paint(){document.querySelectorAll('[data-ideco-lock]').forEach(x=>{x.checked=!!opt[x.dataset.idecoLock]})}
+ document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.idecoLock;if(!k)return;opt[k]=e.target.checked;try{localStorage.setItem(LS,JSON.stringify(opt))}catch(_){}paint()});
+ const html='<label><input type="checkbox" data-ideco-lock="face"> 🔒 Khóa khuôn mặt theo ảnh tham chiếu</label><label><input type="checkbox" data-ideco-lock="light"> ☀ Ánh sáng sáng rõ, hình ảnh chân thật</label><small>Tự thêm vào prompt lúc gửi, áp dụng cho mọi model video.</small>';
+ function mount(el){const d=document.createElement('div');d.className='ideco-lockrow';d.innerHTML=html;el.after(d);paint()}
+ const go=()=>{const v=document.getElementById('vChips');if(v&&!v.parentNode.querySelector('.ideco-lockrow'))mount(v)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+ return {input,fields,build,mount,lyricText,opt};
+})();
+/* Hàm Kie dùng chung cho studio frame + lấy lời */
+window.IDECO_KIE=(function(){
+ 'use strict';
+ const key=()=>(typeof API_KEY!=='undefined'&&API_KEY)||'',base=()=>(typeof API_BASE!=='undefined'&&API_BASE)||'https://api.kie.ai';
+ const zz=t=>new Promise(o=>setTimeout(o,t));
+ async function upload(blob,name){
+  const pick=d=>d&&d.data&&(d.data.downloadUrl||d.data.fileUrl||d.data.url);
+  try{const fd=new FormData();fd.append('file',blob,name);fd.append('uploadPath','ideco/v130');fd.append('fileName',name);const r=await fetch('https://kieai.redpandaai.co/api/file-stream-upload',{method:'POST',headers:{Authorization:'Bearer '+key()},body:fd});const d=await r.json().catch(()=>({}));const u=pick(d);if(r.ok&&u)return u}catch(_){}
+  const b64=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
+  const r=await fetch((typeof UPLOAD_URL!=='undefined'&&UPLOAD_URL)||'https://kieai.redpandaai.co/api/file-base64-upload',{method:'POST',headers:{Authorization:'Bearer '+key(),'Content-Type':'application/json'},body:JSON.stringify({base64Data:b64,uploadPath:'ideco/v130',fileName:name})});
+  const d=await r.json().catch(()=>({}));const u=pick(d);if(!u)throw Error('Không tải file lên Kie được: '+(d.msg||'HTTP '+r.status));return u}
+ async function create(model,input){if(!key())throw Error('Chưa có API key Kie.');
+  const r=await fetch(base()+'/api/v1/jobs/createTask',{method:'POST',headers:{Authorization:'Bearer '+key(),'Content-Type':'application/json'},body:JSON.stringify({model,input})});
+  const d=await r.json().catch(()=>({}));if(!r.ok||Number(d.code)!==200||!d.data||!d.data.taskId)throw Error('Kie từ chối (mã '+(d.code||r.status)+'): '+(d.msg||'không rõ'));return d.data.taskId}
+ async function wait(id,say,min){const t0=Date.now();let bad=0;
+  while(Date.now()-t0<(min||8)*60000){await zz(bad?Math.min(12000,2500*bad):2500);let x;
+   try{const q=await fetch(base()+'/api/v1/jobs/recordInfo?taskId='+encodeURIComponent(id),{headers:{Authorization:'Bearer '+key()}});if(q.status>=500||q.status===429)throw 0;x=(await q.json()).data||{};bad=0}catch(_){if(++bad>20)throw Error('Mất kết nối khi chờ Kie (mã '+id+').');continue}
+   const s=String(x.state||'').toLowerCase();
+   if(s==='success'){let j=x.resultJson;try{if(typeof j==='string')j=JSON.parse(j)}catch(_){}return {result:j||{},data:x}}
+   if(s==='fail'||s==='failed'){const e=Error('Kie báo lỗi: '+(x.failMsg||'không rõ'));e.kieFail=true;throw e}
+   say&&say(Math.round((Date.now()-t0)/1000),s||'đang chờ')}
+  throw Error('Quá thời gian chờ Kie (mã '+id+').')}
+ async function balance(){try{const r=await fetch(base()+'/api/v1/chat/credit',{headers:{Authorization:'Bearer '+key()}});const d=await r.json();return Number(d.code)===200?Number(d.data):null}catch(_){return null}}
+ async function spent(before){if(before==null)return '';for(let i=0;i<3;i++){await zz(i?2500:1200);const a=await balance();if(a!=null&&before-a>1e-4)return ' · thực trừ '+(before-a).toLocaleString('vi-VN',{maximumFractionDigits:2})+' credit'}return ''}
+ async function blob(u){try{const r=await fetch(u);if(r.ok){const b=await r.blob();if(b.size>500)return b}}catch(_){}
+  if(typeof fetchBlobSmart==='function')return await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('Không tải được ảnh về máy.')),60000);fetchBlobSmart(u,b=>{clearTimeout(t);ok(b)},()=>{clearTimeout(t);no(Error('Không tải được ảnh về máy. Link: '+u))})});
+  throw Error('Không tải được ảnh về máy. Link: '+u)}
+ return {key,upload,create,wait,balance,spent,blob};
+})();
+</script>
+<script id="v130-lyric">
+/* V130 · LỜI BÀI HÁT ĐÚNG GIÂY: nghe nhạc → mốc từng chữ, căn lời đã dán vào nhạc, đọc LRC/SRT, ép kịch bản theo lời. */
+window.IDECO_LYRIC=(function(){
+ 'use strict';
+ const HEAD='🎙 LỜI HÁT ĐÚNG GIÂY';
+ const strip=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+ const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+ const tm=t=>{t=Math.max(0,t);let c=Math.round(t*100);const m=Math.floor(c/6000);c-=m*6000;return m+':'+String(Math.floor(c/100)).padStart(2,'0')+'.'+String(c%100).padStart(2,'0')};
+ const T='(?:(\\d+):)?(\\d{1,2}):(\\d{1,2}(?:[.,]\\d+)?)';
+ const sec=(h,m,s)=>(Number(h)||0)*3600+Number(m)*60+Number(String(s).replace(',','.'));
+ const format=lines=>lines.map(x=>'['+tm(x.s)+'–'+tm(x.e)+'] '+x.t).join('\n');
+ const isTag=l=>/^[\[(【].{0,40}[\])】]$/.test(l)&&!/\d:\d/.test(l);
+ /* Đọc: [0:03.20–0:06.10] câu · LRC [00:03.20] câu · SRT */
+ function parse(text){
+  const rows=String(text||'').replace(/\r/g,'').split('\n').map(x=>x.trim());const out=[],plain=[];let srt=null;
+  const R2=new RegExp('^\\[?'+T+'\\s*(?:[-–—→]|-->)\\s*'+T+'\\]?\\s*(.*)$'),R1=new RegExp('^((?:\\['+T+'\\]\\s*)+)(.*)$');
+  for(const l of rows){
+   if(!l){srt=null;continue}
+   let m=l.match(R2);if(m){const x={s:sec(m[1],m[2],m[3]),e:sec(m[4],m[5],m[6]),t:m[7].trim()};out.push(x);srt=x.t?null:x;continue}
+   m=l.match(R1);if(m){const t=m[m.length-1].trim();const g=new RegExp('\\['+T+'\\]','g');let k;while((k=g.exec(m[1])))out.push({s:sec(k[1],k[2],k[3]),e:null,t});srt=null;continue}
+   if(srt){srt.t=(srt.t+' '+l).trim();continue}
+   if(/^\d+$/.test(l)||/^\[[a-z]+:.*\]$/i.test(l)||isTag(l))continue;
+   plain.push(l)}
+  out.sort((a,b)=>a.s-b.s);
+  out.forEach((x,i)=>{if(x.e==null){const n=x.t.split(/\s+/).length,nx=out[i+1]?out[i+1].s:Infinity;x.e=Math.min(nx,x.s+Math.max(1.5,n*.62+.8))}});
+  return {timed:out.length>0,lines:out.filter(x=>x.t&&x.e>x.s),plain}}
+ /* Từng chữ của một câu: dùng mốc đã nghe được nếu khớp, nếu không chia đều trong câu */
+ function wordsOf(line,store){
+  const w=line.t.split(/\s+/).filter(Boolean);if(!w.length)return [];
+  if(store&&store.length){const g=store.filter(x=>x[1]>=line.s-.06&&x[2]<=line.e+.06);if(g.length===w.length&&g.every((x,i)=>norm(x[0])===norm(w[i])))return g.map(x=>({t:x[0],s:x[1],e:x[2]}))}
+  const d=(line.e-line.s)/w.length;return w.map((t,i)=>({t,s:line.s+i*d,e:line.s+(i+1)*d}))}
+ function group(words){
+  const out=[];let c=null;
+  for(const x of words){const brk=c&&(x[1]-c.e>.55||/[.!?,;…]$/.test(c.last)&&c.n>=3||c.n>=10||c.n>=4&&/^\p{Lu}/u.test(x[0]));
+   if(!c||brk){c={s:x[1],e:x[2],t:x[0],n:1,last:x[0]};out.push(c)}else{c.t+=' '+x[0];c.e=x[2];c.n++;c.last=x[0]}}
+  return out.map(x=>({s:x.s,e:x.e,t:x.t}))}
+ function near(a,b){if(a===b)return 2;const x=strip(a),y=strip(b);if(x===y)return 1.5;if(!x||!y)return -.6;
+  const m=x.length,n=y.length;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(x[i-1]===y[j-1]?0:1));p=q}
+  const r=1-p[n]/Math.max(m,n);return r>=.5?r:-.6}
+ /* Căn lời đã dán (đúng chữ) vào mốc giây nghe được (đúng giờ) */
+ function align(plain,heard){
+  const tk=[];plain.forEach((l,li)=>l.split(/\s+/).filter(x=>norm(x)).forEach(t=>tk.push({t,k:norm(t),li})));
+  const hw=heard.map(x=>({k:norm(x[0]),s:x[1],e:x[2]})).filter(x=>x.k);const n=tk.length,m=hw.length;if(!n||!m)return {lines:[],words:[],ratio:0};
+  const G=-.45,W=m+1,S=new Float32Array((n+1)*W),D=new Uint8Array((n+1)*W);
+  for(let i=1;i<=n;i++){S[i*W]=i*G;D[i*W]=1}for(let j=1;j<=m;j++){S[j]=j*G;D[j]=2}
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const a=S[(i-1)*W+j-1]+near(tk[i-1].k,hw[j-1].k),b=S[(i-1)*W+j]+G,c=S[i*W+j-1]+G;let v=a,d=0;if(b>v){v=b;d=1}if(c>v){v=c;d=2}S[i*W+j]=v;D[i*W+j]=d}
+  let i=n,j=m,hit=0;while(i>0||j>0){const d=i&&j?D[i*W+j]:i?1:2;if(d===0){if(near(tk[i-1].k,hw[j-1].k)>0){tk[i-1].s=hw[j-1].s;tk[i-1].e=hw[j-1].e;hit++}i--;j--}else if(d===1)i--;else j--}
+  for(let a=0;a<n;){if(tk[a].s!=null){a++;continue}let b=a;while(b<n&&tk[b].s==null)b++;
+   const cnt=b-a,t0=a?tk[a-1].e:Math.max(0,(b<n?tk[b].s:0)-cnt*.4),t1=b<n?tk[b].s:t0+cnt*.4,room=Math.max(.02*cnt,t1-t0),d=Math.min(.5,room/cnt);
+   const toPrev=a&&tk[a-1].li===tk[a].li;let p=toPrev||b>=n?t0:t1-d*cnt;for(let q=a;q<b;q++){tk[q].s=p;tk[q].e=p+d;p+=d}a=b}
+  for(let q=1;q<n;q++){if(tk[q].s<tk[q-1].s)tk[q].s=tk[q-1].s;if(tk[q].e<=tk[q].s)tk[q].e=tk[q].s+.05;if(tk[q-1].e>tk[q].s)tk[q-1].e=Math.max(tk[q-1].s+.02,tk[q].s)}
+  const lines=[];tk.forEach(x=>{const l=lines[lines.length-1];if(l&&l.li===x.li){l.t+=' '+x.t;l.e=x.e}else lines.push({li:x.li,s:x.s,e:x.e,t:x.t})});
+  const r2=v=>Math.round(v*100)/100;
+  return {lines:lines.map(x=>({s:r2(x.s),e:r2(x.e),t:x.t})),words:tk.map(x=>[x.t,r2(x.s),r2(x.e)]),ratio:hit/n}}
+ function findWords(o,d){if(!o||typeof o!=='object'||d>7)return null;if(Array.isArray(o.words)&&o.words.some(w=>w&&(w.start!=null||w.start_time!=null)))return o.words;for(const v of Object.values(o)){let q=v;if(typeof v==='string'&&/^\s*\{/.test(v))try{q=JSON.parse(v)}catch(_){}const r=findWords(q,d+1);if(r)return r}return null}
+ function findText(o,d){if(!o||typeof o!=='object'||d>7)return '';if(typeof o.text==='string'&&o.text.trim())return o.text;for(const v of Object.values(o)){const r=findText(v,d+1);if(r)return r}return ''}
+ async function toUpload(blob){
+  if(/mpeg|mp3|wav|aac|ogg/i.test(blob.type||''))return [blob,/wav/i.test(blob.type)?'wav':/ogg/i.test(blob.type)?'ogg':/aac/i.test(blob.type)?'aac':'mp3'];
+  const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();let b;try{b=await ac.decodeAudioData(await blob.arrayBuffer())}finally{try{ac.close()}catch(_){}}
+  const R=24000,n=Math.floor(b.duration*R),ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(t,o)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w('RIFF',0);v.setUint32(4,36+n*2,true);w('WAVEfmt ',8);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w('data',36);v.setUint32(40,n*2,true);
+  const ch=[...Array(b.numberOfChannels)].map((_,i)=>b.getChannelData(i)),q=b.sampleRate/R;for(let i=0;i<n;i++){const a=Math.floor(i*q),z=Math.max(a+1,Math.floor((i+1)*q));let x=0,c=0;for(let k=a;k<z&&k<b.length;k++)for(const h of ch){x+=h[k];c++}x=Math.max(-1,Math.min(1,c?x/c:0));v.setInt16(44+i*2,x*32767,true)}
+  return [new Blob([ab],{type:'audio/wav'}),'wav']}
+ /* job = {taskId} được giữ lại để lần sau hỏi tiếp, không gửi và trừ credit lần nữa */
+ async function hear(blob,lang,say,job){
+  const K=window.IDECO_KIE;if(!K.key())throw Error('Chưa có API key Kie.');job=job||{};const before=await K.balance();
+  if(!job.taskId){say('⬆ Đang tải nhạc lên Kie...');const [f,ext]=await toUpload(blob);const u=await K.upload(f,'lyric_'+Date.now()+'.'+ext);say('🎧 Đang gửi AI nghe nhạc...');
+   job.taskId=await K.create('elevenlabs/speech-to-text',{audio_url:u,language_code:lang||'',tag_audio_events:false,diarize:false});job.save&&job.save(job.taskId)}
+  let r;try{r=await K.wait(job.taskId,(s,st)=>say('🎧 AI đang nghe và ghi mốc từng chữ · '+st+' · '+s+'s'),10)}catch(e){if(e.kieFail){job.taskId=null;job.save&&job.save(null)}throw e}
+  let res=r.result;let w=findWords(res,0)||findWords(r.data,0);
+  if(!w){const u=(res.resultUrls||res.result_urls||[])[0];if(u){try{const t=await (await fetch(u)).text();try{res=JSON.parse(t)}catch(_){res={text:t}}w=findWords(res,0)}catch(_){}}}
+  job.taskId=null;job.save&&job.save(null);
+  const num=v=>Number(v);const words=(w||[]).filter(x=>x&&(!x.type||x.type==='word')&&norm(x.text||x.word||'')).map(x=>[String(x.text||x.word).trim(),Math.round(num(x.start??x.start_time)*100)/100,Math.round(num(x.end??x.end_time)*100)/100]).filter(x=>isFinite(x[1])&&isFinite(x[2])&&x[2]>=x[1]);
+  return {words,text:findText(res,0),cost:await K.spent(before)}}
+ /* Nghe + (nếu có lời dán) căn lời → {lines, words, note} */
+ async function run(blob,text,lang,say,job){
+  const p=parse(text);const plain=p.timed?p.lines.map(x=>x.t):p.plain;const h=await hear(blob,lang,say,job);
+  if(!h.words.length)throw Error('AI không trả mốc giây cho bài này'+(h.text?' (chỉ có chữ: “'+h.text.slice(0,80)+'…”)':' — có thể là nhạc không lời')+'. Có thể dán lời dạng LRC: [00:12.30] câu hát.'+h.cost);
+  if(plain.length){const a=align(plain,h.words);if(a.ratio>=.35)return {lines:a.lines,words:a.words,heard:h.words,note:'✓ Đã căn '+a.lines.length+' câu lời của anh vào nhạc · khớp '+Math.round(a.ratio*100)+'% số chữ'+(a.ratio<.7?' (nên nghe lại vài câu)':'')+h.cost};
+   return {lines:group(h.words),words:h.words,heard:h.words,note:'⚠ Lời đã dán chỉ khớp '+Math.round(a.ratio*100)+'% với bản nhạc nên app dùng lời AI nghe được. Kiểm tra lại đúng bài chưa.'+h.cost}}
+  const l=group(h.words);return {lines:l,words:h.words,heard:h.words,note:'✓ AI nghe được '+l.length+' câu, '+h.words.length+' chữ. Hãy đọc lại và sửa chữ sai (giữ nguyên mốc giây).'+h.cost}}
+ /* Cắt phần lời nằm trong [a,b], đổi mốc về 0 = a; chỉ lấy chữ thật sự được hát trong đoạn */
+ function slice(lines,words,a,b){const out=[];for(const l of lines){if(l.e<=a+.02||l.s>=b-.02)continue;const w=wordsOf(l,words).filter(x=>{const c=(x.s+x.e)/2;return c>=a&&c<b});if(!w.length)continue;out.push({s:Math.max(0,w[0].s-a),e:Math.min(b,w[w.length-1].e)-a,t:w.map(x=>x.t).join(' '),w:w.map(x=>[x.t,Math.max(0,x.s-a),Math.min(b,x.e)-a])})}return out}
+ const RG=/(\d+(?::\d{1,2})?(?:[.,]\d+)?)\s*(?:s|giây)?\s*[-–—→]\s*(\d+(?::\d{1,2})?(?:[.,]\d+)?)/;
+ const num=t=>t.split(':').reduce((n,v)=>n*60+Number(v.replace(',','.')),0);
+ const f1=t=>String(Math.round(t*10)/10);
+ /* Ép phân cảnh: liền mạch 0→L, điểm cắt không nằm giữa câu, câu hát của từng cảnh lấy từ mốc thật (không lấy theo AI) */
+ function enforce(scenes,lines,L,cuts){
+  const r=scenes.map(x=>{const m=String(x.time||'').match(RG);return m?[num(m[1]),num(m[2])]:null});if(r.some(x=>!x||!(x[1]>x[0])))return {ok:false};
+  const idx=r.map((_,i)=>i).sort((a,b)=>r[a][0]-r[b][0]);const sc=idx.map(i=>scenes[i]),t=idx.map(i=>r[i]);
+  const edge=[0];for(let i=1;i<t.length;i++){let v=t[i][0];const fix=(cuts||[]).find(c=>Math.abs(c-v)<=.3);if(fix!=null)v=fix;else{const l=lines.find(x=>v>x.s+.12&&v<x.e-.12);if(l){const p=[l.s-.05,l.e+.05].filter(q=>q>edge[i-1]+.8&&q<(t[i][1]||L)-.5).sort((a,b)=>Math.abs(a-v)-Math.abs(b-v))[0];if(p!=null&&Math.abs(p-v)<=2)v=p}}
+   edge.push(Math.min(L-.3,Math.max(edge[i-1]+.3,v)))}edge.push(L);
+  const all=lines.flatMap(l=>(l.w||wordsOf(l).map(x=>[x.t,x.s,x.e])).map(w=>({t:w[0],c:(w[1]+w[2])/2,l})));
+  sc.forEach((x,i)=>{const a=i?edge[i]:-1,b=i===sc.length-1?1e9:edge[i+1];x.time=f1(edge[i])+'-'+f1(edge[i+1])+'s';let cur=null;const q=[];for(const w of all)if(w.c>=a&&w.c<b){if(cur===w.l)q[q.length-1]+=' '+w.t;else{q.push(w.t);cur=w.l}}
+   x.vocal=q.length?'“'+q.join('” / “')+'”':'(không hát — khép môi tự nhiên, diễn theo nhạc)'});
+  return {ok:true,scenes:sc}}
+ const section=lines=>[HEAD+' (khớp môi theo đúng mốc này)',...lines.map(x=>'• '+f1(x.s)+'-'+f1(x.e)+'s · “'+x.t+'”')].join('\n');
+ function removeSection(t){const a=String(t).split('\n');const i=a.findIndex(x=>x.startsWith(HEAD));if(i<0)return t;let j=i+1;while(j<a.length&&/^\s*•/.test(a[j]))j++;a.splice(i,j-i);return a.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+ return {HEAD,parse,format,align,group,run,slice,enforce,section,removeSection,wordsOf,tm};
+})();
+</script>
+<script id="v130-frame-studio">
+/* V130 · STUDIO FRAME: crop + ánh sáng (kiểu Lightroom) + nâng 1K/2K ngay tại khung chụp, trước khi chèn vào block. */
+window.IDECO_FRAME_STUDIO=function(host,opts){
+ 'use strict';
+ const say=opts.say||(()=>{}),D0={exp:0,con:0,hi:0,sh:0,temp:0,sat:0,clar:0,sharp:0,dn:0};
+ const SL=[['exp','Độ sáng'],['con','Tương phản'],['hi','Vùng sáng'],['sh','Vùng tối'],['temp','Ấm / lạnh'],['sat','Màu sắc'],['clar','Độ trong'],['sharp','Độ nét',0],['dn','Giảm nhiễu',0]];
+ const PRE=[['none','Gốc',{}],['auto','✨ Tự cân sáng',null],['skin','Da sáng tự nhiên',{exp:14,hi:-18,sh:22,temp:4,sat:4,clar:-6,sharp:18,dn:15}],['clear','Trong trẻo',{exp:8,con:12,hi:-12,sh:14,temp:-4,sat:8,clar:18,sharp:25}],['warm','Nắng ấm',{exp:8,con:6,hi:-10,sh:12,temp:20,sat:8,sharp:18}],['stage','Sân khấu rõ mặt',{exp:20,con:8,hi:-30,sh:38,sat:4,clar:10,sharp:20,dn:22}]];
+ const RT=[['off','Toàn khung'],['orig','Giữ tỉ lệ'],['free','Tự do'],['16:9','16:9'],['9:16','9:16'],['1:1','1:1'],['4:5','4:5'],['3:4','3:4'],['4:3','4:3']];
+ host.classList.add('fst');
+ host.innerHTML='<div class="fst-grid"><div><div class="fst-stage"><canvas></canvas><div class="fst-box"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div><div class="fst-info"></div><div class="r" style="justify-content:center;margin-top:6px"><button type="button" data-a="cmp">👁 Giữ để xem ảnh gốc</button><button type="button" data-a="reset">↺ Về ảnh gốc</button><button type="button" data-a="save">⬇ Tải ảnh</button></div><div class="fst-warn"></div></div>'+
+  '<div><section><h5>Nâng độ phân giải</h5><div class="r"><button type="button" data-t="1280">1K</button><button type="button" data-t="2048" class="on">2K</button><button type="button" class="free" data-a="local">⚡ Nâng trên máy · miễn phí</button><button type="button" class="ai" data-a="ai">🤖 Nâng bằng AI</button></div></section>'+
+  '<section><h5>Ánh sáng</h5><div class="r" style="margin-bottom:8px">'+PRE.map(p=>'<button type="button" data-p="'+p[0]+'">'+p[1]+'</button>').join('')+'</div>'+SL.map(s=>'<label class="fst-sl">'+s[1]+'<input type="range" data-l="'+s[0]+'" min="'+(s[2]===0?0:-100)+'" max="100" value="0"><output>0</output></label>').join('')+'</section>'+
+  '<section style="margin:0"><h5>Cắt khung (crop)</h5><div class="r">'+RT.map(r=>'<button type="button" data-r="'+r[0]+'">'+r[1]+'</button>').join('')+'</div></section></div></div>';
+ const q=s=>host.querySelector(s),cv=q('canvas'),box=q('.fst-box'),info=q('.fst-info');
+ let S=null,target=2048,busy=false,token=0,raf=0,peek=false,scale=1;
+ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+ const tick=()=>new Promise(r=>setTimeout(r,0));
+ /* ---- xử lý điểm ảnh ---- */
+ function light(c,L){
+  if(!Object.keys(D0).some(k=>L[k]))return c;const W=c.width,H=c.height,g=c.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,W,H),d=im.data,N=W*H;
+  if(L.dn){const o=new Uint8ClampedArray(d),th=5+L.dn*.22;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=(y*W+x)*4,Y=o[i]*.3+o[i+1]*.59+o[i+2]*.11;let r=o[i],a=o[i+1],b=o[i+2],n=1;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){if(!u&&!v)continue;const k=i+(v*W+u)*4;if(Math.abs(o[k]*.3+o[k+1]*.59+o[k+2]*.11-Y)<th){r+=o[k];a+=o[k+1];b+=o[k+2];n++}}const m=L.dn/100;d[i]=o[i]+(r/n-o[i])*m;d[i+1]=o[i+1]+(a/n-o[i+1])*m;d[i+2]=o[i+2]+(b/n-o[i+2])*m}}
+  const lut=new Float32Array(256),ev=Math.pow(2,L.exp/100*1.4),co=L.con/100,hi=L.hi/100,sh=L.sh/100;
+  for(let i=0;i<256;i++){let l=Math.pow(i/255,2.2)*ev;if(l>.8)l=.8+.2*(1-Math.exp(-(l-.8)/.2));let y=ev===1?i/255:Math.pow(l,1/2.2);y+=sh*1.5*y*Math.pow(1-y,3)+hi*1.5*(1-y)*Math.pow(y,3);y=Math.max(0,Math.min(1,y));y=co>=0?y+co*.7*(y*y*(3-2*y)-y):.5+(y-.5)*(1+co*.5);lut[i]=y*255}
+  const tr=1+L.temp*.0014,tb=1-L.temp*.0014,sa=1+L.sat/100*.8,Yp=(L.sharp||L.clar)?new Float32Array(N):null;
+  for(let i=0,p=0;p<N;p++,i+=4){let r=d[i],a=d[i+1],b=d[i+2];const Y=r*.2126+a*.7152+b*.0722,k=Y<1?1:lut[Y|0]/(Y|0||1),ad=Y<1?lut[0]:0;r=(r*k+ad)*tr;a=a*k+ad;b=(b*k+ad)*tb;const Z=r*.2126+a*.7152+b*.0722;r=Z+(r-Z)*sa;a=Z+(a-Z)*sa;b=Z+(b-Z)*sa;
+   const M=Math.max(r,a,b);if(M>255){const Zc=Math.min(255,Z),t=(255-Zc)/Math.max(1,M-Zc);r=Zc+(r-Zc)*t;a=Zc+(a-Zc)*t;b=Zc+(b-Zc)*t}d[i]=r;d[i+1]=a;d[i+2]=b;if(Yp)Yp[p]=Z}
+  if(Yp)detail(d,Yp,W,H,L.sharp/100*1.3,L.clar/100*.55);
+  g.putImageData(im,0,0);return c}
+ function detail(d,Y,W,H,s,cl){const N=W*H,add=new Float32Array(N);
+  if(s)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,b=(Y[i-W-1]+Y[i-W+1]+Y[i+W-1]+Y[i+W+1]+2*(Y[i-1]+Y[i+1]+Y[i-W]+Y[i+W])+4*Y[i])/16,e=Y[i]-b;if(Math.abs(e)>1.2)add[i]=e*s*2}
+  if(cl){const R=Math.max(3,Math.round(Math.max(W,H)/70)),t=new Float32Array(N),b=new Float32Array(N),D=2*R+1;for(let y=0;y<H;y++){let a=0,o=y*W;for(let k=-R;k<=R;k++)a+=Y[o+Math.max(0,Math.min(W-1,k))];for(let x=0;x<W;x++){t[o+x]=a/D;a+=Y[o+Math.min(W-1,x+R+1)]-Y[o+Math.max(0,x-R)]}}
+   for(let x=0;x<W;x++){let a=0;for(let k=-R;k<=R;k++)a+=t[Math.max(0,Math.min(H-1,k))*W+x];for(let y=0;y<H;y++){b[y*W+x]=a/D;a+=t[Math.min(H-1,y+R+1)*W+x]-t[Math.max(0,y-R)*W+x]}}
+   for(let i=0;i<N;i++)add[i]+=(Y[i]-b[i])*cl*(1-Math.abs(Y[i]-128)/160)}
+  for(let i=0,p=0;p<N;p++,i+=4){const v=Math.max(-38,Math.min(38,add[p]));if(v){d[i]+=v;d[i+1]+=v;d[i+2]+=v}}}
+ function resize(c,w,h){let cur=c;while(cur.width*2<w){const n=mk(cur.width*2,cur.height*2),g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(cur,0,0,n.width,n.height);cur=n}
+  while(cur.width>w*2){const n=mk(cur.width/2,cur.height/2),g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(cur,0,0,n.width,n.height);cur=n}
+  const o=mk(w,h),g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(cur,0,0,o.width,o.height);return o}
+ function auto(){const p=resize(cropped(),160,Math.max(1,160*S.crop.h*S.base.height/(S.crop.w*S.base.width))),d=p.getContext('2d').getImageData(0,0,p.width,p.height).data,h=new Uint32Array(256);let n=0,r=0,b=0,sum=0;for(let i=0;i<d.length;i+=4){const y=(d[i]*.2126+d[i+1]*.7152+d[i+2]*.0722)|0;h[y]++;n++;sum+=y;r+=d[i];b+=d[i+2]}
+  const at=f=>{let a=0;for(let i=0;i<256;i++){a+=h[i];if(a>=n*f)return i}return 255},med=at(.5),lo=at(.02),hi=at(.98),cl=(v,a,z)=>Math.round(Math.max(a,Math.min(z,v)));
+  /* chỉ sửa nhẹ: đủ sáng, không phá tông của cảnh trước */
+  return {exp:cl(Math.log2(Math.pow(112/Math.max(28,med),1.3))*34,-20,62),con:cl((200-(hi-lo))*.16,0,20),hi:cl((225-hi)*.6,-25,0),sh:cl((62-lo-med*.2)*.5,0,36),temp:cl((b-r)/n*.22,-10,10),sat:6,clar:8,sharp:20,dn:10}}
+ /* ---- khung nhìn ---- */
+ function cropped(src){const b=src||S.base,k=S.crop;if(k.x===0&&k.y===0&&k.w===1&&k.h===1){const c=mk(b.width,b.height);c.getContext('2d').drawImage(b,0,0);return c}
+  const w=Math.max(1,Math.round(k.w*b.width)),h=Math.max(1,Math.round(k.h*b.height)),c=mk(w,h);c.getContext('2d').drawImage(b,Math.round(k.x*b.width),Math.round(k.y*b.height),w,h,0,0,w,h);return c}
+ function layout(){if(!S)return;const W=Math.max(220,(q('.fst-stage').parentNode.clientWidth||560)),H=Math.max(240,Math.min(innerHeight*.56,470));scale=Math.min(W/S.base.width,H/S.base.height);cv.style.width=Math.round(S.base.width*scale)+'px';cv.style.height=Math.round(S.base.height*scale)+'px'}
+ function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!S)return;layout();const b=peek?S.orig:S.base,m=Math.min(1,1000/Math.max(S.base.width,S.base.height)),w=S.base.width*m,h=S.base.height*m;cv.width=Math.round(w);cv.height=Math.round(h);const g=cv.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
+   if(peek&&S.baked)g.drawImage(b,S.baked.x*b.width,S.baked.y*b.height,S.baked.w*b.width,S.baked.h*b.height,0,0,cv.width,cv.height);else g.drawImage(b,0,0,cv.width,cv.height);if(!peek)light(cv,S.L);
+   const k=S.crop;box.classList.toggle('on',S.ratio!=='off'&&!peek);box.style.left=k.x*100+'%';box.style.top=k.y*100+'%';box.style.width=k.w*100+'%';box.style.height=k.h*100+'%';
+   const ow=Math.round(k.w*S.base.width),oh=Math.round(k.h*S.base.height);info.textContent=(peek?'Đang xem ảnh gốc '+S.orig.width+'×'+S.orig.height:'Ảnh sẽ chèn: '+ow+'×'+oh+' px'+(S.up?' · '+S.up:' · chưa nâng'));
+   host.querySelectorAll('[data-l]').forEach(x=>{if(document.activeElement!==x||+x.value!==S.L[x.dataset.l])x.value=S.L[x.dataset.l];x.nextElementSibling.textContent=S.L[x.dataset.l]});
+   host.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x.dataset.r===S.ratio));host.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',+x.dataset.t===target));host.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p===S.preset));
+   const bk=S.baked||{w:1,h:1},p=plan(k.w*bk.w*S.orig.width,k.h*bk.h*S.orig.height);q('[data-a=ai]').textContent='🤖 Nâng bằng AI · '+(p.cr?'≈ '+p.cr.toLocaleString('vi-VN')+' credit':'Kie');warn()})}
+ function warn(){const w=q('.fst-warn'),a=[];if(opts.cont&&opts.cont()){if(S.ratio!=='off'||S.baked)a.push('cắt khung sẽ đổi cỡ cảnh');if(Math.abs(S.L.exp)>25||Math.abs(S.L.temp)>25||Math.abs(S.L.con)>30||S.L.sh>45)a.push('chỉnh sáng mạnh sẽ thấy chớp sáng')}
+  w.classList.toggle('on',a.length>0);w.textContent=a.length?'⚠ Đang nối liền mạch với video trước: '+a.join(', ')+' ở điểm nối. Nên chỉ nâng độ phân giải và chỉnh nhẹ.':''}
+ /* ---- crop ---- */
+ function setRatio(r){S.ratio=r;if(r==='off')S.crop={x:0,y:0,w:1,h:1};else if(r==='free')S.crop=S.crop.w===1&&S.crop.h===1?{x:.08,y:.08,w:.84,h:.84}:S.crop;else{const A=S.base.width/S.base.height,k=r==='orig'?A:r.split(':').reduce((a,b)=>a/b),f=k/A;let w=1,h=1;if(f>1)h=1/f;else w=f;if(r==='orig'){w=h=.85}S.crop={x:(1-w)/2,y:(1-h)/2,w,h}}draw()}
+ let dg=null;box.addEventListener('pointerdown',e=>{e.preventDefault();dg={h:e.target.dataset.h||'',x:e.clientX,y:e.clientY,c:{...S.crop},id:e.pointerId};box.setPointerCapture(e.pointerId)});
+ box.addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id||!S)return;const r=cv.getBoundingClientRect(),dx=(e.clientX-dg.x)/r.width,dy=(e.clientY-dg.y)/r.height,o=dg.c;
+  if(!dg.h){S.crop={...o,x:Math.max(0,Math.min(1-o.w,o.x+dx)),y:Math.max(0,Math.min(1-o.h,o.y+dy))};return draw()}
+  const W=dg.h.includes('w'),N=dg.h.includes('n'),ax=W?o.x+o.w:o.x,ay=N?o.y+o.h:o.y,mx=W?ax:1-ax,my=N?ay:1-ay;let w=Math.max(.08,Math.min(mx,o.w+(W?-dx:dx))),h=Math.max(.08,Math.min(my,o.h+(N?-dy:dy)));
+  if(S.ratio!=='free'){const k=o.w/o.h;w=Math.min(Math.max(w,h*k),mx,my*k);h=w/k}S.crop={x:W?ax-w:ax,y:N?ay-h:ay,w,h};draw()});
+ ['pointerup','pointercancel'].forEach(t=>box.addEventListener(t,()=>dg=null));
+ /* ---- nâng độ phân giải ---- */
+ function plan(w,h){const l=Math.max(w,h),f=[1,2,4,8].find(x=>l*x>=target*.8)||8,mp=w*f*h*f/1e6;return {f,cr:mp<=4.19?1.5:mp<=16.78?4:mp<=67?12:0}}
+ function lock(v){busy=v;host.querySelectorAll('[data-a=local],[data-a=ai],[data-a=reset]').forEach(x=>x.disabled=v);opts.busy&&opts.busy(v)}
+ function bake(c,name){const k=S.crop,b=S.baked||{x:0,y:0,w:1,h:1};if(k.w!==1||k.h!==1||S.baked)S.baked={x:b.x+k.x*b.w,y:b.y+k.y*b.h,w:b.w*k.w,h:b.h*k.h};S.base=c;S.up=name;S.crop={x:0,y:0,w:1,h:1};S.ratio='off';draw()}
+ /* luôn nâng từ điểm ảnh gốc (không nâng chồng nhiều lần) */
+ function source(){const k=S.crop,b=S.baked||{x:0,y:0,w:1,h:1},r={x:b.x+k.x*b.w,y:b.y+k.y*b.h,w:b.w*k.w,h:b.h*k.h},o=S.orig,c=mk(r.w*o.width,r.h*o.height);c.getContext('2d').drawImage(o,r.x*o.width,r.y*o.height,r.w*o.width,r.h*o.height,0,0,c.width,c.height);return c}
+ const label=()=>target===1280?'1K':'2K';
+ async function local(){if(busy||!S)return;const c=source(),l=Math.max(c.width,c.height);if(l>=target)return say('Ảnh đã '+c.width+'×'+c.height+' px, bằng hoặc lớn hơn '+label()+'. Muốn rõ thêm hãy dùng 🤖 Nâng bằng AI.');
+  lock(true);say('⚡ Đang nâng '+label()+' trên máy...');await tick();try{const k=target/l,o=resize(c,c.width*k,c.height*k);light(o,{...D0,dn:20,sharp:k>1.6?55:35});bake(o,label()+' trên máy');say('✓ Đã nâng lên '+o.width+'×'+o.height+' px, miễn phí. Cách này làm ảnh lớn và gọn nét hơn; cần thêm chi tiết da, tóc, mắt thì dùng 🤖 Nâng bằng AI.')}catch(e){say('✕ '+(e.message||e))}finally{lock(false)}}
+ async function ai(){if(busy||!S)return;const K=window.IDECO_KIE,my=token,c=source(),p=plan(c.width,c.height);if(!K.key())return say('✕ Chưa có API key Kie.');if(!p.cr)return say('✕ Ảnh quá lớn để nâng bằng AI.');lock(true);
+  try{const before=await K.balance();say('🤖 Đang tải ảnh lên Kie...');const png=await new Promise(o=>c.toBlob(o,'image/png'));const u=await K.upload(png,'frame_'+Date.now()+'.png');say('🤖 Đang gửi tác vụ nâng ảnh ×'+p.f+'...');
+   const id=await K.create('kie/image-upscale',{image_url:u,upscale_factor:p.f});const r=await K.wait(id,(s,st)=>say('🤖 AI đang nâng ảnh · '+st+' · '+s+'s'),8);const link=(r.result.resultUrls||r.result.result_urls||[])[0];if(!link)throw Error('Kie không trả ảnh (mã '+id+').');
+   const im=await createImageBitmap(await K.blob(link)),k=target/Math.max(im.width,im.height),keep=k>=1&&Math.max(c.width,c.height)>=target?1:k,o=resize(im,im.width*keep,im.height*keep);const cost=await K.spent(before);
+   if(my!==token)return say('Ảnh AI đã xong nhưng anh vừa đổi sang frame khác nên không thay vào.');bake(o,label()+' AI');say('✓ AI đã nâng lên '+o.width+'×'+o.height+' px'+cost+'. Giữ nút 👁 để so khuôn mặt với ảnh gốc trước khi chèn.')}
+  catch(e){say('✕ '+(e.message||e))}finally{lock(false)}}
+ host.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!S)return;const d=b.dataset;
+  if(d.t){target=+d.t;draw()}else if(d.r)setRatio(d.r);else if(d.p){const p=PRE.find(x=>x[0]===d.p);S.preset=d.p;S.L={...D0,...(p[2]||auto())};draw()}
+  else if(d.a==='local')local();else if(d.a==='ai')ai();else if(d.a==='reset'){S.base=S.orig;S.up='';S.baked=null;S.L={...D0};S.preset='none';S.ratio='off';S.crop={x:0,y:0,w:1,h:1};draw();say('Đã về ảnh gốc '+S.orig.width+'×'+S.orig.height+'.')}
+  else if(d.a==='save'){const f=await blob(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='IDECO_frame_'+Math.round(S.crop.w*S.base.width)+'x'+Math.round(S.crop.h*S.base.height)+'.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}});
+ const pk=q('[data-a=cmp]');pk.addEventListener('pointerdown',()=>{if(S){peek=true;draw()}});['pointerup','pointerleave','pointercancel'].forEach(t=>pk.addEventListener(t,()=>{if(peek){peek=false;draw()}}));
+ host.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.l;if(!k||!S)return;S.L[k]=+e.target.value;S.preset='';draw()});
+ window.addEventListener('resize',()=>{if(S&&host.offsetParent)draw()});
+ async function load(src){const bm=src instanceof Blob?await createImageBitmap(src):src,c=mk(bm.width,bm.height);c.getContext('2d').drawImage(bm,0,0);token++;S={orig:c,base:c,L:{...D0},crop:{x:0,y:0,w:1,h:1},ratio:'off',preset:'none',up:'',baked:null};host.classList.add('on');draw()}
+ async function blob(){if(!S)throw Error('Chưa có ảnh.');const c=light(cropped(),S.L);const f=await new Promise(o=>c.toBlob(o,'image/jpeg',.96));if(!f||f.size<800)throw Error('Không xuất được ảnh.');return f}
+ return {load,blob,refresh:draw,get ready(){return !!S},get busy(){return busy},get size(){return S?[Math.round(S.crop.w*S.base.width),Math.round(S.crop.h*S.base.height)]:[0,0]},_s:()=>S};
+};
+</script>
+<script id="v89-ai-shared">
 (function(){
  const runs=new Map();
  window.IDECO_V89_PROGRESS=function(id,phase,label){const box=document.getElementById(id);if(!box)return;
@@ -15807,10 +16127,10 @@ root.innerHTML=`
 <div class="mvgrid">
 <div class="mvpanel"><h3>🎥 Tạo video cho khung đang chọn</h3><div id="mv10Selected">Chưa chọn khung</div>
 <div class="mvrow"><label>Model <select id="mv10Model"><option value="grok">Grok · image/text-to-video</option><option value="wan">WAN 3.0 · audio reference / nhép miệng</option><option value="h3">MiniMax H3 · ảnh + audio tham chiếu · 768P/2K</option><option value="omni">OmniHuman 2.0 · nhép miệng trực tiếp</option><option value="longcat">LongCat Avatar 1.6 · nhép miệng · 480p/720p</option><option value="happywan">HappyWan · text/ảnh/audio → video · 480p/720p · tới 45s</option><option value="pixverse">PixVerse V7 · text/ảnh/audio → video · 480p/720p · 15–60s</option><option value="kling45">Kling 4.5 Preview · text/ảnh → video · 480p/1080p · tới 45s · hát tự nhiên</option><option value="muse2">Muse Video 2.0 · text/ảnh/audio → video · 720p · 4–30s · khớp môi audio block</option></select></label><div class="mvrow" id="mvLenQuick" style="align-items:center;gap:6px;margin:6px 0"><b style="font-size:13px">⏱ Độ dài block đang chọn:</b><button type="button" data-mvlen="15">15s</button><button type="button" data-mvlen="30">30s</button><button type="button" data-mvlen="45" id="mvLen45" style="background:#f3e8ff;border-color:#9b6bd6;color:#51247e;font-weight:800">🌈 45s · HappyWan lồng tiếng</button><button type="button" data-mvlen="60">60s</button></div><div class="mvrow" id="mvHappyModeRow" style="display:none;align-items:center;gap:6px;margin:4px 0 8px;padding:8px 10px;border:1px solid #c9b2ec;border-radius:12px;background:#faf6ff"><b style="font-size:13px;color:#51247e">🌈 HappyWan nhép miệng:</b><select id="mvHappyMode" style="flex:1;min-width:220px"><option value="ref">✅ Ảnh nhân vật + audio block → HappyWan khớp môi trực tiếp (không tốn phí hậu kỳ) — mặc định</option></select><label style="width:100%;font-size:12px">Diễn xuất theo Audio1 <select id="mv88Voice"><option value="natural">Tự nhiên · hát/nói theo đúng audio</option><option value="sing">Ca hát · theo giai điệu và lời nhạc</option></select></label><small style="width:100%;color:#6b5a86">Giữ nguyên MP4 và âm thanh đồng bộ do HappyWan trả về như tab Dựng video. Không tự dời hình, thay tiếng hoặc mã hóa lại.</small></div><div class="mvrow" id="mvPixRow" style="display:none;align-items:center;gap:6px;margin:4px 0 8px;padding:8px 10px;border:1px solid #7cc4ea;border-radius:12px;background:#f0f9ff"><b style="font-size:13px;color:#075985">🎞 PixVerse V7:</b><label style="font-size:12px">Thời lượng <select id="mvPixLen"><option value="14">14s</option><option value="29" selected>29s · 1 tác vụ</option><option value="44">44s · 2 tác vụ</option><option value="59">59s · 2 tác vụ</option></select></label><label style="font-size:12px">Khung video <select id="mvPixRes"><option value="480p">480p · 7,2 credit/giây</option><option value="720p">720p · 14,2 credit/giây</option></select></label><label style="font-size:12px">Diễn xuất theo audio <select id="mvPixVoice"><option value="natural">Tự nhiên · hát/nói theo đúng audio</option><option value="sing">Ca hát · theo giai điệu và lời nhạc</option></select></label><small id="mvPixInfo" style="width:100%;color:#335d75">Ảnh nhân vật + đúng đoạn nhạc của block → PixVerse V7 khớp môi trực tiếp (reference-to-video). Kie nhận audio tham chiếu dưới 30s/tác vụ, nên block mặc định 29s; block 44s/59s nhép miệng được tự chia thành 2 đoạn liền nhau (≤29,5s) rồi ghép; tắt nhép miệng thì 59s chỉ cần 1 tác vụ.</small></div><div class="mvrow" id="mvMuRow" style="display:none;align-items:center;gap:6px;margin:4px 0 8px;padding:8px 10px;border:1px solid #f0a5c8;border-radius:12px;background:#fdf2f8"><b style="font-size:13px;color:#831843">🎭 Muse Video 2.0:</b><label style="font-size:12px">Thời lượng <select id="mvMuLen"><option value="10">10s</option><option value="15">15s</option><option value="20">20s</option><option value="29" selected>29s</option><option value="30">30s</option></select></label><label style="font-size:12px">⚡ Chia tác vụ <select id="mvMuChunk"><option value="30" selected>1 tác vụ cho cả block (như HappyWan)</option><option value="15">Chia 2 đoạn ~15s chạy song song · nhanh hơn</option><option value="10">Chia 3 đoạn ~10s song song · nhanh nhất</option></select></label><span style="font-size:12px;color:#831843">Khung video: <b>720p</b> · 6 credit/giây (giá như nhau)</span><small id="mvMuInfo" style="width:100%;color:#7a2a52">Ảnh nhân vật + ảnh phụ của block = @Image1…@Image4 (giữ mặt) · đúng đoạn nhạc của block = @Audio1 → Muse Video 2.0 hát / lồng tiếng khớp môi trực tiếp, không cần hậu kỳ.</small></div><div class="mvrow" id="mvKlRow" style="display:none;align-items:center;gap:6px;margin:4px 0 8px;padding:8px 10px;border:1px solid #f0b35a;border-radius:12px;background:#fffbeb"><b style="font-size:13px;color:#7c2d12">🎬 Kling 4.5 Preview:</b><label style="font-size:12px">Thời lượng <select id="mvKlLen"><option value="15">15s</option><option value="30">30s</option><option value="44">44s</option><option value="45" selected>45s · 1 tác vụ</option></select></label><label style="font-size:12px">Khung video <select id="mvKlRes"><option value="480p">480p · 8,8 credit/giây</option><option value="1080p">1080p · 35,4 credit/giây</option></select></label><small id="mvKlInfo" style="width:100%;color:#7a4a12">Ảnh nhân vật làm khung đầu (giữ mặt) → Kling 4.5 tạo video tới 45s trong 1 tác vụ, ca sĩ hát tự nhiên theo nhịp → MV ghép nhạc gốc như HappyWan. Không chạy khớp môi hậu kỳ.</small></div><label style="display:none"><input type="checkbox" id="mv10Lip"> Nhép miệng / lồng tiếng</label></div>
-<div class="mvrow"><label>Chế độ cảnh <select id="mv18AudioMode"><option value="silent">🎞 Video hoạt cảnh · không lồng tiếng</option><option value="lip">🎤 Ca sĩ nhép miệng · theo nhạc</option></select></label><label>Khung video <select id="mv18Aspect"><option value="auto">📐 Theo ảnh tham chiếu (mặc định · nét nhất · y như Dựng Video)</option><option value="16:9">16:9 ngang</option><option value="9:16">9:16 dọc</option><option value="1:1">1:1 vuông</option><option value="2:3">2:3 chân dung</option><option value="9:19">9:19 dọc dài (cần crop hậu kỳ)</option><option value="3:4">3:4 dọc</option></select></label></div><p class="mvnote" id="mv18AspectInfo">Tỷ lệ 9:19 cần cắt khung sau khi tạo; API không hỗ trợ trực tiếp. Tỷ lệ được lưu riêng cho từng block.</p><div class="mvrow" id="mvQRow" style="align-items:center;gap:8px;padding:7px 10px;margin:4px 0 8px;border:1px solid #9ad7b8;border-radius:12px;background:#effcf5"><label style="font-size:13px;font-weight:700;color:#0f5132"><input type="checkbox" id="mvQOn"> ✨ Tăng sáng / làm nét thêm (tùy chọn)</label><small id="mvQInfo" style="color:#2f6b4f;flex:1;min-width:220px">Mặc định MV gửi y như tab Dựng Video: ảnh gốc, prompt gốc, khung theo ảnh tham chiếu. Bật ô này nếu ảnh tham chiếu tối/nhỏ: app thêm yêu cầu sắc nét + sáng rõ vào prompt và tự cân sáng / làm nét / phóng ảnh trước khi gửi.</small></div><div class="mvrow"><label>Độ phân giải <select id="mv14Res"><option value="480p">480p · tiết kiệm</option><option value="720p">720p</option><option value="768P">768P · MiniMax H3</option><option value="2K">2K · MiniMax H3</option><option value="1080p">1080p · Kling 4.5</option></select></label><span id="mv14GenState">Chưa gửi tác vụ</span></div><p class="mvnote">Grok tạo video theo prompt. WAN 3.0: cắt audio từng đoạn ≤15s để làm tham chiếu. OmniHuman 2.0 / LongCat Avatar 1.6: dùng ảnh và đúng đoạn nhạc để nhép miệng. MV cuối ưu tiên track nhạc gốc.</p><div id="mv20VideoSource" class="mv20-video-source"><h4>🎬 Nguồn tạo video (chọn 1 cách)</h4>
+<div class="mvrow"><label>Chế độ cảnh <select id="mv18AudioMode"><option value="silent">🎞 Video hoạt cảnh · không lồng tiếng</option><option value="lip">🎤 Ca sĩ nhép miệng · theo nhạc</option></select></label><label>Khung video <select id="mv18Aspect"><option value="auto">📐 Theo ảnh tham chiếu (mặc định · nét nhất · y như Dựng Video)</option><option value="16:9">16:9 ngang</option><option value="9:16">9:16 dọc</option><option value="1:1">1:1 vuông</option><option value="2:3">2:3 chân dung</option><option value="9:19">9:19 dọc dài (cần crop hậu kỳ)</option><option value="3:4">3:4 dọc</option></select></label></div><p class="mvnote" id="mv18AspectInfo">Tỷ lệ 9:19 cần cắt khung sau khi tạo; API không hỗ trợ trực tiếp. Tỷ lệ được lưu riêng cho từng block.</p><div id="mv130LockAt"></div><div class="mvrow" id="mvQRow" style="align-items:center;gap:8px;padding:7px 10px;margin:4px 0 8px;border:1px solid #9ad7b8;border-radius:12px;background:#effcf5"><label style="font-size:13px;font-weight:700;color:#0f5132"><input type="checkbox" id="mvQOn"> ✨ Tăng sáng / làm nét thêm (tùy chọn)</label><small id="mvQInfo" style="color:#2f6b4f;flex:1;min-width:220px">Mặc định MV gửi y như tab Dựng Video: ảnh gốc, prompt gốc, khung theo ảnh tham chiếu. Bật ô này nếu ảnh tham chiếu tối/nhỏ: app thêm yêu cầu sắc nét + sáng rõ vào prompt và tự cân sáng / làm nét / phóng ảnh trước khi gửi.</small></div><div class="mvrow"><label>Độ phân giải <select id="mv14Res"><option value="480p">480p · tiết kiệm</option><option value="720p">720p</option><option value="768P">768P · MiniMax H3</option><option value="2K">2K · MiniMax H3</option><option value="1080p">1080p · Kling 4.5</option></select></label><span id="mv14GenState">Chưa gửi tác vụ</span></div><p class="mvnote">Grok tạo video theo prompt. WAN 3.0: cắt audio từng đoạn ≤15s để làm tham chiếu. OmniHuman 2.0 / LongCat Avatar 1.6: dùng ảnh và đúng đoạn nhạc để nhép miệng. MV cuối ưu tiên track nhạc gốc.</p><div id="mv20VideoSource" class="mv20-video-source"><h4>🎬 Nguồn tạo video (chọn 1 cách)</h4>
 <div class="mv20-options"><button type="button" data-mv20-source="text">✍️ Từ văn bản (không cần ảnh)</button><button type="button" data-mv20-source="upload">📁 Upload ảnh trực tiếp</button><button type="button" data-mv20-source="generated">🖼 Dùng ảnh đã tạo</button></div>
 <div id="mv20VideoImagePanel"><div class="mvrow"><label>Ảnh tham chiếu cho video <input type="file" id="mv10Image" accept="image/*"></label></div><img id="mv10ImageView" style="max-width:180px;max-height:140px;border-radius:10px;display:none" alt="Ảnh tham chiếu"><p class="mvnote" id="mv19ImageNote">Có thể tải ảnh trực tiếp hoặc tạo ảnh ở khu vực riêng phía dưới, rồi bấm “Dùng ảnh này cho video”.</p></div>
-<p class="mvnote" style="margin:4px 0 0;font-size:11px;color:#7a8aa3">Phiên bản MV: 08/12/2026 · 23:00 (sửa upload ảnh Android)</p><p class="mvnote" id="mv20SourceNote">Grok và WAN có thể tạo video từ văn bản. OmniHuman cần ảnh nhân vật + đoạn nhạc.</p></div>
+<p class="mvnote" style="margin:4px 0 0;font-size:11px;color:#7a8aa3">Phiên bản MV: 26/12/2026 · V130 (studio frame 1K/2K · lời đúng giây · khóa mặt mọi model)</p><p class="mvnote" id="mv20SourceNote">Grok và WAN có thể tạo video từ văn bản. OmniHuman cần ảnh nhân vật + đoạn nhạc.</p></div>
 <style>#mvAiBox{display:none!important}</style><style>.vsc-in-mv #vScMvRun{display:none!important}#mvVscHost .sec{margin:10px 0 0;box-shadow:none}</style>
 <div id="mvVscBox" style="display:none;border:2px solid #e8433a;border-radius:14px;padding:12px;margin:10px 0;background:#fff8f6">
  <div style="font-weight:900;color:#b42318;font-size:16px">📝 Kịch bản AI cho block HappyWan · dùng đúng bộ soạn của tab Dựng Video</div>
@@ -16277,6 +16597,13 @@ async function mv24EnsureFrame(b,seg,idx){
   mv14State('Đang lấy frame cuối đoạn '+idx+' để khóa nối cảnh...');frame=await mv24ExtractLastFrame(video);seg.continuityFrameId='mv24-frame-'+b.id+'-'+idx;await mediaPut(seg.continuityFrameId,frame);persist();}
  mv14State('Đang upload frame nối cảnh...');seg.continuityFrameUrl=await mv24UploadFrame(frame,b,idx);persist();return seg.continuityFrameUrl;
 }
+/* V130: prompt đúng đoạn (block nhiều đoạn → chỉ phân cảnh của đoạn đó) + lời hát đúng giây + khung nối cảnh */
+function mvBase(b,i){let t=(b.prompt||'').trim();const segs=b.segments||[];
+ if(segs.length>1&&/^🎞 CẢNH QUAY/m.test(t)&&window.IDECO_VSC_PART){try{const at=segs.slice(0,i).reduce((a,x)=>a+Number(x.length),0);t=window.IDECO_VSC_PART(t,{start:at,len:Number(segs[i].length)},segs.length)}catch(e){console.info('[V130] giữ nguyên prompt cả block:',e.message)}}
+ if(b.lip&&mvLyLines().length)t=window.IDECO_LYRIC.removeSection(t);return t}
+function mvLockOpts(b,seg,i){const a=b.start+(b.segments||[]).slice(0,i).reduce((x,y)=>x+Number(y.length),0),n=Number(seg.length);
+ return {cont:i===0&&!!b.mvContKey&&b.mvContKey===b.imageId,lyric:b.lip?mvLySlice(a,a+n):null,len:n,short:b.model==='muse2'&&(seg.autoRetry||0)>=2}}
+function mvLock(b,seg,i,model,input){return window.IDECO_LOCK?window.IDECO_LOCK.input(model,input,mvLockOpts(b,seg,i)):input}
 async function mv14TaskCreate(b,seg,idx){
  const chain=!!(b.model==='grok'&&mvGrokChain(b)&&Math.abs(b.len-30)<.06&&b.segments?.length===2);
  // If an uploaded image exists and the selected mode is Upload / Generated,
@@ -16287,7 +16614,7 @@ async function mv14TaskCreate(b,seg,idx){
  if(chain&&idx>0)imageURL=await mv24EnsureFrame(b,seg,idx);
  else if(hasImage){await mv19EnsureReferenceImage(b);imageURL=await mv14ImageURL(b);}
  if(imageURL&&!/^https?:\/\//i.test(imageURL))throw Error('Ảnh tham chiếu Grok không có URL HTTPS hợp lệ');
- let prompt=(b.prompt||'Một cảnh phim điện ảnh chuyển động tự nhiên, giữ nguyên nhân vật và bối cảnh.').trim();
+ let prompt=mvBase(b,idx)||'Một cảnh phim điện ảnh chuyển động tự nhiên, giữ nguyên nhân vật và bối cảnh.';
  prompt+=(imageURL?'\n@image1 is the exact original subject. Preserve facial identity, facial proportions, apparent age, hairstyle and clothing; do not replace the person.':'');
  if(chain&&idx===1)prompt+='\nContinue naturally from the LAST FRAME of the previous 15-second scene, keeping the exact same identity, costume, location, lighting and camera angle. Do not restart the scene or change the actor.';
  const input={prompt:prompt.slice(0,4900),duration:String(seg.generate),resolution:b.resolution||'480p',aspect_ratio:mv18AspectForAPI(b),mode:'normal'};
@@ -16296,7 +16623,7 @@ async function mv14TaskCreate(b,seg,idx){
  const model=imageURL?'grok-imagine/image-to-video':'grok-imagine/text-to-video';
  seg.usedModel=model;persist();
  mv14State('Grok đoạn '+(idx+1)+' · '+(imageURL?(idx>0?'✓ nối bằng frame cuối':'✓ dùng ảnh upload'):'tạo từ text')+' · '+seg.generate+'s');
- const response=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:headers(),body:JSON.stringify({model,input})});
+ const response=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:headers(),body:JSON.stringify({model,input:mvLock(b,seg,idx,model,input)})});
  const data=await response.json();if(!response.ok||Number(data.code)!==200||!data.data?.taskId)throw Error(data.msg||'Tạo tác vụ Grok thất bại');return data.data.taskId;
 }
 // V15 - Kie WAN 3.0 / OmniHuman 2.0 adapter. Không gửi tác vụ thử lên API.
@@ -16364,7 +16691,7 @@ async function mvH3CreateTask(b,seg,i){
   if(primary?.size){let up=primary;try{up=await mvPrepFaceImage(primary,mv18AspectForAPI(b),'720p')}catch(_){}
    mv14State('MiniMax H3 · đang tải ảnh nhân vật chính...');image=await mv15Upload(up,'h3_face_'+b.id+'.jpg',false);}
  }
- const base=(b.prompt||'').trim()||'Ca sĩ biểu diễn tự nhiên theo bài hát.';
+ const base=mvBase(b,i)||'Ca sĩ biểu diễn tự nhiên theo bài hát.';
  const prompt=[base,
   image?'Image1 is the exact singer: keep the same face, age, hairstyle, outfit and setting.':'',
   b.lip?'Audio1 is the exact vocal for this clip. The singer visibly sings Audio1 with lips, jaw and expressions matching every syllable and pause; mouth closes in silences. No other voice, lyrics or music.':'Silent cinematic performance.',
@@ -16374,9 +16701,9 @@ async function mvH3CreateTask(b,seg,i){
   ...(image?{reference_image_urls:[image]}:{}),...(b.lip&&seg.audioRemoteUrl?{reference_audio_urls:[seg.audioRemoteUrl]}:{})};
  const model=(image||(b.lip&&seg.audioRemoteUrl))?'minimax-h3/reference-to-video':'minimax-h3/text-to-video';
  const send=async inp=>{const r=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:headers(),body:JSON.stringify({model,input:inp})});const d=await r.json().catch(()=>({}));return {ok:r.ok&&Number(d.code)===200&&d.data?.taskId,d}};
- let res=await send(input);
+ let res=await send(mvLock(b,seg,i,model,input));
  // Reference-to-Video có thể không nhận trường resolution: thử lại không có trường này (mặc định 768P)
- if(!res.ok&&/resolution/i.test(res.d?.msg||'')){const {resolution,...rest}=input;res=await send(rest);}
+ if(!res.ok&&/resolution/i.test(res.d?.msg||'')){const {resolution,...rest}=input;res=await send(mvLock(b,seg,i,model,rest));}
  if(!res.ok)throw Error(res.d?.msg||'Gửi MiniMax H3 thất bại');
  seg.usedModel=model;persist();
  return res.d.data.taskId;
@@ -16432,7 +16759,7 @@ async function mvHappyCreateTask(b,seg,i){
  const uploadRefs=idecoPool(ids,4,async(k,n)=>{const bytes=await blobs[n].arrayBuffer();const hash=globalThis.crypto?.subtle?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join(''):null;const cacheKey=hash?API_KEY+'|'+hash:k+'|'+Date.now()+'|'+Math.random();let pending=mv88RefCache.get(cacheKey);if(!pending){const blob=blobs[n],ext=blob.type.includes('png')?'png':blob.type.includes('webp')?'webp':'jpg';pending=mvHappyUpload(blob,'hw88_'+b.id+'_'+n+'.'+ext,'Ảnh tham chiếu '+(n+1));mv88RefCache.set(cacheKey,pending);pending.catch(()=>mv88RefCache.delete(cacheKey));}const u=await pending;mark();return u;});
  const [audioUrl,urls]=await Promise.all([mvHappyUpload(wav,'hw88_'+b.id+'_'+i+'.wav','Audio HappyWan').then(u=>{mark();return u;}),uploadRefs]);
  if(state.audioId!==audioId)throw Error('Nhạc timeline đã đổi trong lúc upload; không gửi tác vụ.');
- const base=(b.prompt||'').trim();const cast=urls.map((_,n)=>'Image'+(n+1)+' = '+(n===0?'nhân vật chính':'ảnh tham chiếu bổ sung '+(n+1))).join('; ');
+ const base=mvBase(b,i);const v130Cont=!!b.mvContKey&&b.mvContKey===b.imageId;const cast=urls.map((_,n)=>'Image'+(n+1)+' = '+(n===0?(v130Cont?'nhân vật chính tại khung nối từ cảnh trước':'nhân vật chính'):ids[n]===b.mvFaceKey?'ảnh gốc khuôn mặt của nhân vật chính':'ảnh tham chiếu bổ sung '+(n+1))).join('; ');
  const prompt='LẤY ĐÚNG THEO ẢNH THAM CHIẾU: '+cast+'. Giữ nguyên khuôn mặt, kiểu tóc, màu da, trang phục và nhận dạng từng người theo ảnh; nếu mô tả bên dưới khác ảnh thì làm theo ảnh.\n'+base;
  const asp=mv18AspectForAPI(b);const singing=b.happyVoice==='sing';
  const input=idecoHappyNativeInput(prompt,urls,audioUrl,String(b.resolution).toLowerCase()==='720p'?'720P':'480P',['16:9','9:16','1:1','4:3','3:4','21:9'].includes(asp)?asp:'adaptive',Math.max(2,Math.min(45,Math.ceil(ad)),Math.min(45,Math.round(seg.generate))),singing?true:'natural');
@@ -16441,7 +16768,7 @@ async function mvHappyCreateTask(b,seg,i){
  // Do not repeat a POST after an ambiguous response; server may have accepted it.
  if(seg.happySubmitting)throw Error('Lần gửi trước chưa rõ kết quả. Kiểm tra Kie Logs trước khi tạo lại.');
  seg.happySubmitting=true;persist();
- let r,d;try{r=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:headers(),body:JSON.stringify({model:'happywan/video',input})});d=await r.json();}catch(e){throw Error('Chưa xác định Kie đã nhận yêu cầu hay chưa. Kiểm tra Kie Logs; không gửi lại tự động.');}
+ let r,d;try{r=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:headers(),body:JSON.stringify({model:'happywan/video',input:mvLock(b,seg,i,'happywan/video',input)})});d=await r.json();}catch(e){throw Error('Chưa xác định Kie đã nhận yêu cầu hay chưa. Kiểm tra Kie Logs; không gửi lại tự động.');}
  if(!r.ok||Number(d.code)!==200||!d.data?.taskId){if(r.status<500&&Number(d.code)<500&&Number(d.code)!==200)seg.happySubmitting=false;persist();throw Error('Kie chưa xác nhận tác vụ HappyWan: '+(d.msg||r.status));}
  seg.happySubmitting=false;seg.taskId=d.data.taskId;seg.usedModel='happywan/video';seg.sentLip=true;seg.happyNativeV88=true;persist();return seg.taskId;
 }
@@ -16457,7 +16784,7 @@ async function mvPixCreateTask(b,seg,i){
  b.pixRefUrls=b.pixRefUrls||{};
  const urls=await idecoPool(ids,4,async(id,n)=>{const blob=await mediaGet(id);if(!blob?.size)throw Error('Có ảnh tham chiếu bị mất. Vui lòng tải lại ảnh của block.');
   if(!b.pixRefUrls[id]){let up=blob;try{up=await mvRefImageFull(blob)}catch(_){}b.pixRefUrls[id]=await mvHappyUpload(up,'px7_'+b.id+'_'+n+'.jpg','Ảnh tham chiếu '+(n+1));persist();}return b.pixRefUrls[id];},(d,t)=>mv14State('PixVerse V7 · đã upload '+d+'/'+t+' ảnh...'));
- const base=(b.prompt||'').trim();let model,input;
+ const base=mvBase(b,i);let model,input;
  if(b.lip){
   const source=await mv15DecodedAudio();if(offset+seg.length>source.duration+.03||seg.length<3)throw Error('Audio block phải nằm trong bài nhạc và mỗi đoạn dài 3–30 giây.');
   const wav=mvHappyWav(source,offset,Math.min(seg.length,29.5));/* Kie/PixVerse: audio phải <30s, giữ biên an toàn */const ad=(wav.size-44)/(Math.min(2,source.numberOfChannels)*2*Math.min(48000,source.sampleRate));
@@ -16484,7 +16811,7 @@ async function mvPixCreateTask(b,seg,i){
  if(!input.prompt.trim())throw Error('Nhập prompt mô tả cảnh cho PixVerse V7.');
  mv88Step(20,'Đang gửi yêu cầu PixVerse V7');mv14State('PixVerse V7 '+res+' · '+input.duration+'s · '+model.split('/')[1]);
  seg.pixSubmitting=true;persist();
- let r,d;try{r=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:headers(),body:JSON.stringify({model,input})});d=await r.json();}catch(e){throw Error('Chưa xác định Kie đã nhận yêu cầu PixVerse hay chưa. Kiểm tra Kie Logs; không gửi lại tự động.');}
+ let r,d;try{r=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:headers(),body:JSON.stringify({model,input:mvLock(b,seg,i,model,input)})});d=await r.json();}catch(e){throw Error('Chưa xác định Kie đã nhận yêu cầu PixVerse hay chưa. Kiểm tra Kie Logs; không gửi lại tự động.');}
  if(!r.ok||Number(d.code)!==200||!d.data?.taskId){if(r.status<500&&Number(d.code)<500&&Number(d.code)!==200)seg.pixSubmitting=false;persist();throw Error('Kie chưa xác nhận tác vụ PixVerse V7: '+(d.msg||r.status));}
  seg.pixSubmitting=false;seg.taskId=d.data.taskId;seg.usedModel=model;seg.sentLip=!!b.lip;persist();return seg.taskId;
 }
@@ -16515,7 +16842,7 @@ async function mvMuCreateTask(b,seg,i){
  /* V108: upload các ảnh cùng lúc (song song), có cache theo block → đoạn sau không upload lại. */
  if(ids.length)mv14State('Muse Video 2.0 · đang upload '+ids.length+' ảnh song song...');
  const urls=await idecoPool(ids,4,async(id,n)=>{const blob=await mediaGet(id);if(!blob?.size)throw Error('Có ảnh tham chiếu bị mất. Vui lòng tải lại ảnh của block.');if(!n)firstBlob=blob;const ck=id+'|'+blob.size+'|b64v118';if(!b.muRefUrls[ck]){let up=blob;try{up=await window.IDECO_MUSE_SHRINK(blob,1280)}catch(_){}b.muRefUrls[ck]=await mvMuUpload(up,'vref_'+b.id+'_'+n+'_'+Date.now()+'.jpg','Ảnh tham chiếu '+(n+1));}return b.muRefUrls[ck];});persist();
- const retryN=seg.autoRetry||0;let base=mvMuCleanPrompt(b.prompt,retryN>=2?450:1100);
+ const retryN=seg.autoRetry||0;let base=mvMuCleanPrompt(mvBase(b,i),retryN>=2?450:1100);
  /* V121: chuẩn hóa thẻ ảnh về cú pháp Muse @ImageN ("the singer from Image1", "[Ảnh 1]", "(Image3)" → @Image1/@Image3) */
  base=base.replace(/\[\s*(?:Ảnh|ảnh|Image|image)\s*(\d+)\s*\]/g,'@Image$1').replace(/(?<!@)\b(?:Image|IMAGE)\s?(\d+)\b/g,'@Image$1');
  if(ids.length<=1)base=base.replace(/@Image([2-9]|1\d|20)\b/g,'@Image1');if(!base)throw Error('Nhập prompt mô tả cảnh cho Muse Video 2.0.');
@@ -16539,7 +16866,7 @@ async function mvMuCreateTask(b,seg,i){
  prompt='DURATION: one continuous video exactly '+dur+' seconds long — fill all '+dur+' seconds, do not end early (shot timings in the description are a guide only, stretch them to '+dur+'s).\n'+prompt;console.log('[MV Muse] prompt',prompt.length,'ký tự · lần gửi',retryN+1);
  mv88Step(20,'Đang gửi yêu cầu Muse Video 2.0');mv14State('Muse Video 2.0 720p · '+dur+'s · '+ratio+(urls.length?' · '+urls.length+' ảnh':'')+(audios.length?' · @Audio1':''));
  seg.muSubmitting=true;persist();
- let r;try{r=await window.IDECO_MUSE_CREATE({prompt,ratio,duration:dur,images:urls,audios},API_BASE,headers());}catch(e){if(!/Chưa xác định/.test(e.message||''))seg.muSubmitting=false;persist();throw e}
+ let r;try{r=await window.IDECO_MUSE_CREATE({prompt,ratio,duration:dur,images:urls,audios,lockOpts:mvLockOpts(b,seg,i)},API_BASE,headers());}catch(e){if(!/Chưa xác định/.test(e.message||''))seg.muSubmitting=false;persist();throw e}
  seg.muSubmitting=false;seg.taskId=r.taskId;seg.usedModel='muse/video-2-0';seg.sentLip=!!b.lip;persist();return seg.taskId;
 }
 // Kling 4.5 Preview (Kie kling-4.5-preview/*): cùng API key, 480p/1080p, 3–45s; ảnh = khung đầu; audio khớp môi ở bước hậu kỳ.
@@ -16553,7 +16880,7 @@ async function mvKlCreateTask(b,seg,i){
  let first='';
  if(useImg&&b.imageId){const blob=await mediaGet(b.imageId);if(!blob?.size)throw Error('Ảnh tham chiếu của block bị mất. Vui lòng tải lại ảnh.');let up=blob;try{up=await mvRefImageFull(blob)}catch(_){}
   b.klRefUrls=b.klRefUrls||{};if(!b.klRefUrls[b.imageId]){mv14State('Kling 4.5 · đang upload ảnh khung đầu...');b.klRefUrls[b.imageId]=await mvHappyUpload(up,'kl45_'+b.id+'.jpg','Ảnh khung đầu');persist();}first=b.klRefUrls[b.imageId];}
- const base=(b.prompt||'').trim();if(!base)throw Error('Nhập prompt mô tả cảnh cho Kling 4.5.');
+ const base=mvBase(b,i);if(!base)throw Error('Nhập prompt mô tả cảnh cho Kling 4.5.');
  const dur=Math.max(3,Math.min(45,Math.round(seg.generate)));
  let prompt=(first?'Giữ đúng khuôn mặt, kiểu tóc, trang phục và nhận dạng nhân vật như ảnh khung đầu trong suốt video. ':'')+base;
  if(b.lip)prompt+=' Ca sĩ hát tự nhiên, say mê liên tục suốt '+dur+' giây, khẩu hình, hơi thở và biểu cảm tự nhiên theo nhịp nhạc, khuôn mặt rõ nét, chuyển động nhịp nhàng.';
@@ -16561,7 +16888,7 @@ async function mvKlCreateTask(b,seg,i){
  const input=first?{prompt,first_frame_url:first,resolution:res,duration:dur}:{prompt,resolution:res,duration:dur,aspect_ratio:AR.includes(asp)?asp:'auto'};
  mv88Step(20,'Đang gửi yêu cầu Kling 4.5');mv14State('Kling 4.5 Preview '+res+' · '+dur+'s · '+model.split('/')[1]);
  seg.klSubmitting=true;persist();
- let r,d;try{r=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:headers(),body:JSON.stringify({model,input})});d=await r.json();}catch(e){throw Error('Chưa xác định Kie đã nhận yêu cầu Kling 4.5 hay chưa. Kiểm tra Kie Logs; không gửi lại tự động.');}
+ let r,d;try{r=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:headers(),body:JSON.stringify({model,input:mvLock(b,seg,i,model,input)})});d=await r.json();}catch(e){throw Error('Chưa xác định Kie đã nhận yêu cầu Kling 4.5 hay chưa. Kiểm tra Kie Logs; không gửi lại tự động.');}
  if(!r.ok||Number(d.code)!==200||!d.data?.taskId){if(r.status<500&&Number(d.code)<500&&Number(d.code)!==200)seg.klSubmitting=false;persist();throw Error('Kie chưa xác nhận tác vụ Kling 4.5: '+(d.msg||r.status));}
  seg.klSubmitting=false;seg.taskId=d.data.taskId;seg.usedModel=model;seg.sentLip=false;persist();return seg.taskId;
 }
@@ -16607,7 +16934,7 @@ async function mv15CreateTask(b,seg,i){
      }
    }else image=await mv14ImageURL(b);
  }
- const basePrompt=(b.prompt||'').trim();
+ const basePrompt=mvBase(b,i);
  // Kie OmniHuman 2.0: optional prompt <=300 characters. No timeline notes,
  // continuity text or English boilerplate may be appended to OmniHuman's prompt.
  // Preserve user words if short enough; for a long prompt omit the optional field
@@ -16631,7 +16958,7 @@ async function mv15CreateTask(b,seg,i){
  // reference_audio_urls supplies the 15s Audio1 reference in the WAN reference workflow.
  if(isWan){seg.sentLip=!!b.lip;seg.sentAudioURL=b.lip?seg.audioRemoteUrl:null;seg.sentImageURL=image||null;seg.referenceVerified=!!(!b.lip||(seg.sentAudioURL&&seg.sentImageURL));seg.sentPayloadMode=b.lip?'reference-to-video':'normal';seg.sentAudioVersion='v36-no-speedup';persist();}
  const h=isWan?wanHeaders():headers();
- const r=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:h,body:JSON.stringify({model,input})});
+ const r=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:h,body:JSON.stringify({model,input:mvLock(b,seg,i,model,input)})});
  const d=await r.json();if(!r.ok||Number(d.code)!==200||!d.data?.taskId)throw Error(d.msg||'Gửi yêu cầu '+model+' thất bại');
  return d.data.taskId;
 }
@@ -16932,7 +17259,7 @@ $('mvVscOpen').onclick=async()=>{const b=selected();if(!b||!mvAiOk(b.model))retu
   const startAt=b.start, audioKey=state.audioId;const file=await mv89BlockFile(JSON.stringify([audioKey,startAt,len]),()=>new File([mvHappyWav(src,startAt,len)],'MV_block_'+startAt.toFixed(1)+'-'+(startAt+len).toFixed(1)+'s.wav',{type:'audio/wav'}));
   const images=[];try{if(mv20UsesImage(b)){await mv19EnsureReferenceImage(b)}const keys=[b.imageId,...(Array.isArray(b.mv35Refs)?b.mv35Refs:[])].filter((k,n,a)=>k&&a.indexOf(k)===n);const fl=await Promise.all(keys.map(async k=>({key:k,file:await mediaGet(k)})));if(fl.some(x=>!x.file?.size))throw Error('Không đọc được ảnh block');if(window.IDECO_VSC_SYNC_SOURCE)await window.IDECO_VSC_SYNC_SOURCE('mvblock',fl);fl.forEach(x=>images.push(x.file))}catch(e){throw Error('Không chuẩn bị được ảnh tham chiếu block: '+(e.message||e))}
   const bid=b.id,label='BLOCK '+b.start.toFixed(1)+'s → '+(b.start+len).toFixed(1)+'s';
-  const ok=await window.IDECO_VSC_ATTACH_MV({host:$('mvVscHost'),file,images:[],label,engine:VE,onInsert:(p,script)=>{
+  const ok=await window.IDECO_VSC_ATTACH_MV({host:$('mvVscHost'),file,images:[],label,engine:VE,lyric:()=>mvLyText(startAt,startAt+len),hear:say=>mvLyRun(say),onInsert:(p,script)=>{
    const bb=state.blocks.find(x=>x.id===bid);if(!bb)throw Error('Không tìm thấy block.');
    if(typeof mv30Locked==='function'&&mv30Locked(bb))throw Error(typeof mv30LockedNote==='function'?mv30LockedNote(bb):'Block đang/đã tạo video, không sửa prompt được.');
    bb.prompt=p;bb.vscScript=script;bb.lip=true;if(bb.happyMode==='frame')bb.happyMode='ref';persist();
@@ -17190,7 +17517,7 @@ async function mv25SendTask(b,field,model,input){
  if(flow[marker])throw Error('Lần gửi '+field+' trước chưa xác định phản hồi. Hãy kiểm tra lịch sử Kie, gắn taskId để tiếp tục; không gửi lại tự động.');
  flow[marker]=true;persist();
  try{
-  const r=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:headers(),body:JSON.stringify({model,input})});
+  const r=await fetch(API_BASE+'/api/v1/jobs/createTask',{method:'POST',headers:headers(),body:JSON.stringify({model,input:window.IDECO_LOCK?window.IDECO_LOCK.input(model,input,{cont:!!b.mvContKey&&b.mvContKey===b.imageId}):input})});
   const j=await r.json();
   if(!r.ok||Number(j.code)!==200||!j.data?.taskId){flow[marker]=false;persist();throw Error('Kie không nhận yêu cầu '+model+': '+(j.msg||'API từ chối'))}
   flow[field]=j.data.taskId;flow[marker]=false;persist();return flow[field];
@@ -17646,6 +17973,47 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
 })();
 /* ============ END V16 ============ */
 /* V35 - Capture a precise frame directly below the MV preview, then insert into selected block. */
+/* ===== V130 · LỜI BÀI HÁT ĐÚNG GIÂY trên MV TIMELINE ===== */
+function mvLy(){return state.lyric&&state.lyric.audioId===state.audioId?state.lyric:null}
+let mvLyMemo={t:null,l:[]};
+function mvLyLines(){const y=mvLy();if(!y||!y.text)return [];if(mvLyMemo.t!==y.text)mvLyMemo={t:y.text,l:window.IDECO_LYRIC.parse(y.text).lines};return mvLyMemo.l}
+function mvLySlice(a,b){return window.IDECO_LYRIC.slice(mvLyLines(),mvLy()?.words,a,b)}
+function mvLyText(a,b){const l=mvLySlice(a,b);return {text:window.IDECO_LYRIC.format(l),words:l.flatMap(x=>x.w)}}
+let mvLyBusy=false;
+async function mvLyRun(say){
+ if(mvLyBusy)throw Error('AI đang nghe nhạc, vui lòng chờ.');if(!state.audioId)throw Error('Chưa có nhạc trên timeline.');
+ mvLyBusy=true;$('mvLyGo').disabled=true;const id=state.audioId,tell=t=>{$('mvLyInfo').textContent=t;say&&say(t)};
+ try{const f=await mediaGet(id);if(!f)throw Error('Không tìm thấy file nhạc trong máy.');
+  const job={taskId:state.lyricJob?.audioId===id?state.lyricJob.taskId:null,save:t=>{state.lyricJob=t?{audioId:id,taskId:t}:null;persist()}};
+  const r=await window.IDECO_LYRIC.run(f,$('mvLyText').value,$('mvLyLang').value,tell,job);
+  if(state.audioId!==id)throw Error('Nhạc đã đổi trong lúc AI nghe; bấm lại cho bài mới.');
+  state.lyric={audioId:id,text:window.IDECO_LYRIC.format(r.lines),words:r.words};persist();mvLyPaint(true);tell(r.note);return r.note}
+ catch(e){tell('✕ '+(e.message||e));throw e}finally{mvLyBusy=false;$('mvLyGo').disabled=false}}
+function mvLyChips(){const t=$('mv10Track');t.querySelectorAll('.mvly-chip').forEach(x=>x.remove());const z=state.zoom||13;for(const l of mvLyLines()){const d=document.createElement('div');d.className='mvly-chip';d.style.left=l.s*z+'px';d.style.width=Math.max(10,(l.e-l.s)*z-1)+'px';d.dataset.s=l.s;d.dataset.e=l.e;d.textContent=l.t;t.appendChild(d)}}
+/* mép block nằm giữa câu hát → môi bị cắt ngang; canh lại về khoảng nghỉ, không làm block dài hơn */
+function mvLyCut(b){if(!b)return {};const L=mvLyLines(),a=b.start,z=b.start+b.len;return {left:L.find(l=>a>l.s+.15&&a<l.e-.15),right:L.find(l=>z>l.s+.15&&z<l.e-.15)}}
+function mvLyBlock(){const b=selected(),L=mvLyLines(),el=$('mvLyBlock'),fix=$('mvLyFix');if(!b||!L.length){el.textContent=L.length?L.length+' câu có mốc giây. Chọn block để xem các câu trong block.':'';fix.hidden=true;return}
+ const n=mvLySlice(b.start,b.start+b.len),c=mvLyCut(b);el.textContent='Block '+formatSec(b.start)+' → '+formatSec(b.start+b.len)+': '+(n.length?n.length+' câu hát':'không có lời (nhạc dạo)')+(c.left?' · ⚠ mép trái cắt ngang câu “'+c.left.t+'”':'')+(c.right?' · ⚠ mép phải cắt ngang câu “'+c.right.t+'”':'');fix.hidden=!(c.left||c.right)||mv30Locked(b)}
+function mvLyPaint(force){const y=mvLy(),ta=$('mvLyText');if(!ta)return;if(force||document.activeElement!==ta&&ta.dataset.for!==String(state.audioId)){ta.value=y?.text||'';ta.dataset.for=String(state.audioId)}mvLyChips();mvLyBlock()}
+(function mvLyInit(){
+ const p=$('mv10Scroll').closest('.mvpanel'),d=document.createElement('div');d.className='mvpanel';d.id='mvLyBox';
+ d.innerHTML='<h3 style="margin:0 0 6px">🎙 Lời bài hát đúng giây</h3><p class="mvnote" style="margin:0 0 8px">Chính xác nhất: dán lời đúng của bài rồi bấm nút tím, app gắn giây cho từng chữ. Không có lời thì để trống, AI tự nghe. Dán được cả file LRC / SRT (miễn phí, không cần AI). Lời này đi vào bộ soạn kịch bản và prompt của mọi block hát.</p>'+
+ '<div id="mvLyNow" aria-live="off"></div><textarea id="mvLyText" spellcheck="false" placeholder="Dán lời bài hát ở đây…&#10;hoặc: [0:12.30–0:15.80] câu hát"></textarea>'+
+ '<div class="mvrow"><button type="button" id="mvLyGo" style="background:#6d28d9;color:#fff;border-color:#6d28d9">🎧 AI NGHE NHẠC · GẮN GIÂY TỪNG CHỮ (Kie, có phí)</button><label>Ngôn ngữ <select id="mvLyLang"><option value="vi">Tiếng Việt</option><option value="en">Tiếng Anh</option><option value="ko">Tiếng Hàn</option><option value="zh">Tiếng Hoa</option><option value="">Tự nhận</option></select></label><button type="button" id="mvLyM">Lời sớm hơn 0,1s</button><button type="button" id="mvLyP">Lời trễ hơn 0,1s</button></div>'+
+ '<div class="mvnote" id="mvLyInfo" role="status"></div><div class="mvrow" style="margin:4px 0 0"><b id="mvLyBlock" style="font-size:13px;color:#334d70"></b><button type="button" id="mvLyFix" hidden>🧲 Canh mép block theo câu hát</button></div>';
+ p.after(d);window.IDECO_LOCK&&window.IDECO_LOCK.mount($('mv130LockAt'));
+ $('mvLyGo').onclick=()=>mvLyRun().catch(()=>{});
+ $('mvLyText').addEventListener('input',()=>{if(!state.audioId)return;const t=$('mvLyText').value,r=window.IDECO_LYRIC.parse(t);$('mvLyText').dataset.for=String(state.audioId);state.lyric=t.trim()?{audioId:state.audioId,text:t,words:mvLy()?.words||[]}:null;persist();mvLyChips();mvLyBlock();$('mvLyInfo').textContent=r.timed?'✓ '+r.lines.length+' câu có mốc giây, đã lưu.':t.trim()?'Đã lưu lời ('+r.plain.length+' câu), chưa có giây. Bấm 🎧 để gắn giây.':''});
+ const shift=v=>{const L=mvLyLines(),y=mvLy();if(!L.length)return;y.words=(y.words||[]).map(w=>[w[0],Math.max(0,+(w[1]+v).toFixed(2)),Math.max(.02,+(w[2]+v).toFixed(2))]);y.text=window.IDECO_LYRIC.format(L.map(l=>({s:Math.max(0,l.s+v),e:Math.max(.05,l.e+v),t:l.t})));persist();mvLyPaint(true);$('mvLyInfo').textContent='Đã dời toàn bộ lời '+(v<0?'sớm hơn':'trễ hơn')+' 0,1 giây.'};
+ $('mvLyM').onclick=()=>shift(-.1);$('mvLyP').onclick=()=>shift(.1);
+ $('mvLyFix').onclick=()=>{const b=selected();if(!b||mv30Locked(b))return;const c=mvLyCut(b),len0=b.len,end=b.start+b.len;let a=b.start,z=end;const lo=boundStart(b);
+  if(c.left)a=c.left.s-.1>=lo?Math.max(lo,Math.floor((c.left.s-.1)*10)/10):Math.ceil((c.left.e+.05)*10)/10;z=Math.min(end,a+len0);const cut=mvLyLines().find(l=>z>l.s+.15&&z<l.e-.15);if(cut)z=Math.floor((cut.s-.05)*10)/10;
+  if(z-a<3)return $('mvLyInfo').textContent='Block quá ngắn để canh theo câu hát; hãy kéo mép bằng tay.';b.start=tenth(a);b.len=tenth(z-a);persist();render();$('mvLyInfo').textContent='✓ Block đã canh theo câu hát: '+formatSec(b.start)+' → '+formatSec(b.start+b.len)+'.'};
+ const au=$('mv10Audio');setInterval(()=>{if(root.style.display==='none'||au.paused)return;const t=au.currentTime,l=mvLyLines().find(x=>t>=x.s-.05&&t<=x.e+.1);$('mvLyNow').textContent=l?l.t:'';document.querySelectorAll('#mv10Track .mvly-chip').forEach(x=>x.classList.toggle('now',!!l&&+x.dataset.s===l.s))},150);
+ const r0=render;render=function(){const o=r0.apply(this,arguments);mvLyPaint();return o};const s0=renderSelectionOnly;renderSelectionOnly=function(){const o=s0.apply(this,arguments);mvLyBlock();return o};const l0=live;live=function(b){const o=l0.apply(this,arguments);mvLyBlock();return o};
+ mvLyPaint();
+})();
+
 (function mv35FrameEditor(){
  const main=$('mv10Tab'),v=$('mv16Video'),aud=$('mv10Audio'),surface=$('mv16Surface');
  const p=$('mv20VideoImagePanel'),picker=$('mv10Image');
@@ -17654,13 +18022,14 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
  controls.style.cssText='margin:10px auto 14px;max-width:980px;background:#17283f;border:1px solid #405b7d;color:#eef6ff;padding:12px 15px;box-shadow:none';
  controls.innerHTML=`<div class="mvrow" style="margin:2px 0 8px;gap:8px"><b style="color:#fff">🎞 FRAME · CẮT KHUNG HÌNH TỪ PREVIEW MV</b><span id="mv35VideoTime" style="font:600 12px monospace;color:#bcd6f6">Chưa có video</span></div>
  <div class="mvrow" style="gap:7px;flex-wrap:wrap">
- <button type="button" id="mv35Back">◀ 0,1s</button><button type="button" id="mv35Next">0,1s ▶</button>
+ <button type="button" id="mv130Last" class="mvprimary">⏭ LẤY FRAME CUỐI BLOCK ĐANG CHỌN</button><button type="button" id="mv35Back">◀ 0,1s</button><button type="button" id="mv35Next">0,1s ▶</button>
  <button type="button" id="mv35Capture" class="mvprimary">📸 FRAME · Chụp hình đang xem</button>
- <button type="button" id="mv35Insert" class="mvprimary" disabled>＋ CHÈN FRAME → BLOCK ĐANG CHỌN</button>
- <button type="button" id="mv35NextBlock" disabled>↪ Chèn vào block kế tiếp</button></div>
- <div class="mvrow" style="align-items:flex-start;gap:10px;flex-wrap:wrap">
- <img id="mv35Captured" alt="Frame đã chụp" style="display:none;width:135px;height:85px;object-fit:contain;border:1px solid #7492b6;border-radius:8px;background:#000">
- <div style="flex:1;min-width:220px"><div id="mv35FrameStatus" style="font-size:12px;color:#c4d8f2;line-height:1.55">Phát MV hoặc kéo thanh tua đến đúng frame. Bấm FRAME để chụp; sau đó chèn vào block đang chọn hoặc block kế tiếp. Không tự Generate/tính credit.</div></div></div>`;
+ </div>
+ <div id="mv130Studio"></div>
+ <div class="fst-ins" id="mv130Opts" style="display:none"><label><input type="checkbox" id="mv130Cont" checked> 🔗 Dùng làm khung mở đầu để nối liền mạch</label><label><input type="checkbox" id="mv130Face" checked> 🙂 Kèm ảnh khuôn mặt gốc của block trước</label></div>
+ <div class="mvrow" style="gap:7px;flex-wrap:wrap"><button type="button" id="mv35Insert" class="mvprimary" disabled>＋ CHÈN FRAME → BLOCK ĐANG CHỌN</button>
+ <button type="button" id="mv35NextBlock" disabled>↪ Chèn vào block kế tiếp</button><button type="button" id="mv130Replace" hidden>♻ Thay ảnh này trong block</button></div>
+ <div id="mv35FrameStatus" role="status" style="font-size:12.5px;color:#c4d8f2;line-height:1.55">Bấm ⏭ để lấy đúng khung cuối của block, hoặc tua đến khung cần lấy rồi bấm 📸. Sau đó nâng 1K/2K, chỉnh sáng, cắt khung và chèn. Không tự Generate/tính credit.</div>`;
  surface.insertAdjacentElement('afterend',controls);
  const gallery=document.createElement('div');gallery.id='mv35RefGallery';gallery.style.cssText='margin-top:10px;padding:10px;border-radius:12px;background:#f7faff;border:1px solid #d5e2f1';
  gallery.innerHTML=`<div class="mvrow" style="justify-content:space-between;margin:0 0 7px"><b>🖼 ẢNH THAM CHIẾU CỦA BLOCK</b><span id="mv35RefCount" class="mvnote">0 / 20 ảnh</span></div>
@@ -17669,8 +18038,8 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
  p.appendChild(gallery);
  const extraPicker=document.createElement('input');extraPicker.type='file';extraPicker.multiple=true;extraPicker.accept='image/*';extraPicker.hidden=true;extraPicker.id='mv35ExtraPicker';main.appendChild(extraPicker);
  picker.multiple=false; // Android: chế độ nhiều ảnh đổi sang trình chọn tích-chọn, dễ "chạm không ăn"; thêm ảnh phụ dùng nút ＋ riêng.
- let capture=null,captureUrl=null,previewUrl=[];
- let captureFrom=null;
+ let previewUrl=[];
+ let captureFrom=null,origin=null;
  const msg=t=>$('mv35FrameStatus').textContent=t;
  const fmt=t=>{t=Math.max(0,Number(t)||0);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+String(Math.floor(t%1*10));};
  const locked=b=>!!(b&&(b.timelineLocked||b.generatedModel||b.segments?.some(x=>x.taskId||x.videoId)||b.videoId));
@@ -17700,7 +18069,7 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
   aud.pause();v.pause();
   const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
   const ctx=c.getContext('2d');ctx.drawImage(v,0,0,c.width,c.height);
-  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.96));
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
   if(!blob||blob.size<1024)throw Error('Không trích được frame, thử tua video và chụp lại.');
   return blob;
  }
@@ -17728,13 +18097,15 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
    const url=URL.createObjectURL(blob);previewUrl.push(url);
    const box=document.createElement('div');box.style.cssText='border:1px solid #c9d8ec;border-radius:9px;background:#fff;padding:6px';
    const img=document.createElement('img');img.src=url;img.style.cssText='width:100%;height:95px;object-fit:cover;border-radius:6px';
-   const label=document.createElement('div');label.textContent=i===0?'⭐ Ảnh chính':'Ảnh phụ '+(i+1);label.style.cssText='font-size:11px;margin:5px 0;color:#385477;font-weight:650';
+   const label=document.createElement('div');label.textContent=k===b.mvContKey&&i===0?'🔗 Khung nối cảnh':k===b.mvFaceKey?'🙂 Khuôn mặt gốc':i===0?'⭐ Ảnh chính':'Ảnh phụ '+(i+1);label.style.cssText='font-size:11px;margin:5px 0;color:#385477;font-weight:650';
    const act=document.createElement('div');act.style.cssText='display:flex;gap:4px;flex-wrap:wrap';
    const set=document.createElement('button');set.type='button';set.textContent='Đặt chính';set.style.cssText='font-size:11px;padding:5px';set.disabled=locked(b)||i===0;
    set.onclick=()=>{if(locked(b))return msg('Block đã khóa, không đổi ảnh tham chiếu.');b.mv35Refs=[k,...normalize(b).filter(x=>x!==k)];b.imageId=k;invalidate(b);persist();render();};
    const del=document.createElement('button');del.type='button';del.textContent='Xóa';del.style.cssText='font-size:11px;padding:5px';del.disabled=locked(b);
    del.onclick=async()=>{if(locked(b))return msg('Block đã khóa, không xóa ảnh.');b.mv35Refs=normalize(b).filter(x=>x!==k);if(b.imageId===k)b.imageId=b.mv35Refs[0]||null;invalidate(b);persist();render();mvSyncScriptRefs();/* do not delete original shared media */};
-   act.append(set,del);box.append(img,label,act);items.append(box);
+   const ed=document.createElement('button');ed.type='button';ed.textContent='✨ Nâng / sửa';ed.style.cssText='font-size:11px;padding:5px';ed.disabled=locked(b);
+   ed.onclick=async()=>{const f=await mediaGet(k);if(!f)return msg('Ảnh không còn trong kho.');await openStudio(f,{timeline:b.start,block:null},{block:b.id,key:k});msg('Đang sửa '+label.textContent+'. Nâng 1K/2K, chỉnh sáng hoặc cắt khung rồi bấm ♻ Thay ảnh này trong block.');controls.scrollIntoView({behavior:'smooth',block:'start'})};
+   act.append(set,del,ed);box.append(img,label,act);items.append(box);
   }
  }
  // The existing image file picker has a single-image handler. Keep it intact for its
@@ -17752,26 +18123,55 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
  }
  $('mv35AddImages').onclick=()=>extraPicker.click();
  extraPicker.onchange=()=>{addFiles(extraPicker.files).then(()=>status('✓ Đã thêm ảnh tham chiếu cho block.')).catch(e=>{msg('✕ '+e.message);status('✕ '+e.message)}).finally(()=>{extraPicker.value='';});};
+ /* ===== V130 · studio frame ===== */
+ const studio=window.IDECO_FRAME_STUDIO($('mv130Studio'),{say:msg,cont:()=>$('mv130Cont').checked&&!origin,busy:v=>{['mv35Insert','mv35NextBlock','mv130Replace'].forEach(k=>$(k).disabled=v||!studio.ready)}});
+ async function openStudio(blob,from,org){await studio.load(blob);captureFrom=from;origin=org||null;$('mv130Opts').style.display=org?'none':'flex';$('mv35Insert').disabled=false;$('mv35NextBlock').disabled=false;$('mv130Replace').hidden=!org;$('mv130Replace').disabled=false;studio.refresh();}
+ const sz=()=>studio.size.join('×')+' px';
+ $('mv130Cont').onchange=()=>studio.refresh();
  $('mv35Capture').onclick=async()=>{
-  try{
-   capture=await getCapture();captureFrom={timeline:aud.currentTime,video:v.currentTime};
-   if(captureUrl)URL.revokeObjectURL(captureUrl);captureUrl=URL.createObjectURL(capture);
-   const img=$('mv35Captured');img.src=captureUrl;img.style.display='block';
-   $('mv35Insert').disabled=false;$('mv35NextBlock').disabled=false;
-   msg('✓ Đã chụp frame tại nhạc '+fmt(captureFrom.timeline)+'. Chọn block đích trên timeline rồi bấm CHÈN FRAME; hoặc chèn ngay vào block kế tiếp.');
+  try{const f=await getCapture(),t=aud.currentTime,src=state.blocks.find(x=>t>=x.start-.01&&t<x.start+x.len+.01);
+   await openStudio(f,{timeline:t,block:src?.id||null});msg('✓ Đã chụp frame '+sz()+' tại nhạc '+fmt(t)+'. Nâng 1K/2K, chỉnh sáng hoặc cắt khung nếu cần rồi chèn vào block.');
   }catch(e){msg('✕ '+e.message);}
  };
+ /* Khung cuối lấy thẳng từ file MP4 gốc, đúng điểm video bị cắt trên timeline (block 29,3s ↔ MP4 30s) */
+ async function lastFrame(b){
+  const segs=(b.segments||[]).filter(x=>x.videoId),sg=segs[segs.length-1],id=sg?(sg.lipSyncVideoId||sg.videoId):b.videoId;if(!id)throw Error('Block đang chọn chưa có video. Chọn block đã tạo xong (có dấu ✓).');
+  const blob=await mediaGet(id);if(!blob)throw Error('Không tìm thấy MP4 của block trong máy.');
+  const x=document.createElement('video');x.muted=true;x.playsInline=true;x.preload='auto';const u=URL.createObjectURL(blob);
+  const go=(t)=>new Promise((ok,no)=>{const tm=setTimeout(()=>no(Error('Không tua được tới khung cuối, thử lại.')),12000);x.onseeked=()=>{clearTimeout(tm);setTimeout(ok,60)};x.currentTime=t});
+  try{await new Promise((ok,no)=>{const tm=setTimeout(()=>no(Error('Không đọc được MP4.')),15000);x.onloadeddata=()=>{clearTimeout(tm);ok()};x.onerror=()=>{clearTimeout(tm);no(Error('Không đọc được MP4.'))};x.src=u;x.load()});
+   const end=Math.min(x.duration,Number(sg?sg.length:b.len)||x.duration);await go(Math.max(0,end-.05));
+   const c=document.createElement('canvas');c.width=x.videoWidth;c.height=x.videoHeight;c.getContext('2d').drawImage(x,0,0);
+   const f=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!f||f.size<1024)throw Error('Khung cuối bị rỗng.');return f;
+  }finally{x.removeAttribute('src');x.load();URL.revokeObjectURL(u)}
+ }
+ $('mv130Last').onclick=async()=>{const b=selected();if(!b)return msg('Chọn block (viền đỏ) đã có video trước.');const bt=$('mv130Last');bt.disabled=true;
+  try{aud.pause();v.pause();msg('Đang lấy khung cuối từ MP4 gốc...');const f=await lastFrame(b);await openStudio(f,{timeline:b.start+b.len,block:b.id});
+   msg('✓ Khung cuối của block '+fmt(b.start)+'–'+fmt(b.start+b.len)+' · '+sz()+'. Nâng 2K rồi bấm ↪ Chèn vào block kế tiếp.');}catch(e){msg('✕ '+e.message)}finally{bt.disabled=false}};
+ /* Ảnh khuôn mặt gốc: ảnh tham chiếu ban đầu của block nguồn (không phải khung nối) → tránh khuôn mặt trôi dần qua nhiều cảnh */
+ async function addFace(b){const src=state.blocks.find(x=>x.id===captureFrom?.block);if(!src||src.id===b.id||normalize(b).length)return false;
+  const k0=(src.mvFaceKey&&normalize(src).includes(src.mvFaceKey))?src.mvFaceKey:normalize(src).find(k=>k!==src.mvContKey);if(!k0)return false;const f=await mediaGet(k0);if(!f?.size)return false;b.mvFaceKey=await store(b,f,'khuon_mat_goc');return true}
+ async function insertInto(b){
+  if(studio.busy)throw Error('Đang nâng ảnh, chờ xong rồi chèn.');if(locked(b))throw Error('Block đã Generate/khóa nhạc. Để thay ảnh và tạo lại, hãy tạo block mới ở cùng mốc audio.');
+  const blob=await studio.blob(),cont=!origin&&$('mv130Cont').checked;let face=false;if(cont&&$('mv130Face').checked)face=await addFace(b);
+  const k=await store(b,blob,'frame_'+fmt(captureFrom?.timeline||0).replace(':','m'),cont);if(cont){b.mvContKey=k;persist()}
+  const one={kling45:1,wan:1,h3:1,grok:1,omni:1,longcat:1}[b.model];
+  return (cont?'làm khung mở đầu':'làm ảnh tham chiếu')+' cho block '+fmt(b.start)+'–'+fmt(b.start+b.len)+' ('+sz()+')'+(face?(one?' · đã kèm ảnh khuôn mặt gốc, nhưng model này chỉ nhận 1 ảnh; HappyWan / PixVerse / Muse dùng được cả hai':' + ảnh khuôn mặt gốc'):'');
+ }
  $('mv35Insert').onclick=async()=>{
-  const b=selected();if(!b)return msg('Chọn block cần nhận frame.');if(!capture)return msg('Chụp frame trước.');
-  try{await store(b,capture,'frame_'+fmt(captureFrom?.timeline||0));msg('✓ Đã chèn frame vào block '+fmt(b.start)+'–'+fmt(b.start+b.len)+'.');render();}
+  const b=selected();if(!b)return msg('Chọn block cần nhận frame.');if(!studio.ready)return msg('Chụp frame trước.');
+  try{const t=await insertInto(b);render();msg('✓ Đã chèn '+t+'.');}
   catch(e){msg('✕ '+e.message);}
  };
  $('mv35NextBlock').onclick=async()=>{
-  const b=nextBlock();if(!b)return msg('Chưa có block tiếp theo. Hãy thêm block mới trên timeline rồi chèn.');
-  if(!capture)return msg('Chụp frame trước.');
-  try{await store(b,capture,'frame_noi_canh');state.selected=b.id;persist();render();msg('✓ Đã đặt frame vào BLOCK KẾ TIẾP '+fmt(b.start)+'–'+fmt(b.start+b.len)+'.');}
+  /* block kế tiếp tính từ nơi lấy frame, kể cả khi anh đã bấm chọn block khác */
+  const src=state.blocks.find(x=>x.id===captureFrom?.block);const b=src?sorted().find(x=>x.id!==src.id&&x.start>=src.start+src.len-.08):nextBlock();
+  if(!b)return msg('Chưa có block tiếp theo. Hãy thêm block mới trên timeline rồi chèn.');if(!studio.ready)return msg('Chụp frame trước.');
+  try{const t=await insertInto(b);state.selected=b.id;persist();render();msg('✓ Đã chèn '+t+'.');}
   catch(e){msg('✕ '+e.message);}
  };
+ $('mv130Replace').onclick=async()=>{const b=state.blocks.find(x=>x.id===origin?.block),k=origin?.key;if(!b||!normalize(b).includes(k))return msg('Ảnh gốc không còn trong block.');if(locked(b))return msg('Block đã khóa, không đổi ảnh được.');if(studio.busy)return;
+  try{const f=await studio.blob(),nk='mv35-ref-'+b.id+'-'+Date.now().toString(36)+'-e';await mediaPut(nk,new File([f],'anh_da_sua.jpg',{type:'image/jpeg'}));b.mv35Refs=normalize(b).map(x=>x===k?nk:x);if(b.imageId===k)b.imageId=nk;if(b.mvContKey===k)b.mvContKey=nk;if(b.mvFaceKey===k)b.mvFaceKey=nk;origin.key=nk;invalidate(b);persist();render();msg('✓ Đã thay ảnh trong block bằng bản '+sz()+'.')}catch(e){msg('✕ '+e.message)}};
  async function step(delta){
   if(!state.audioId)return msg('Chưa có nhạc trên timeline.');
   const seek=$('mv16Seek');aud.pause();v.pause();
@@ -17788,6 +18188,8 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
  // Composite multiple references for single-image models. Do not overwrite original references.
  const baseImageURL=mv14ImageURL;
  mv14ImageURL=async function(b){
+  /* V130: khung nối cảnh phải là khung mở đầu nguyên vẹn, không ghép thành bảng nhiều ảnh */
+  if(b.mvContKey&&b.mvContKey===b.imageId)return baseImageURL(b);
   const ids=normalize(b).slice(0,5);if(ids.length<=1)return baseImageURL(b);
   if(b.mv35CompositeUrl)return b.mv35CompositeUrl;
   const ref=[];for(const k of ids){const blob=await mediaGet(k);if(blob)ref.push({dataUrl:await mv14FileData(blob)});}
@@ -17803,7 +18205,7 @@ $('mv18FullPreview').onclick=()=>{blockOnlyId=null;v.muted=true;playAt(0,true)};
   b.mv35CompositeUrl=publicUrl;b.remoteImageUrl=publicUrl;persist();return publicUrl;
  };
  const prevRender=render;render=function(){const out=prevRender.apply(this,arguments);drawRefs().catch(()=>{});return out;};
- window.addEventListener('beforeunload',()=>{previewUrl.forEach(u=>URL.revokeObjectURL(u));if(captureUrl)URL.revokeObjectURL(captureUrl);});
+ window.addEventListener('beforeunload',()=>{previewUrl.forEach(u=>URL.revokeObjectURL(u));});
  drawRefs().catch(()=>{});
 })();
 
@@ -18277,6 +18679,7 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
  }
  function v90ScriptText(){const text=$('vScOut').value.trim();$('vScVideo').value=text;return text}
  // Split the same visible Vietnamese script for multi-clip MV. Never substitute AI's independent prompt.
+ window.IDECO_VSC_PART=(t,p,n)=>v90PartText(t,p,n);
  function v90PartText(text,part,total){
   if(!text)throw Error('Chưa có kịch bản tiếng Việt.');
   if(total===1)return text;
@@ -18288,12 +18691,13 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   for(const line of lines){
    if(/^💃 VŨ ĐẠO/.test(line)){mode='dance';out.push(line);continue}
    if(/^🎞 CẢNH QUAY/.test(line)){mode='scene';include=false;out.push(line);continue}
+   if(/^🎙 LỜI HÁT/.test(line)){mode='lyric';out.push(line);continue}
    if(/^🎬 CÁC CLIP/.test(line)){mode='clips';continue}
    if(/^🎨 |^🎬 Ghi chú/.test(line)){mode='global';out.push(line);continue}
    if(mode==='clips')continue;
-   const timed=(mode==='dance'&&/^•\s/.test(line))||(mode==='scene'&&/^CẢNH\s+\d+\s*·/.test(line));
+   const timed=((mode==='dance'||mode==='lyric')&&/^•\s/.test(line))||(mode==='scene'&&/^CẢNH\s+\d+\s*·/.test(line));
    if(timed){const m=line.match(range);if(!m)throw Error('Không đọc được mốc thời gian trong kịch bản: '+line.slice(0,110)+'. Dùng dạng 0-4s hoặc 45-49s.');const a=sec(m[1]),b=sec(m[2]);if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)throw Error('Mốc thời gian phân cảnh không hợp lệ.');include=a<hi-eps&&b>lo+eps;if(include){out.push(line.replace(range,f(Math.max(a,lo)-lo)+'–'+f(Math.min(b,hi)-lo)));if(mode==='scene')scenes++;}continue}
-   if(mode==='global'||(mode==='scene'&&include)|| (mode==='dance'&&!line.trim()))out.push(line);
+   if(mode==='global'||(mode==='scene'&&include)|| ((mode==='dance'||mode==='lyric')&&!line.trim()))out.push(line);
   }
   if(!scenes)throw Error('Không tìm thấy phân cảnh tiếng Việt cho clip '+f(lo)+'–'+f(hi)+'. Hãy soạn lại hoặc sửa mốc thời gian.');
   return 'CLIP '+f(lo)+'–'+f(hi)+' của đoạn MV; thời gian phân cảnh dưới đây tính từ đầu clip.\n'+out.join('\n').trim();
@@ -18462,12 +18866,21 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   let refRes=null;if(opt.images&&opt.images.length){try{refRes=await window.IDECO_VSC_ADD_REFS(opt.images,'char')}catch(e){console.warn('[Kịch bản AI·MV] ảnh nhân vật',e)}}opt.refRes=refRes;
   const ok=await window.IDECO_VSC_SET_MUSIC(opt.file);
   if(ok){const ge=$('vScMvEngine');if(opt.engine&&ge){ge.value=opt.engine;ge.dispatchEvent(new Event('change'))}$('vScSegStart').value='0';$('vScSegLen').value=(opt.engine==='pixverse7'||opt.engine==='muse2')?'30':'45';$('vScSegLen').dispatchEvent(new Event('change'));if(opt.engine&&ge&&ge.value!==opt.engine){ge.value=opt.engine;try{ge.dispatchEvent(new Event('change'))}catch(_){}}$('vScMvOn').checked=true;try{drawWave()}catch(_){}
+   if(opt.lyric){const v=opt.lyric();if(v.text||$('vScLyrics').dataset.auto){$('vScLyrics').value=v.text;$('vScLyrics').dataset.auto='1';vscWords=v.words;hearSay(v.text?'✓ Đã nạp lời đúng giây của block này từ MV TIMELINE.':'Chưa có lời đúng giây. Bấm 🎧 để AI nghe cả bài một lần, dùng cho mọi block.')}}
    st('🎵 Đang dùng đoạn nhạc '+opt.label+' ('+window.__vscMusic.duration.toFixed(1)+'s · '+window.__vscMusic.bpm+' BPM). Nhập ý tưởng rồi bấm ✨ TẠO KỊCH BẢN AI.')}
   return ok};
  window.IDECO_VSC_DETACH_MV=()=>{const box=$('vScBox');if(!vscMv&&!box.classList.contains('vsc-in-mv'))return;
   if(vscHome.p){if(vscHome.n&&vscHome.n.parentNode===vscHome.p)vscHome.p.insertBefore(box,vscHome.n);else vscHome.p.insertBefore(box,vscHome.p.firstChild)}
   box.classList.remove('vsc-in-mv');vscMv=null;$('vScInsert').textContent='➡ CHÈN KỊCH BẢN VÀO DỰNG VIDEO'};
  window.IDECO_VSC_MV_ACTIVE=()=>!!vscMv;
+ /* V130 · lời đúng giây trong bộ soạn */
+ let vscWords=[],vscHearJob={};
+ const hearSay=t=>{$('vScHearInfo').textContent=t};
+ $('vScLyrics').addEventListener('input',()=>{delete $('vScLyrics').dataset.auto});
+ $('vScHear').onclick=async()=>{const m=window.__vscMusic,bt=$('vScHear');if(!m||bt.disabled)return;bt.disabled=true;
+  try{if(vscMv&&vscMv.hear){const at=vscMv,note=await at.hear(hearSay);if(vscMv===at){const v=at.lyric();$('vScLyrics').value=v.text;$('vScLyrics').dataset.auto='1';vscWords=v.words}hearSay(note)}
+   else{if(vscHearJob.file!==m.file)vscHearJob={file:m.file};const r=await window.IDECO_LYRIC.run(m.file,$('vScLyrics').value,$('vScHearLang').value,hearSay,vscHearJob);if(window.__vscMusic!==m)return hearSay('Nhạc đã đổi trong lúc AI nghe; bấm lại cho bài mới.');vscWords=r.words;$('vScLyrics').value=window.IDECO_LYRIC.format(r.lines);$('vScLyrics').dataset.auto='1';hearSay(r.note)}}
+  catch(e){hearSay('✕ '+(e.message||e))}finally{bt.disabled=false}};
  window.IDECO_V89_MODE_BIND($('vScModel'));$('vScEngine').textContent=({flash:'Gemini 3.8 Flash',neon:'Gemini 4 Neon',gpt:'GPT-6.2 Sol'}[$('vScModel').value])+' · AI FAST SCRIPT V90';
  $('vScMusicDel').onclick=()=>{const au=$('vScMusicAudio');au.pause();window.__vscMusic=null;$('vScMusicPanel').hidden=true;$('vScMusicAdd').innerHTML='<big>🎵</big>Đính kèm file nhạc MP3 / WAV';st('Đã bỏ file nhạc.')};
  window.addEventListener('resize',()=>{if(window.__vscMusic)drawWave()});
@@ -18483,12 +18896,13 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   if(j.characters&&j.characters.length){L.push('','👥 CA SĨ / NHÂN VẬT');j.characters.forEach(c=>L.push('• '+c.name+(c.ref?' ['+c.ref+']':'')+': '+[c.look,c.role].filter(Boolean).join(' · ')))}
   if(j.choreography&&j.choreography.length){L.push('','💃 VŨ ĐẠO (theo nhịp đếm 8)');j.choreography.forEach(c=>L.push('• '+c.time+' · '+c.counts+' — '+c.move+(c.formation?' · Đội hình: '+c.formation:'')))}
   if(j.scenes&&j.scenes.length){L.push('','🎞 CẢNH QUAY ĐOẠN DỰNG');j.scenes.forEach((x,i)=>{L.push('','CẢNH '+(i+1)+' · '+x.time+' · '+x.shot+' · '+x.camera);if(x.setting)L.push('Bối cảnh: '+x.setting);if(x.action)L.push('Hành động: '+x.action);if(x.vocal)L.push('Hát/khẩu hình: '+x.vocal);if(x.emotion)L.push('Cảm xúc: '+x.emotion)})}
+  if(j._lyric&&j._lyric.length)L.push('',window.IDECO_LYRIC.section(j._lyric));
   if(j.parts&&j.parts.length>1){L.push('','🎬 CÁC CLIP '+mvEngName().toUpperCase()+' NỐI TIẾP');j.parts.forEach((b,i)=>L.push('Clip '+(i+1)+' · '+fmtS(b.start)+' → '+fmtS(b.end)+' · '+b.section))}
   if(j.look)L.push('','🎨 Màu sắc & ánh sáng: '+j.look);if(j.director_notes)L.push('🎬 Ghi chú đạo diễn: '+j.director_notes);return L.join('\n')}
  async function generateMV(){
   if(busy)return;const m=window.__vscMusic;const idea=$('vScIdea').value.trim()||'MV ca nhạc, ca sĩ hát khớp lời theo nhạc, cảm xúc hợp với bài hát';
   const L=segLen(),s0=Number($('vScSegStart').value)||0,segL=L;const parts=partsOf(L);
-  const refs=$('vScUseRefs').checked?refCount():0;const lyrics=$('vScLyrics').value.trim();const lang=$('vScLang').value;
+  const refs=$('vScUseRefs').checked?refCount():0;const lyrics=$('vScLyrics').value.trim();const lang=$('vScLang').value;const lyP=window.IDECO_LYRIC.parse(lyrics),lyT=lyP.timed&&lang!=='none'?window.IDECO_LYRIC.slice(lyP.lines,vscWords,s0,s0+segL):[];
   const secTxt=m.sections.map(x=>fmtS(x.start)+'-'+fmtS(x.end)+' '+x.label+' (energy '+x.energy.toFixed(2)+')').join('; ');
   // Phong cách → chỉ dẫn tiếng Anh cho AI (không còn mặc định K-pop)
   const STYLE_GUIDE0={
@@ -18512,6 +18926,8 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
    (window.VSC_LOOK_RULE?window.VSC_LOOK_RULE():''),
    'MUSIC ANALYSIS (measured from the audio file): duration '+m.duration.toFixed(1)+'s, tempo '+m.bpm+' BPM (beat '+m.beat.toFixed(3)+'s, one 8-count '+(m.beat*8).toFixed(2)+'s), first downbeat ≈ '+m.offset.toFixed(2)+'s. Sections: '+secTxt+'.',
    'MV SEGMENT: '+fmtS(s0)+' to '+fmtS(s0+segL)+' of the song ('+segL.toFixed(1)+'s ≈ '+Math.round(segL/m.beat/8*10)/10+' eight-counts). Time ranges in choreography/scenes are relative to the MV segment (0s = segment start).',
+   lyT.length?('TIMED LYRICS — GROUND TRUTH measured from the audio, seconds relative to the MV segment: '+lyT.map(x=>x.s.toFixed(1)+'-'+x.e.toFixed(1)+'s "'+x.t+'"').join(' | ')+'. RULES: (1) read the whole lyric first and state its story and emotion in song_reading; (2) every scene must visualise the MEANING of exactly the lines sung in its own time range — setting, props, gesture, facial expression and symbol come from those words, not generic singing; (3) cut scenes ONLY between lines or in instrumental gaps, never in the middle of a line; one scene covers 1-3 lines; (4) a scene that carries sung lines keeps the singer\'s mouth visible (medium or close shot) for most of its time, wide or story shots go to instrumental gaps; (5) copy the lines verbatim into vocal, no added, missing or reordered words; (6) where no line is listed the mouth is naturally closed.'):
+   lyP.timed?'NO VOCALS in this segment (instrumental): nobody sings, mouths naturally closed; tell the story with acting and camera.':
    lyrics?('LYRICS (place the lines that fall in the segment; mouth shapes must follow them): '+lyrics.slice(0,3000)):'No lyrics given: describe singing generally (open vowels on long notes, closed mouth on rests) without inventing exact words.',
    refs?('REFERENCE IMAGES attached in order: '+refEntries().map(roleText).join('; ')+'. Singers must be EXACTLY the people in these images (face, hair, skin tone); outfits may be restyled to fit the STYLE only if the user idea asks, otherwise keep them. Refer to them as "the singer from Image1" etc.'):'No reference images: invent consistent singers (age, hair, outfit) and keep them identical in every shot.',
    'Choreography: give one entry per 8-count (or per 2 eight-counts for long segments) with the exact time range, counts ("1-8"), and the concrete movement for that time range that fits the STYLE ('+SG.move+'). Use dance moves only if the STYLE/idea calls for dancing; otherwise describe performance gestures, acting or action beats. Moves must be feasible for AI video (clear silhouettes, no props juggling).',
@@ -18524,11 +18940,13 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
    let j=null,err=null;curSchema=MV_SCHEMA;
    j=extractJSON(await ask([{role:'system',content:sys},{role:'user',content:user}]));
    curSchema=null;if(!j)throw err||Error('AI không soạn được MV');if(!Array.isArray(j.scenes)||!j.scenes.length)throw Error('AI chưa trả phân cảnh MV tiếng Việt. Hãy soạn lại.');
+   /* V130: không tin mốc/lời do AI viết — app tự ghi lại câu hát theo mốc đo từ nhạc */
+   let lyNote='';if(lyP.timed&&lang!=='none'){const en=window.IDECO_LYRIC.enforce(j.scenes,lyT,+segL.toFixed(1),parts.slice(1).map(x=>x.start));if(en.ok)j.scenes=en.scenes;j._lyric=lyT;lyNote=en.ok?' · 🎙 đã khớp '+lyT.length+' câu hát vào '+j.scenes.length+' cảnh':' · ⚠ AI ghi mốc cảnh sai dạng, chỉ khớp được bảng lời'}
    const ap=(Array.isArray(j.parts)&&j.parts.length?j.parts:[]);
    last={duration:Math.round(segL),refsUsed:refs,refsFp:refs?refFingerprint():'',title:j.title||'',cast:(j.characters||[]).map((c,i)=>({name:c.name||('Ca sĩ '+(i+1)),ref:c.ref||''})),mv:true,seg:{start:s0,len:segL,full:false},
     parts:parts.map((x,i)=>{const a=ap.find(y=>Math.abs(Number(y.start)-x.start)<3)||ap[i]||{};return {start:x.start,len:x.len,section:a.section||'',prompt:String(a.prompt||j.video_prompt)}}),bpm:m.bpm,musicName:m.file.name};
    $('vScOut').value=renderMV(j);$('vScVideo').value=$('vScOut').value;$('vScResult').style.display='block';meta();save();mvRunUI();
-   st('✓ Đã soạn MV “'+(j.title||'')+'” '+segL.toFixed(0)+'s · vũ đạo theo '+m.bpm+' BPM. Bấm 🎬 TẠO MV NGẮN bên dưới để tạo MV ngay tại đây.');
+   st('✓ Đã soạn MV “'+(j.title||'')+'” '+segL.toFixed(0)+'s · vũ đạo theo '+m.bpm+' BPM'+lyNote+(lyP.timed?'':' · Chưa có lời đúng giây: bấm 🎧 rồi soạn lại để cảnh khớp lời')+'. Bấm 🎬 TẠO MV NGẮN bên dưới để tạo MV ngay tại đây.');
    $('vScResult').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){curSchema=null;st('✕ '+(e.message||e),true)}
   finally{window.IDECO_V89_PROGRESS('v89ScriptProgress',$('vScStatus').textContent.startsWith('✓')?'done':'error',$('vScStatus').textContent.startsWith('✓')?'Đã hoàn tất MV':'Chưa hoàn tất MV');busy=false;$('vScGo').disabled=false;$('vScAgain').disabled=false}
@@ -18570,7 +18988,7 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>no(fr.error);fr.readAsDataURL(blob)});
   const r=await fetch((typeof UPLOAD_URL!=='undefined'&&UPLOAD_URL)||'https://kieai.redpandaai.co/api/file-base64-upload',{method:'POST',headers:{Authorization:'Bearer '+kKey(),'Content-Type':'application/json'},body:JSON.stringify({base64Data:b64,uploadPath:'ideco/mv-short',fileName:name})});
   const d=await r.json().catch(()=>({}));const u=pick(d);if(!u)throw Error('Upload '+name+' lỗi: '+(d.msg||('HTTP '+r.status)));return u}
- async function kCreate(model,input,label){const r=await fetch(kBase()+'/api/v1/jobs/createTask',{method:'POST',headers:{Authorization:'Bearer '+kKey(),'Content-Type':'application/json'},body:JSON.stringify({model,input})});const d=await r.json().catch(()=>({}));
+ async function kCreate(model,input,label){if(window.IDECO_LOCK)input=window.IDECO_LOCK.input(model,input);const r=await fetch(kBase()+'/api/v1/jobs/createTask',{method:'POST',headers:{Authorization:'Bearer '+kKey(),'Content-Type':'application/json'},body:JSON.stringify({model,input})});const d=await r.json().catch(()=>({}));
   if(!r.ok||Number(d.code)!==200||!d.data||!d.data.taskId)throw Error('Kie từ chối '+label+' (mã '+(d.code||r.status)+'): '+(d.msg||'không rõ'));return d.data.taskId}
  async function kPoll(id,label,maxMin){const t0=Date.now();let f=0;while(Date.now()-t0<maxMin*60000){await sleep(f?Math.min(15000,2500*f):4000);let x;
   try{const q=await fetch(kBase()+'/api/v1/jobs/recordInfo?taskId='+encodeURIComponent(id),{headers:{Authorization:'Bearer '+kKey()}});if(q.status>=500||q.status===429)throw 0;x=(await q.json()).data||{};f=0}catch(_){if(++f>40)throw Error('Mất kết nối khi chờ '+label+' (mã '+id+'). Bấm ↻ Tiếp tục lần trước.');ms(label+' · mạng chập chờn, đang hỏi lại...');continue}
@@ -18605,7 +19023,7 @@ body.video-workspace #tabVid>.vid-block-options{grid-row:3}
   if(!last||!last.mv||!last.parts)return ms('✕ Bấm ✨ TẠO KỊCH BẢN AI trước.','err');if(!kKey())return ms('✕ Chưa có API key Kie.','err');
   if(m.file.name!==last.musicName)return ms('✕ File nhạc đã đổi so với kịch bản — bấm ↺ Soạn lại.','err');
   const PX=mvEng()==='pixverse7';if(PX&&last.parts.some(x=>x.len>30.05))return ms('✕ PixVerse V7 nhận đoạn nhạc tối đa 30s/clip, nhưng kịch bản này chia clip '+last.parts.map(x=>Math.round(x.len)+'s').join(' + ')+'. Bấm ↺ Soạn lại sau khi chọn Model MV = PixVerse V7.','err');
-  let v90Parts;try{const script=v90ScriptText();v90Parts=last.parts.map(p=>v90PartText(script,p,last.parts.length));if(v90Parts.some(p=>p.length>4400))throw Error('Kịch bản một clip quá dài (trên 4400 ký tự). Hãy rút gọn ở ô tiếng Việt để tránh bị cắt mất nội dung khi gửi HappyWan.');}catch(e){return ms('✕ '+e.message,'err')}
+  let v90Parts;try{const script=v90ScriptText();v90Parts=last.parts.map(p=>v90PartText(script,p,last.parts.length));if(v90Parts.some(p=>p.length>5400))throw Error('Kịch bản một clip quá dài (trên 5400 ký tự). Hãy rút gọn ở ô tiếng Việt để tránh bị cắt mất nội dung khi gửi HappyWan.');}catch(e){return ms('✕ '+e.message,'err')}
   const MU=mvEng()==='muse2';if(MU&&last.parts.some(x=>x.len>30.05))return ms('✕ Muse Video 2.0 tối đa 30s/clip, nhưng kịch bản này chia clip '+last.parts.map(x=>Math.round(x.len)+'s').join(' + ')+'. Bấm ↺ Soạn lại sau khi chọn Model MV = Muse Video 2.0.','err');
   const KL=mvEng()==='kling45';if(KL&&last.parts.some(x=>x.len>45.05))return ms('✕ Kling 4.5 tối đa 45s/clip. Bấm ↺ Soạn lại.','err');
   const frame=!KL&&$('vScMvMode').value==='frame',res=$('vScMvRes').value==='720p'?'720P':'480P',EN=mvEngName();
