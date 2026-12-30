@@ -1780,7 +1780,7 @@ body:not(.clip-mode) #v73MobileExport,body:not(.clip-mode) #v73MobileProgress{di
       </div>
     </div>
     <div class="sec vid-block-prompt">
-      <label class="lbl">Mô tả video cần tạo</label>
+      <div class="vp-head"><label class="lbl" for="vPrompt">Mô tả video cần tạo</label><button type="button" id="vPromptClear">✕ Xóa hết</button></div>
       <textarea id="vPrompt" placeholder="VD: Nhân vật trong ảnh mỉm cười, quay nhẹ đầu, ánh sáng studio, camera zoom chậm vào sản phẩm..."></textarea>
       <div class="chips" id="vChips">
         <span class="chip" data-p="Giữ nguyên nhận diện khuôn mặt ảnh gốc, không đổi khẩu hình miệng">Giữ nguyên khuôn mặt</span>
@@ -3655,6 +3655,18 @@ function omniEditFromGallery(item, vEl){
 
 /* ---- DỰNG VIDEO ---- */
 $('btnGoVid').onclick = generateVideo;
+/* Xóa hết prompt để dán bản mới; bấm lại ngay thì lấy lại được */
+(function(){
+  var b = $('vPromptClear'), p = $('vPrompt'), last = null;
+  function paint(){ if(p.value) last = null; b.textContent = last !== null ? '↶ Lấy lại' : '✕ Xóa hết'; b.disabled = !p.value && last === null; }
+  function put(v){ p.value = v; p.dispatchEvent(new Event('input', { bubbles: true })); }
+  b.onclick = function(){
+    if(p.value){ var old = p.value; put(''); last = old; Array.prototype.forEach.call(document.querySelectorAll('#vChips .chip.on'), function(c){ c.classList.remove('on'); }); }
+    else if(last !== null){ put(last); }
+    paint(); p.focus();
+  };
+  p.addEventListener('input', paint); setInterval(function(){ if(p.offsetParent) paint(); }, 600); paint();
+})();
 
 /* Đổi model: khóa/mở đúng thời lượng & độ phân giải theo từng API */
 function applyVideoModelUi(){
@@ -7136,7 +7148,7 @@ $('clipDelete').onclick=function(){if(!clipDeleteSelected())toast('Không có bl
 $('clipSplit').onclick=clipSplitAtPlayhead;
 $('clipQuickDelete').onclick=function(){if(!clipDeleteSelected())toast('Không có block đang chọn hoặc dưới vạch cam',true)};
 $('clipQuickSplit').onclick=clipSplitAtPlayhead;
-$('clipClear').onclick=function(){if(!confirm('Tạo dự án CLIP mới và xóa toàn bộ timeline hiện tại?'))return;clipStopFlag=true;Object.keys(clipTracks).forEach(function(k){clipTracks[k]=[]});clipSelectedId=null;clipLastSelectedId=null;clipObjectUrls.forEach(function(u){try{URL.revokeObjectURL(u)}catch(_){}});clipObjectUrls=[];clipSetCurrentTime(0);clipRenderAll()};
+$('clipClear').onclick=function(){if(!window.__clipNoAsk&&!confirm('Tạo dự án CLIP mới và xóa toàn bộ timeline hiện tại?'))return;clipStopFlag=true;Object.keys(clipTracks).forEach(function(k){clipTracks[k]=[]});clipSelectedId=null;clipLastSelectedId=null;clipObjectUrls.forEach(function(u){try{URL.revokeObjectURL(u)}catch(_){}});clipObjectUrls=[];clipSetCurrentTime(0);clipRenderAll()};
 function clipSetCurrentTime(t){clipCurrentTime=Math.max(0,Math.min(clipTotalDuration(),t));var total=clipTotalDuration();$('clipSeek').value=Math.round((clipCurrentTime/total)*1000);$('clipTime').textContent=clipFmt(clipCurrentTime)+' / '+clipFmt(total);$('clipTlTime').textContent=clipFmt(clipCurrentTime);clipUpdatePlayhead();clipNativePreviewAt(clipCurrentTime,false);clipDrawAt(clipCurrentTime,false)}
 function clipUpdatePlayhead(){$('clipPlayhead').style.left=(clipCurrentTime*clipTimelinePx)+'px';clipRenderOverview()}
 var clipScrubState=null,clipScrubRAF=0,clipScrubPending=0;
@@ -13541,7 +13553,7 @@ body.clip-mode.v61-timeline-wide .clip-stage{padding-top:4px!important;padding-b
     }
     if($('clipClear')&&!$('clipClear').dataset.v61Wrapped){
       var oldClear=$('clipClear').onclick;$('clipClear').dataset.v61Wrapped='1';
-      $('clipClear').onclick=function(e){var before=clipAll().length;if(oldClear)oldClear.call(this,e);if(before&&clipAll().length===0){currentId=null;currentName='';updateName()}}
+      $('clipClear').onclick=function(e){var before=clipAll().length;if(oldClear)oldClear.call(this,e);if((before||window.__clipNoAsk)&&clipAll().length===0){currentId=null;currentName='';updateName()}}
     }
     if($('v61ProjectClose'))$('v61ProjectClose').onclick=closeModal;
     if($('v61ProjectModal'))$('v61ProjectModal').addEventListener('click',function(e){if(e.target===this)closeModal()});
@@ -15665,6 +15677,7 @@ const label=t=>document.getElementById('idecoSaveState').textContent=t;
 function signature(){return JSON.stringify(clipTracks,(k,v)=>['video','audio','img','file','blob'].includes(k)||k.startsWith('_')?undefined:v)}
 async function save(){if(!ready||saving||window.clipExporting||document.body.classList.contains('v42-exporting'))return;let sig;try{sig=signature()}catch(e){return}if(sig===last)return;saving=true;try{const rec=await io.serialize('Phiên dựng tự lưu · 4 ngày',id);if(rec.missing)throw Error('Có media chưa tải được để lưu');rec.expiresAt=Date.now()+ttl;await io.put(rec);localStorage.setItem(id,JSON.stringify({updatedAt:rec.updatedAt,expiresAt:rec.expiresAt}));last=sig;label('✓ Tự lưu lúc '+new Date().toLocaleTimeString('vi-VN')+' · giữ 4 ngày')}catch(e){label('⚠ Chưa lưu được: '+e.message)}finally{saving=false}}
 (async()=>{try{const rec=await io.get(id);if(rec&&rec.expiresAt>Date.now()&&Object.values(clipTracks).every(a=>!a.length)){await io.restore(rec);label('✓ Đã khôi phục phiên dựng trên máy')}else if(rec&&rec.expiresAt<=Date.now()){await io.remove(id);label('Phiên tự lưu cũ đã hết hạn 4 ngày')}else label('Tự lưu phiên dựng mỗi 15 giây · giữ 4 ngày');last=signature()}catch(e){label('⚠ Không đọc được phiên lưu: '+e.message)}ready=true})();
+window.IDECO_CLIP_AUTOSAVE_CLEAR=async()=>{for(let i=0;saving&&i<150;i++)await new Promise(r=>setTimeout(r,100));saving=true;try{await io.remove(id);localStorage.removeItem(id);last=signature();label('Đã xóa bản tự lưu, sẵn sàng dựng mới')}finally{saving=false}};
 setInterval(save,15000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});window.addEventListener('beforeunload',e=>{if(saving||ready&&signature()!==last){e.preventDefault();e.returnValue=''}});
 })();
 </script><style id="ideco-v7-light">
@@ -21685,6 +21698,17 @@ body.clip-mode.v72-editor.v80.v80 #tabClip #v80TBar button:hover{background:#eef
 .v80-sc .v80-acts{margin-top:9px}.v80-acts .pri2{border-color:var(--v80-red);color:#b32413}
 @media(max-width:900px){#v80WInput{min-height:56px;font-size:16px}#v80Ai .v80-plb textarea{font-size:16px}#v80Mode{margin-top:6px}#v80WSend{min-height:44px}.v80-opt[open]{max-height:28dvh;overflow:auto}#v80Ai.v80-mw{height:min(74dvh,680px)}#v80Ai .v80-wshelf .cap{min-height:26px}#v80Ai .v80-wshelf .cap+button{min-height:22px}}
 .v80-ct{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:12.5px;font-weight:600;cursor:pointer}.v80-ct input{accent-color:var(--v80-red);width:16px;height:16px}
+.v80-ph .v80-wipe{margin-left:auto;min-height:32px;padding:0 10px;border:1px solid var(--v80-line);border-radius:8px;background:#fff;color:var(--v80-ink);font-size:12px;font-weight:600}.v80-ph .v80-wipe:hover{border-color:var(--v80-red);color:#b32413}.v80-ph .v80-wipe+.v80-x{margin-left:0}
+body.clip-mode.v72-editor.v80.v80 .clip-head>button#v80Reset{display:inline-flex!important;align-items:center;flex:0 0 auto!important}
+body.clip-mode.v72-editor.v80.v80 .v61-project-actions{flex-wrap:nowrap!important}
+body.clip-mode.v72-editor.v80.v80 .v61-save-progress{white-space:nowrap;font-size:11.5px}
+body.clip-mode.v72-editor.v80.v80 .v61-project-actions:has(.v61-save-progress:not(:empty)) .v61-project-name{display:none!important}
+@media(min-width:1301px) and (max-width:1560px){body.clip-mode.v72-editor.v80.v80.v80-dock .v61-project-name{display:none!important}}
+@media(max-width:900px){body.clip-mode.v72-editor.v80.v80 .clip-head>button#v80Reset{margin-left:auto!important;min-height:40px!important}}
+.v80-ph strong,.v80-ph em,.v80-ph .v80-wipe{white-space:nowrap}
+@media(min-width:901px) and (max-width:1300px){#v80Ai .v80-ph em{display:none}}
+.vp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.vp-head .lbl{margin:0}
+#vPromptClear{flex:0 0 auto;min-height:36px;padding:0 13px;border:1px solid #d9b8b2;border-radius:9px;background:#fff;color:#b32413;font:700 13px 'Be Vietnam Pro',system-ui;cursor:pointer}#vPromptClear:hover:not(:disabled){background:#fdeeeb}#vPromptClear:disabled{opacity:.45;cursor:default}
 </style>
 <script id="ideco-v80-workspace">
 (function(){
@@ -22972,7 +22996,7 @@ const run=wrun=newRun();opt.open=false;paint();const st=status(wput);
       /* Cảnh không đổi thì giữ nguyên cả đối tượng, để video đang tạo vẫn báo đúng chỗ */
       N.scenes=N.scenes.map(s=>{const o=base.scenes.find(x=>x.id===s.id);return o&&o.prompt===s.prompt&&o.duration===s.duration?Object.assign(o,{cont:s.cont,title:s.title,story:s.story,camera:s.camera,dialogue:s.dialogue,sound:s.sound}):s})}
     D=N;if(!base)old=[];st.end();draw(true);save();try{refreshCredits()}catch(_){}
-  }catch(e){st.end();if(!inW.value){inW.value=q;growW()}if(e instanceof Stop)me.remove();else{console.error('[V80 viết]',e);wput(mk('div','v80-bot err',e.message||String(e)))}if(!D&&!wl.children.length)hello()}
+  }catch(e){st.end();if(!me.isConnected)return;if(!inW.value){inW.value=q;growW()}if(e instanceof Stop)me.remove();else{console.error('[V80 viết]',e);wput(mk('div','v80-bot err',e.message||String(e)))}if(!D&&!wl.children.length)hello()}
   finally{busy=null;wrun=null;paint()}
 }
 
@@ -23076,8 +23100,26 @@ function hello(){const d=mk('div','v80-intro');d.append(mk('h4','','Kể ý tư�
   d.append(g);wl.append(d)}
 shelfW();paint();if(D){D.scenes.forEach(s=>{s.duration=snapDur(S.model,num(s.duration,10));s.clip=null});picN=Math.max(0,...D.scenes.flatMap(s=>marks(s.prompt)));draw(true)}else hello();
 let first='edit';try{first=localStorage.getItem('ideco.v80.mode')==='write'?'write':'edit'}catch(_){}mode(first);
-return {readLen,split,mode,isOn,attach,get draft(){return D},get job(){return job},get pics(){return pics},form,write,makeAll,readPlan}
+const clear=()=>{if(wrun)wrun.kill();if(batch)batch.stop=true;D=null;old=[];pics=[];picN=0;card=null;cards=new Map();inW.value='';growW();wl.replaceChildren();hello();shelfW();paint();save()};
+return {clear,dirty:()=>!!(D||busy||pics.length||inW.value.trim()),readLen,split,mode,isOn,attach,get draft(){return D},get job(){return job},get pics(){return pics},form,write,makeAll,readPlan}
 })();
+/* ---- Xóa lịch sử trò chuyện, làm mới toàn bộ CLIP ---- */
+function wipeChat(){history=[];held=[];inp.value='';grow();const keep=new Set(clipAll().flatMap(x=>x.motion&&x.motion.ids||[]));for(const k of [...refs.keys()])if(!keep.has(k))refs.delete(k);if(!refs.size)refN=0;shelve();intro()}
+{const b=mk('button','v80-wipe','Xóa lịch sử');b.type='button';b.title='Xóa cuộc trò chuyện, ảnh đính kèm và bài đang viết để làm lại từ đầu';
+ b.onclick=()=>{
+  if(W.isOn()){if(W.dirty()&&!confirm('Xóa toàn bộ kịch bản, prompt, lịch sử và ảnh đính kèm trong khung viết này? Không lấy lại được.\n\nVideo trên timeline vẫn giữ nguyên.'))return;W.clear();return say('Đã xóa, mời viết prompt mới')}
+  if(running)return say('AI đang dựng, hãy bấm Dừng trước khi xóa lịch sử',true);if(!log.querySelector('.v80-intro')&&!confirm('Xóa lịch sử trò chuyện với AI Edit? Video trên timeline vẫn giữ nguyên.'))return;wipeChat();inp.focus();say('Đã xóa lịch sử, mời nhập yêu cầu mới')};
+ P.querySelector('.v80-ph .v80-x').before(b)}
+{const b=mk('button','','↻ Làm mới');b.type='button';b.id='v80Reset';b.title='Xóa hết nội dung CLIP đang lưu trên máy để dựng video mới';
+ b.onclick=async()=>{
+  if(running||V.busy)return say('AI đang dựng, hãy bấm Dừng trước',true);if(document.body.classList.contains('v64-export-running'))return say('Đang xuất video, đợi xong rồi làm mới',true);if(W.job)return say('Đang tạo video, đợi xong rồi làm mới để không mất video đã tốn credit',true);
+  if(!confirm('Làm mới CLIP để dựng video mới?\n\nSẽ xóa: timeline, bản tự lưu trên máy, lịch sử AI, kịch bản và ảnh đính kèm.\nVẫn giữ: các dự án đã bấm Lưu và video trong tab Dựng Video.\n\nKhông hoàn tác được.'))return;
+  b.disabled=true;try{if(document.body.classList.contains('v32-playing'))$('clipPreviewBtn').click();
+   window.__clipNoAsk=true;try{$('clipClear').click()}finally{window.__clipNoAsk=false}
+   const bin=$('clipMediaBin');if(bin)bin.replaceChildren();envCache.clear();wipeChat();W.clear();
+   await window.IDECO_CLIP_AUTOSAVE_CLEAR();say('Đã làm mới CLIP, sẵn sàng dựng video mới')
+  }catch(e){console.error('[V80 làm mới]',e);say('Timeline đã xóa nhưng chưa xóa được bản tự lưu: '+(e.message||e),true)}finally{b.disabled=false}};
+ const h=document.querySelector('.clip-head b');(h.parentElement.classList.contains('clip-head')?h:h.parentElement).after(b)}
 intro();
 V.test={scan,apply,localPlan,describe,parse,ask};
 console.info('[IDECO V80] Bàn dựng mới + AI Edit '+MODE);
