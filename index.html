@@ -21684,6 +21684,7 @@ body.clip-mode.v72-editor.v80.v80 #tabClip #v80TBar button:hover{background:#eef
 .v80-sc[data-st=run] .v80-sst{color:#8a5800}.v80-sc[data-st=ok] .v80-sst{color:#12663a}.v80-sc[data-st=err] .v80-sst{color:#a02312}
 .v80-sc .v80-acts{margin-top:9px}.v80-acts .pri2{border-color:var(--v80-red);color:#b32413}
 @media(max-width:900px){#v80WInput{min-height:56px;font-size:16px}#v80Ai .v80-plb textarea{font-size:16px}#v80Mode{margin-top:6px}#v80WSend{min-height:44px}.v80-opt[open]{max-height:28dvh;overflow:auto}#v80Ai.v80-mw{height:min(74dvh,680px)}#v80Ai .v80-wshelf .cap{min-height:26px}#v80Ai .v80-wshelf .cap+button{min-height:22px}}
+.v80-ct{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:12.5px;font-weight:600;cursor:pointer}.v80-ct input{accent-color:var(--v80-red);width:16px;height:16px}
 </style>
 <script id="ideco-v80-workspace">
 (function(){
@@ -22845,8 +22846,24 @@ $('clipClear').addEventListener('click',()=>{if(!clipAll().length){history=[];he
 const W=V.writer=(()=>{
 const LS='ideco.v80.writer',DUR={grok:[6,10,15,30],happywan:[6,10,15,30,45],pixverse7:[6,10,15,30,45,60],kling45:[6,10,15,30,45],muse2:[6,10,15,30],wan30:[6,10,15,30],seedance25flash:[10,15,30]},RES={omni:['360p','720p'],minimaxh3:['768P','2K'],muse2:['720p'],kling45:['480p','1080p']};
 const durs=m=>DUR[m]||[6,10,15],ress=m=>RES[m]||['480p','720p'],snapDur=(m,d)=>durs(m).find(x=>x>=d-.5)||durs(m).slice(-1)[0];
-const maxRef=m=>m==='minimaxh3'?1:Math.min(20,V_REF_LIMITS[m]||V_REF_MAX);
-let D=null,old=[],pics=[],picN=0,job=null,batch=null,busy=null,wrun=null,S={kind:'script',total:'auto',aspect:'',voice:'auto',model:'',res:'720p'},cards=new Map();
+const maxRef=(m,d)=>m==='minimaxh3'||m==='grok'&&d===30?1:Math.min(20,V_REF_LIMITS[m]||V_REF_MAX);
+/* Chia đoạn: càng ít prompt càng tốt. 30 giây = 1 prompt; 60 giây = 2 prompt 30 giây nối liền. */
+function split(total,seg,m){
+  const A=durs(m);if(seg>A[A.length-1])seg=0;if(!seg&&total>30&&total<=45&&A.includes(45)&&total>40)return [45];
+  const cap=A.filter(x=>x<=(seg||30)).slice(-1)[0]||A[0],o=[];let t=total;while(t>cap+2){o.push(cap);t-=cap}if(t>2||!o.length)o.push(snapDur(m,t));return o
+}
+/* Đọc thời lượng người dùng ghi trong câu. Nhiều con số khác nhau (kịch bản có mốc giây) thì để AI tự hiểu. */
+function readLen(q){
+  let t=q.normalize('NFC').toLowerCase(),seg=0,cnt=0;const U='\\s*(?:s|giây|giay|sec|seconds?)(?![\\p{L}\\d])',P='(?:đoạn|cảnh|prompt|clip|phần|video)';
+  t=t.replace(/(\d+)\s*phút(?:\s*(\d+)\s*(?:s|giây)?(?![\p{L}\d])|\s*rưỡi)?/gu,(m,a,b)=>(a*60+(b?+b:/rưỡi/.test(m)?30:0))+' giây');
+  t=t.replace(new RegExp('\\d+(?:[.,]\\d+)?(?:'+U+')?\\s*(?:-|–|—|đến|tới|→)\\s*\\d+(?:[.,]\\d+)?'+U,'gu'),' ');
+  t=t.replace(new RegExp('(?:mỗi|từng)\\s+'+P+'(?:\\s+(?:dài|là|khoảng|prompt|video))*\\s*(\\d+)'+U,'gu'),(m,a)=>{seg=+a;return ' '});
+  t=t.replace(new RegExp('(\\d+)\\s*(?:đoạn|prompt|clip)(?:\\s+(?:dài|video|prompt|liền\\s+(?:nhau|mạch)))*\\s*(\\d+)'+U,'gu'),(m,a,b)=>{cnt=+a;seg=+b;return ' '});
+  if(!cnt){const m=t.match(/(\d+)\s*(?:đoạn|prompt|clip)(?![\p{L}])/u);if(m)cnt=+m[1]}
+  const L=[...new Set([...t.matchAll(new RegExp('(\\d+)'+U,'gu'))].map(m=>+m[1]))].filter(x=>x>=3&&x<=600);
+  let total=L.length===1?L[0]:0;if(!total&&seg&&cnt)total=seg*cnt;if(total&&!seg&&cnt>0&&cnt<=20&&total/cnt>=5)seg=Math.ceil(total/cnt);return {total,seg}
+}
+let D=null,old=[],pics=[],picN=0,job=null,batch=null,busy=null,wrun=null,S={kind:'script',total:'auto',seg:'auto',aspect:'',voice:'auto',model:'',res:'720p'},cards=new Map();
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s){Object.assign(S,s.S||{});if(s.D&&Array.isArray(s.D.scenes))D=s.D}}catch(_){}
 const vm=$('vModel'),models=[...vm.options].map(o=>[o.value,o.textContent.split(' — ')[0].split(' · ')[0].replace(/^[^\p{L}]+/u,'').trim()]);
 if(!models.some(m=>m[0]===S.model))S.model=vm.value;
@@ -22865,13 +22882,14 @@ const wput=e=>{wl.append(e);wl.scrollTop=wl.scrollHeight;return e};
 /* ---- Tùy chọn ---- */
 const kinds=mk('div','v80-kind'),kb=[['script','Kịch bản chi tiết'],['prompt','Prompt video']].map(([k,t])=>{const b=mk('button','',t);b.type='button';b.onclick=()=>{S.kind=k;paint();save()};kinds.append(b);return [k,b]});
 const opt=mk('details','v80-opt'),sm=mk('summary');opt.append(sm);const og=mk('div','v80-og');opt.append(og);
-const sel={};function pick(k,label,list,wide){const l=mk('label',wide?'wide':'',label),s=mk('select');sel[k]=s;fill(k,list);s.onchange=()=>{S[k]=s.value;if(k==='model'){fixRes();fill('res',ress(S.model).map(x=>[x,x]));if(D)D.scenes.forEach(z=>z.duration=snapDur(S.model,z.duration))}paint();if(D&&(k==='model'||k==='res'))draw();save()};l.append(s);og.append(l)}
+const sel={};function pick(k,label,list,wide){const l=mk('label',wide?'wide':'',label),s=mk('select');sel[k]=s;fill(k,list);s.onchange=()=>{S[k]=s.value;if(k==='model'){fixRes();fill('res',ress(S.model).map(x=>[x,x]));if(D){const M=durs(S.model).slice(-1)[0];if(D.scenes.some(z=>z.duration>M))say(nameOf(S.model)+' chỉ tạo tối đa '+M+' giây mỗi lần, các đoạn dài hơn đã rút về '+M+' giây. Hãy bấm sửa bài để AI viết lại cho khớp',true);D.scenes.forEach(z=>z.duration=snapDur(S.model,z.duration))}}paint();if(D&&(k==='model'||k==='res'))draw();save()};l.append(s);og.append(l)}
 function fill(k,list){sel[k].replaceChildren(...list.map(([v,t])=>{const o=mk('option','',t);o.value=v;return o}));sel[k].value=S[k];if(sel[k].selectedIndex<0){sel[k].selectedIndex=0;S[k]=sel[k].value}}
 pick('total','Tổng thời lượng',[['auto','Theo ý tưởng'],['6','6 giây'],['10','10 giây'],['15','15 giây'],['30','30 giây'],['45','45 giây'],['60','60 giây'],['90','90 giây'],['120','2 phút'],['180','3 phút']]);
+pick('seg','Độ dài mỗi prompt',[['auto','Liền mạch 30 giây'],['10','10 giây'],['15','15 giây'],['30','30 giây'],['45','45 giây'],['60','60 giây']]);
 pick('aspect','Khung hình',[['','Theo khung dự án'],['9:16','9:16 dọc'],['16:9','16:9 ngang'],['1:1','1:1 vuông'],['2:3','2:3'],['3:2','3:2']]);
 pick('voice','Lời nói',[['auto','Theo ý tưởng'],['dialogue','Nhân vật nói'],['narration','Lời dẫn ngoài hình'],['none','Không lời']]);
 pick('res','Chất lượng',ress(S.model).map(x=>[x,x]));
-pick('model','Model dựng video',models,true);
+pick('model','Model dựng video',models);
 const inW=mk('textarea');inW.id='v80WInput';inW.setAttribute('aria-label','Ý tưởng, kịch bản hoặc prompt');
 const shW=mk('div','v80-wshelf'),pf=mk('input');pf.type='file';pf.accept='image/*';pf.multiple=true;pf.hidden=true;pf.onchange=()=>{attach([...pf.files]);pf.value=''};
 const clipB=clip.cloneNode(true);clipB.id='';clipB.className='v80-clipb';clipB.title='Đính kèm ảnh nhân vật, sản phẩm, bối cảnh (hoặc dán, kéo thả vào đây)';clipB.onclick=()=>pf.click();
@@ -22884,9 +22902,9 @@ inW.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filte
 const nameOf=m=>(models.find(x=>x[0]===m)||[m,m])[1];
 function paint(){
   kb.forEach(([k,b])=>{b.classList.toggle('on',S.kind===k);b.setAttribute('aria-pressed',String(S.kind===k))});
-  const t=k=>sel[k].options[sel[k].selectedIndex].text;sm.textContent=[S.total==='auto'?'Tự chọn thời lượng':t('total'),S.aspect||$('clipAspect').value,S.voice==='auto'?'':t('voice'),nameOf(S.model)+' '+S.res].filter(Boolean).join(' · ');
+  const t=k=>sel[k].options[sel[k].selectedIndex].text;sm.textContent=[S.total==='auto'?'Thời lượng theo ý tưởng':t('total'),S.seg==='auto'?'':'mỗi prompt '+S.seg+' giây',S.aspect||$('clipAspect').value,S.voice==='auto'?'':t('voice'),nameOf(S.model)+' '+S.res].filter(Boolean).join(' · ');
   fresh.hidden=!D;kinds.hidden=!!D;goW.textContent=busy?'Dừng':D?'Sửa bài này':S.kind==='script'?'Viết kịch bản':'Viết prompt';goW.classList.toggle('stop',!!busy);inW.disabled=!!busy;
-  inW.placeholder=D?'Muốn sửa gì? Ví dụ: cảnh 2 vui hơn, thêm một cảnh cuối quay cận sản phẩm':S.kind==='script'?'Ý tưởng hoặc kịch bản thô. Ví dụ: dược sĩ trong Ảnh 1 giới thiệu kem chống nắng ở Ảnh 2, tươi sáng, có lời thoại':'Mô tả cảnh muốn tạo. Ví dụ: sản phẩm ở Ảnh 1 xoay chậm trên mặt nước, nắng sớm, quay cận';
+  inW.placeholder=D?'Muốn sửa gì? Ví dụ: đoạn 2 vui hơn, kết thúc bằng cận sản phẩm':S.kind==='script'?'Ý tưởng hoặc kịch bản thô. Ví dụ: dược sĩ trong Ảnh 1 giới thiệu kem chống nắng ở Ảnh 2, tươi sáng, có lời thoại':'Mô tả cảnh muốn tạo. Ví dụ: sản phẩm ở Ảnh 1 xoay chậm trên mặt nước, nắng sớm, quay cận';
 }
 $('clipAspect').addEventListener('change',()=>paint());
 function shelfW(){shW.replaceChildren();for(const r of pics){const f=mk('figure'),i=mk('img');i.src=r.url;i.alt=r.name;const x=mk('button','','✕');x.type='button';x.setAttribute('aria-label','Bỏ Ảnh '+r.n);x.onclick=()=>{pics=pics.filter(z=>z!==r);if(!pics.length&&!D)picN=0;shelfW();if(D)draw()};const c=mk('button','cap','Ảnh '+r.n);c.type='button';c.title='Chèn “Ảnh '+r.n+'” vào ô nhập';c.onclick=()=>{const a=inW.selectionStart,s=inW.value,p=a&&!/\s$/.test(s.slice(0,a))?' ':'';inW.setRangeText(p+'Ảnh '+r.n+' ',a,inW.selectionEnd,'end');growW();inW.focus()};f.append(i,c,x);shW.append(f)}shW.style.display=pics.length?'flex':'none'}
@@ -22897,25 +22915,28 @@ async function attach(files){
 }
 
 /* ---- Gọi AI ---- */
-const WR=()=>`You are an award-level film director and prompt engineer inside IDECO's video studio. From the user's idea, rough script or raw prompt (Vietnamese) and the attached reference images, write a production-ready plan of shots. Each scene is sent as ONE separate request to an AI video model that has no memory of the other scenes, then the clips are joined in order on a timeline.
+const WR=(plan,seg)=>`You are an award-level film director and prompt engineer inside IDECO's video studio. From the user's idea, rough script or raw prompt (Vietnamese) and the attached reference images, write a production-ready plan of shots. Each scene is sent as ONE separate request to an AI video model that has no memory of the other scenes, then the clips are joined in order on a timeline.
 
 Return ONLY one JSON object, no markdown:
-{"title":"short Vietnamese title","logline":"1-2 Vietnamese sentences","style":"Vietnamese: look, light, palette, mood","characters":[{"name":"","look":"Vietnamese: age, face, hair, outfit"}],"scenes":[{"id":"s1","title":"short Vietnamese","duration":10,"story":"Vietnamese: what happens, beat by beat","camera":"Vietnamese: framing, lens feel, camera movement","dialogue":"exact spoken Vietnamese words with speaker name, or empty","sound":"Vietnamese: ambience, effects, music","prompt":"the full Vietnamese prompt"}],"note":"one Vietnamese sentence the user should know, or empty"}
+{"title":"short Vietnamese title","logline":"1-2 Vietnamese sentences","style":"Vietnamese: look, light, palette, mood","characters":[{"name":"","look":"Vietnamese: age, face, hair, outfit"}],"scenes":[{"id":"s1","title":"short Vietnamese","duration":30,"continues":false,"story":"Vietnamese: what happens, beat by beat","camera":"Vietnamese: framing, lens feel, camera movement","dialogue":"exact spoken Vietnamese words with speaker name, or empty","sound":"Vietnamese: ambience, effects, music","prompt":"the full Vietnamese prompt"}],"note":"one Vietnamese sentence the user should know, or empty"}
 
 SCENES
-- duration must be one of: ${durs(S.model).join(', ')} (seconds). ${S.total==='auto'?'Take the total length from the request; if it gives none, choose what the idea really needs, usually 10 to 30 seconds.':'Total length must be about '+S.total+' seconds.'} Use as few scenes as the story needs: one scene can hold several timed shots. Split when place, time or cast changes, or when the total is longer than ${durs(S.model).slice(-1)[0]} seconds. At most 20 scenes.
-- ${S.kind==='script'?'Output kind: DETAILED SCRIPT. Fill story, camera, dialogue and sound richly for every scene, with a clear hook in the first 2 seconds, development and ending.':'Output kind: VIDEO PROMPT. Put all craft into "prompt"; keep story, camera, dialogue and sound to one short line or empty. Prefer a single scene unless the length needs more.'}
+- duration must be one of: ${durs(S.model).join(', ')} (seconds). A "scene" here is one SEGMENT = one prompt = one generated video, not one camera shot.
+- ${plan?'MANDATORY SEGMENTS: return exactly '+plan.length+' scene'+(plan.length>1?'s':'')+' with durations '+plan.join(' + ')+' seconds, in that order. Never more, never fewer.':'Use the FEWEST segments: never chop a video into 10-second pieces. Up to 30 seconds is always ONE scene with one prompt; 60 seconds is TWO scenes of 30 seconds; 90 is three of 30.'+(seg?' The user wants each prompt to be '+seg+' seconds.':'')+' If the request states no length, use one single scene of 15 or 30 seconds. Obey any explicit segment length or count in the request.'}
+- All changes of shot, place or time inside a segment go into that one prompt as consecutive time ranges covering it from 0 to its last second. If the user asks for "liền mạch" or one take, describe a single continuous shot with no cuts.
+- Segments join directly: each next one opens at the exact place, pose, light and camera position where the previous ended, and carries the action forward without recap or new introduction. State that end state at the end of one prompt and the same state at the start of the next. Set "continues":true on such a segment; false for the first one or when the story really jumps to another place or time. At most 20 scenes.
+- ${S.kind==='script'?'Output kind: DETAILED SCRIPT. Fill story, camera, dialogue and sound richly for every scene, with a clear hook in the first 2 seconds, development and ending.':'Output kind: VIDEO PROMPT. Put all craft into "prompt"; keep story, camera, dialogue and sound to one short line or empty. '}
 - Aspect ratio ${S.aspect||$('clipAspect').value}: compose for it.
 - Speech: ${({auto:'follow the idea.',dialogue:'characters speak on camera in Vietnamese.',narration:'off-screen Vietnamese narration only; nobody on screen moves their lips to speak.',none:'no speech at all, only ambience and music.'})[S.voice]} Spoken text must fit: at most 3 Vietnamese syllables per second of the scene, leaving room to breathe.
 
 THE "prompt" FIELD
-- Vietnamese, natural and precise, 90 to 350 words, never above 3500 characters. Self-contained: restate setting, light, style and every character's full appearance word for word in each scene, because the model sees only this text and the images.
-- Order: subject and setting; action over time with ranges covering the whole duration such as "0-3 giây: ..."; camera and lens; light and colour; exact speech in quotes with who speaks and the tone; sound; then what must stay unchanged. Describe concrete visible motion, not abstract feelings.
+- Vietnamese, natural and precise, about 120 to 250 words for 10-15 seconds and 250 to 500 words for 30 seconds or more, never above 3800 characters. Self-contained: restate setting, light, style and every character's full appearance word for word in each scene, because the model sees only this text and the images.
+- Order: subject and setting; action over time with ranges covering the whole duration such as "0-5 giây: ...", "5-12 giây: ..."; camera and lens; light and colour; exact speech in quotes with who speaks and the tone; sound; then what must stay unchanged. Describe concrete visible motion, not abstract feelings.
 - The prompt must agree with story, camera, dialogue and sound.
 - Do not ask for on-screen text, captions or logos drawn by the model unless the user wants it; clean text is added in the editor afterwards.
 
 REFERENCE IMAGES
-- Images are called "Ảnh 1", "Ảnh 2"... Look at each one and decide its role: person, product, place or style. In every scene that uses an image, name it in the prompt exactly in that form with a capital Ả, for example "người phụ nữ trong Ảnh 1", and say what to keep: face, hair, outfit, packaging shape, label, colour. Mention only images the scene needs, at most ${maxRef(S.model)} per scene, most important first. Never mention an image that was not attached.
+- Images are called "Ảnh 1", "Ảnh 2"... Look at each one and decide its role: person, product, place or style. In every scene that uses an image, name it in the prompt exactly in that form with a capital Ả, for example "người phụ nữ trong Ảnh 1", and say what to keep: face, hair, outfit, packaging shape, label, colour. Mention only images the scene needs, at most ${maxRef(S.model,plan?plan[0]:0)} per scene, most important first. Never mention an image that was not attached.
 - When a scene uses exactly one image the video usually opens on that very picture, so make the first moment match it.
 - Without images, invent consistent people and repeat their description.
 
@@ -22927,22 +22948,29 @@ CONTENT
 function readPlan(t){
   const f=t.match(/```(?:json)?\s*([\s\S]*?)```/i);if(f)t=f[1];const a=t.indexOf('{'),b=t.lastIndexOf('}');let d;try{d=JSON.parse(t.slice(a,b+1))}catch(_){throw Error('Bài viết AI trả về không đọc được. Hãy gửi lại.')}
   const str=x=>x==null?'':typeof x==='string'?x.trim():Array.isArray(x)?x.map(str).join('\n'):typeof x==='object'?Object.values(x).map(str).join(': '):String(x),ids=new Set();
-  const L=(Array.isArray(d.scenes)?d.scenes:[]).filter(s=>s&&str(s.prompt)).slice(0,20).map((s,i)=>{let id=str(s.id)||'s'+(i+1);while(ids.has(id))id+='b';ids.add(id);return {id,title:str(s.title)||'Cảnh '+(i+1),duration:snapDur(S.model,num(s.duration,10)),story:str(s.story),camera:str(s.camera),dialogue:str(s.dialogue),sound:str(s.sound),prompt:str(s.prompt),st:'',msg:''}});
+  const L=(Array.isArray(d.scenes)?d.scenes:[]).filter(s=>s&&str(s.prompt)).slice(0,20).map((s,i)=>{let id=str(s.id)||'s'+(i+1);while(ids.has(id))id+='b';ids.add(id);return {id,title:str(s.title)||'Đoạn '+(i+1),duration:snapDur(S.model,num(s.duration,10)),cont:i>0&&s.continues!==false,story:str(s.story),camera:str(s.camera),dialogue:str(s.dialogue),sound:str(s.sound),prompt:str(s.prompt),st:'',msg:''}});
   if(!L.length)throw Error('AI chưa viết được cảnh nào. Hãy mô tả ý tưởng rõ hơn.');
   return {kind:S.kind,title:str(d.title)||'Video mới',logline:str(d.logline),style:str(d.style),characters:(Array.isArray(d.characters)?d.characters:[]).map(c=>({name:str(c&&c.name),look:str(c&&c.look)})).filter(c=>c.name||c.look),note:str(d.note),scenes:L}
 }
-const bare=d=>({title:d.title,logline:d.logline,style:d.style,characters:d.characters,scenes:d.scenes.map(({id,title,duration,story,camera,dialogue,sound,prompt})=>({id,title,duration,story,camera,dialogue,sound,prompt}))});
+const bare=d=>({title:d.title,logline:d.logline,style:d.style,characters:d.characters,scenes:d.scenes.map(({id,title,duration,cont,story,camera,dialogue,sound,prompt})=>({id,title,duration,continues:!!cont,story,camera,dialogue,sound,prompt}))});
 async function write(){
   const q=inW.value.trim()||(pics.length&&!D?'Xem ảnh đính kèm và đề xuất một video ngắn phù hợp nhất.':'');if(busy)return;if(!q){inW.focus();return say(D?'Nhập điều muốn sửa trước đã':'Nhập ý tưởng hoặc kịch bản trước đã',true)}
-  const base=D;if(!base)wl.replaceChildren();const me=mk('div','v80-me',q);wput(me);inW.value='';growW();busy=true;if(base)S.kind=base.kind||S.kind;const run=wrun=newRun();opt.open=false;paint();const st=status(wput);
+  const base=D;if(!base)wl.replaceChildren();const me=mk('div','v80-me',q);wput(me);inW.value='';growW();busy=true;if(base)S.kind=base.kind||S.kind;
+  const ln=readLen(q),seg=ln.seg||(S.seg==='auto'?0:+S.seg),total=base?0:ln.total||(S.total==='auto'?0:+S.total);let moved='';
+  /* Model chỉ tạo tối đa 15 giây thì không thể ra một prompt 30 giây liền mạch */
+  if(total>15&&(seg?seg>15:true)&&durs(S.model).slice(-1)[0]<30&&models.some(m=>m[0]==='happywan')){moved=nameOf(S.model)+' chỉ tạo tối đa '+durs(S.model).slice(-1)[0]+' giây mỗi lần, nên đã chuyển sang HappyWan để giữ đoạn dài liền mạch.';S.model=sel.model.value='happywan';fixRes();fill('res',ress(S.model).map(x=>[x,x]))}
+  const plan=total?split(total,seg,S.model):null,real=plan?plan.reduce((a,b)=>a+b,0):0;if(plan&&Math.abs(real-total)>2)moved+=(moved?' ':'')+nameOf(S.model)+' không có mức '+total+' giây, nên dùng '+plan.join(' + ')+' giây.';
+const run=wrun=newRun();opt.open=false;paint();const st=status(wput);
   st.tell(pics.length?'AI đang xem '+pics.length+' ảnh và ý tưởng':'AI đang đọc ý tưởng');
   try{
-    const content=[{type:'text',text:WR()},...pics.flatMap(r=>[{type:'text',text:'Ảnh '+r.n+': "'+r.name+'", '+r.w+'x'+r.h+(r.alpha?', transparent background (shown here on grey)':'')},{type:'image',source:{type:'base64',media_type:'image/jpeg',data:r.data}}]),{type:'text',text:(base?'CURRENT DRAFT:\n'+JSON.stringify(bare(base))+'\n\nCHANGE REQUEST:\n':'USER REQUEST:\n')+q+(pics.length?'':'\n\n(No reference images attached.)')}];
-    const text=await ask(null,st.tell,run,null,{messages:[{role:'user',content}],effort:'medium',max:32000,onText:t=>{const n=(t.match(/"prompt"\s*:/g)||[]).length;st.tell(n?'AI đang viết cảnh '+n:'AI đang dựng ý tưởng')}});check(run);
-    const N=readPlan(text);
+    const content=[{type:'text',text:WR(plan,seg)},...pics.flatMap(r=>[{type:'text',text:'Ảnh '+r.n+': "'+r.name+'", '+r.w+'x'+r.h+(r.alpha?', transparent background (shown here on grey)':'')},{type:'image',source:{type:'base64',media_type:'image/jpeg',data:r.data}}]),{type:'text',text:(base?'CURRENT DRAFT:\n'+JSON.stringify(bare(base))+'\n\nCHANGE REQUEST:\n':'USER REQUEST:\n')+q+(pics.length?'':'\n\n(No reference images attached.)')}];
+    const msgs=[{role:'user',content}],go1=()=>ask(null,st.tell,run,null,{messages:msgs,effort:'medium',max:32000,onText:t=>{const n=(t.match(/"prompt"\s*:/g)||[]).length;st.tell(n?'AI đang viết prompt '+n+(plan?'/'+plan.length:''):'AI đang dựng ý tưởng')}});
+    let text=await go1();check(run);let N=readPlan(text);
+    if(plan&&N.scenes.length!==plan.length){st.tell('AI đang gộp lại cho đúng '+plan.length+' prompt');msgs.push({role:'assistant',content:text},{role:'user',content:'You returned '+N.scenes.length+' scenes. Rewrite as exactly '+plan.length+' scene(s) with durations '+plan.join(' + ')+' seconds, merging all the content into timed ranges inside each prompt. Return the full JSON.'});text=await go1();check(run);N=readPlan(text);if(N.scenes.length!==plan.length)throw Error('AI chưa chia đúng '+plan.length+' prompt. Hãy bấm viết lại.')}
+    if(plan)N.scenes.forEach((s,i)=>s.duration=plan[i]);if(moved)N.note=(moved+' '+N.note).trim();
     if(base){old.push(base);if(old.length>15)old.shift();if(batch)batch.stop=true;
       /* Cảnh không đổi thì giữ nguyên cả đối tượng, để video đang tạo vẫn báo đúng chỗ */
-      N.scenes=N.scenes.map(s=>{const o=base.scenes.find(x=>x.id===s.id);return o&&o.prompt===s.prompt&&o.duration===s.duration?Object.assign(o,{title:s.title,story:s.story,camera:s.camera,dialogue:s.dialogue,sound:s.sound}):s})}
+      N.scenes=N.scenes.map(s=>{const o=base.scenes.find(x=>x.id===s.id);return o&&o.prompt===s.prompt&&o.duration===s.duration?Object.assign(o,{cont:s.cont,title:s.title,story:s.story,camera:s.camera,dialogue:s.dialogue,sound:s.sound}):s})}
     D=N;if(!base)old=[];st.end();draw(true);save();try{refreshCredits()}catch(_){}
   }catch(e){st.end();if(!inW.value){inW.value=q;growW()}if(e instanceof Stop)me.remove();else{console.error('[V80 viết]',e);wput(mk('div','v80-bot err',e.message||String(e)))}if(!D&&!wl.children.length)hello()}
   finally{busy=null;wrun=null;paint()}
@@ -22951,20 +22979,23 @@ async function write(){
 /* ---- Thẻ kịch bản ---- */
 const MK=/(^|[^\p{L}])Ảnh\s+(\d{1,2})(?![\d\p{L}])/gu;
 const marks=t=>{const o=[];for(const m of String(t).normalize('NFC').matchAll(MK)){const n=+m[2];if(n>0&&!o.includes(n))o.push(n)}return o};
-const usedPics=s=>marks(s.prompt).map(n=>pics.find(r=>r.n===n)).filter(Boolean).slice(0,maxRef(S.model));
+const prevOf=s=>{const i=D?D.scenes.indexOf(s):-1;return s.cont&&i>0?D.scenes[i-1]:null};
+/* Khung cuối của đoạn trước, lấy từ clip trên timeline, để đoạn sau mở đầu đúng chỗ đó */
+async function tail(s){const p=prevOf(s),f=p&&p.clip&&clipFind(p.clip);if(!f||f.it.type!=='video')return null;const g=new V.Grab(f.it.url);try{const v=await g.at(num(g.v.duration)||(await g.ready,g.v.duration)),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return {dataUrl:c.toDataURL('image/jpeg',.93),uploadedUrl:null}}catch(e){console.warn('[V80 viết] không lấy được khung cuối',e);return null}finally{g.free()}}
+const usedPics=(s,k=0)=>marks(s.prompt).map(n=>pics.find(r=>r.n===n)).filter(Boolean).slice(0,Math.max(0,maxRef(S.model,s.duration)-k));
 const cost=L=>{let c=0;for(const s of L){const e=window.idecoEstimateVideoCredits&&idecoEstimateVideoCredits(S.model,S.res,s.duration,null,'','auto',0);if(!e)return '';c+=e.credits}return c?Math.round(c).toLocaleString('vi-VN')+' credit':''};
 const left=()=>D.scenes.filter(s=>s.st!=='ok');
-function plain(d){return [d.title,d.logline,d.style&&'Phong cách: '+d.style,...d.characters.map(c=>'Nhân vật '+c.name+': '+c.look),...d.scenes.map((s,i)=>['','CẢNH '+(i+1)+'. '+s.title+' ('+s.duration+' giây)',s.story&&'Diễn biến: '+s.story,s.camera&&'Máy quay: '+s.camera,s.dialogue&&'Lời thoại: '+s.dialogue,s.sound&&'Âm thanh: '+s.sound,'Prompt: '+s.prompt].filter((x,k)=>k===0||x).join('\n'))].filter((x,i)=>x||i>3).join('\n')}
+function plain(d){return [d.title,d.logline,d.style&&'Phong cách: '+d.style,...d.characters.map(c=>'Nhân vật '+c.name+': '+c.look),...d.scenes.map((s,i)=>['','ĐOẠN '+(i+1)+'. '+s.title+' ('+s.duration+' giây)',s.story&&'Diễn biến: '+s.story,s.camera&&'Máy quay: '+s.camera,s.dialogue&&'Lời thoại: '+s.dialogue,s.sound&&'Âm thanh: '+s.sound,'Prompt: '+s.prompt].filter((x,k)=>k===0||x).join('\n'))].filter((x,i)=>x||i>3).join('\n')}
 async function copy(t){try{await navigator.clipboard.writeText(t)}catch(_){const a=mk('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();document.execCommand('copy');a.remove()}say('Đã copy')}
 let card=null;
 function draw(show){
   const keep=wl.scrollTop,ae=document.activeElement,at=ae&&card&&card.contains(ae)&&ae.tagName==='TEXTAREA'?[[...card.querySelectorAll('textarea')].indexOf(ae),ae.selectionStart,ae.selectionEnd]:null;const c=mk('div','v80-plan');cards=new Map();const total=D.scenes.reduce((a,s)=>a+s.duration,0);
-  const h=mk('div','v80-plh');h.append(mk('h4','',D.title),mk('p','v80-meta',D.scenes.length+' cảnh · '+total+' giây'+(cost(D.scenes)?' · khoảng '+cost(D.scenes):'')));if(D.logline)h.append(mk('p','',D.logline));
+  const h=mk('div','v80-plh');h.append(mk('h4','',D.title),mk('p','v80-meta',D.scenes.length+' prompt · '+total+' giây'+(cost(D.scenes)?' · khoảng '+cost(D.scenes):'')));if(D.logline)h.append(mk('p','',D.logline));
   if(D.style||D.characters.length){const x=mk('details'),b=mk('div');x.append(mk('summary','','Phong cách và nhân vật'));if(D.style)b.append(mk('p','',D.style));D.characters.forEach(k=>{const p=mk('p');p.append(mk('b','',k.name+': '),k.look);b.append(p)});x.append(b);h.append(x)}
   if(D.note)h.append(mk('p','v80-note',D.note));
   const miss=[...new Set(D.scenes.flatMap(s=>marks(s.prompt)))].filter(n=>!pics.some(r=>r.n===n));if(miss.length)h.append(mk('p','v80-note warn','Bài này dùng '+miss.map(n=>'Ảnh '+n).join(', ')+' nhưng ảnh chưa có ở đây. Bấm Ảnh để đính kèm lại.'));
   const L=left(),all=mk('button','pri');all.type='button';all.onclick=()=>batch?(batch.stop=true,draw()):makeAll();
-  all.textContent=batch?(batch.stop?'Sẽ dừng sau cảnh này':'Dừng sau cảnh đang tạo'):!L.length?'Đã tạo đủ các cảnh':(D.scenes.length===1?'Tạo video':L.length<D.scenes.length?'Tạo tiếp '+L.length+' cảnh còn lại':'Tạo cả '+L.length+' cảnh')+' vào timeline'+(cost(L)?' · '+cost(L):'');all.disabled=!batch&&!L.length||!!batch&&batch.stop||!batch&&!!job;
+  all.textContent=batch?(batch.stop?'Sẽ dừng sau đoạn này':'Dừng sau đoạn đang tạo'):!L.length?'Đã tạo đủ các đoạn':(D.scenes.length===1?'Tạo video':L.length<D.scenes.length?'Tạo tiếp '+L.length+' đoạn còn lại':'Tạo cả '+L.length+' đoạn')+' vào timeline'+(cost(L)?' · '+cost(L):'');all.disabled=!batch&&!L.length||!!batch&&batch.stop||!batch&&!!job;
   const a=mk('div','v80-acts');a.append(all);const more=(t,fn)=>{const b=mk('button','',t);b.type='button';b.onclick=fn;a.append(b)};more('Copy toàn bộ',()=>copy(plain(D)));if(old.length)more('↶ Bản trước',()=>{if(busy)return;if(batch)batch.stop=true;D=old.pop();draw(true);paint();save()});
   h.append(a);c.append(h);
   D.scenes.forEach((s,i)=>{const e=scene(s,i);cards.set(s,e);c.append(e.el)});
@@ -22972,20 +23003,21 @@ function draw(show){
   if(at&&!show){const t=c.querySelectorAll('textarea')[at[0]];if(t){t.focus({preventScroll:true});t.setSelectionRange(at[1],at[2])}}
 }
 function scene(s,i){
-  const el=mk('section','v80-sc'),hd=mk('div','v80-sch'),d=mk('select');d.setAttribute('aria-label','Thời lượng cảnh '+(i+1));durs(S.model).forEach(x=>{const o=mk('option','',x+' giây');o.value=x;d.append(o)});d.value=String(s.duration);d.disabled=s.st==='run';d.onchange=()=>{s.duration=+d.value;if(s.st==='ok')s.st=s.msg='';draw();save()};
-  hd.append(mk('b','','Cảnh '+(i+1)+'. '+s.title),d);el.append(hd);
+  const el=mk('section','v80-sc'),hd=mk('div','v80-sch'),d=mk('select');d.setAttribute('aria-label','Thời lượng đoạn '+(i+1));durs(S.model).forEach(x=>{const o=mk('option','',x+' giây');o.value=x;d.append(o)});d.value=String(s.duration);d.disabled=s.st==='run';d.onchange=()=>{s.duration=+d.value;if(s.st==='ok')s.st=s.msg='';draw();save()};
+  hd.append(mk('b','','Đoạn '+(i+1)+'. '+s.title),d);el.append(hd);
   if(D.kind==='script'){const dl=mk('dl');for(const [k,t] of [['story','Diễn biến'],['camera','Máy quay'],['dialogue','Lời thoại'],['sound','Âm thanh']])if(s[k])dl.append(mk('dt','',t),mk('dd','',s[k]));if(dl.children.length)el.append(dl)}
   const lb=mk('label','v80-plb','Prompt gửi dựng video, sửa trực tiếp được'),ta=mk('textarea');ta.value=s.prompt;ta.spellcheck=false;lb.append(ta);el.append(lb);
-  const th=mk('div','v80-th'),thumbs=()=>{th.replaceChildren(...usedPics(s).map(r=>{const im=mk('img');im.src=r.url;im.alt=im.title='Ảnh '+r.n;return im}));const over=marks(s.prompt).length-maxRef(S.model);if(over>0)th.append(mk('span','',nameOf(S.model)+' chỉ nhận '+maxRef(S.model)+' ảnh, bỏ '+over+' ảnh sau'));th.style.display=th.children.length?'flex':'none'};thumbs();el.append(th);
+  const th=mk('div','v80-th'),thumbs=()=>{th.replaceChildren(...usedPics(s).map(r=>{const im=mk('img');im.src=r.url;im.alt=im.title='Ảnh '+r.n;return im}));const over=marks(s.prompt).length-maxRef(S.model,s.duration);if(over>0)th.append(mk('span','',nameOf(S.model)+(S.model==='grok'?' '+s.duration+' giây':'')+' chỉ nhận '+maxRef(S.model,s.duration)+' ảnh, bỏ '+over+' ảnh sau'));th.style.display=th.children.length?'flex':'none'};thumbs();el.append(th);
   const fit=()=>{ta.style.height='auto';ta.style.height=Math.min(260,ta.scrollHeight+3)+'px'};
   ta.addEventListener('keydown',e=>e.stopPropagation());ta.oninput=()=>{s.prompt=ta.value;fit();thumbs()};ta.onchange=()=>{if(s.st==='ok'){s.st=s.msg='';state()}save()};
+  if(i){const l=mk('label','v80-ct'),k=mk('input');k.type='checkbox';k.checked=!!s.cont;k.onchange=()=>{s.cont=k.checked;save()};l.append(k,'Nối liền từ khung hình cuối của đoạn '+i);el.append(l)}
   const stt=mk('div','v80-sst'),ac=mk('div','v80-acts');el.append(stt,ac);
   function state(){
     el.dataset.st=s.st;stt.textContent=s.msg;stt.style.display=s.msg?'block':'none';ac.replaceChildren();const add=(t,fn,p)=>{const b=mk('button',p?'pri2':'',t);b.type='button';b.onclick=()=>fn(b);ac.append(b);return b};
     const m=add(s.st==='run'?'Đang tạo…':s.st==='wait'?'Đang chờ lượt':(s.st==='ok'||s.st==='err'?'Tạo lại':'Tạo video')+(cost([s])?' · '+cost([s]):''),()=>makeOne(s),D.scenes.length>1&&s.st!=='ok');m.disabled=!!job||!!batch;
     if(s.url&&s.st==='err')add('Chèn lại vào timeline',async b=>{b.disabled=true;await insert(s,s.url);draw()});
     const it=s.clip&&clipFind(s.clip);if(it)add('Xem trên timeline',()=>{switchTab('clip');clipSelectId(it.it.id);clipSetCurrentTime(num(it.it.start)+.02);V.reveal(it.it)});
-    const g=add('Chèn vào Dựng Video',()=>{try{form(s);switchTab('vid');$('vPrompt').scrollIntoView({block:'center'});say('Đã chèn prompt, ảnh và cấu hình cảnh '+(D.scenes.indexOf(s)+1)+'. Kiểm tra rồi bấm Dựng Video')}catch(e){say(e.message,true)}});g.disabled=!!job;
+    const g=add('Chèn vào Dựng Video',async()=>{try{form(s,await tail(s));switchTab('vid');$('vPrompt').scrollIntoView({block:'center'});say('Đã chèn prompt, ảnh và cấu hình đoạn '+(D.scenes.indexOf(s)+1)+'. Kiểm tra rồi bấm Dựng Video')}catch(e){say(e.message,true)}});g.disabled=!!job;
     add('Copy',()=>copy(s.prompt))
   }
   state();return {el,state,fit,tell(t){s.msg=t;stt.textContent=t;stt.style.display='block'}}
@@ -22995,22 +23027,22 @@ const redrawState=()=>{if(D)draw()};
 /* ---- Đưa cảnh vào biểu mẫu Dựng Video ---- */
 const setSel=(id,v)=>{const e=$(id),o=[...e.options].find(o=>o.value===String(v)&&!o.disabled);if(o){e.value=o.value;e.dispatchEvent(new Event('change',{bubbles:true}))}return !!o};
 const bigPic=r=>{if(!r.big){const q=Math.min(1,2048/Math.max(r.w,r.h)),c=document.createElement('canvas');c.width=Math.round(r.w*q);c.height=Math.round(r.h*q);c.getContext('2d').drawImage(r.img,0,0,c.width,c.height);r.big={dataUrl:c.toDataURL(r.alpha?'image/png':'image/jpeg',.92),uploadedUrl:null}}return r.big};
-function form(s){
-  if(vBusy)throw Error('Dựng Video đang tạo một video khác, đợi xong rồi thử lại');if(!s.prompt.trim())throw Error('Prompt của cảnh này đang trống');
-  const miss=marks(s.prompt).filter(n=>!pics.some(r=>r.n===n));if(miss.length)throw Error('Cảnh này dùng '+miss.map(n=>'Ảnh '+n).join(', ')+' nhưng chưa có ảnh. Hãy đính kèm lại hoặc bỏ khỏi prompt');
-  const L=usedPics(s);setSel('vModel',S.model);setSel('omniMode','auto');if(!setSel('vDur',s.duration))throw Error(nameOf(S.model)+' không tạo được video '+s.duration+' giây');setSel('vRes',S.res);if(!setSel('vAspect',S.aspect||$('clipAspect').value))setSel('vAspect','auto');
-  vRefs=vRefBlank();L.forEach((r,i)=>vRefs[i]=bigPic(r));renderVSlots();
+function form(s,fr){
+  if(vBusy)throw Error('Dựng Video đang tạo một video khác, đợi xong rồi thử lại');if(!s.prompt.trim())throw Error('Prompt của đoạn này đang trống');
+  const miss=marks(s.prompt).filter(n=>!pics.some(r=>r.n===n));if(miss.length)throw Error('Đoạn này dùng '+miss.map(n=>'Ảnh '+n).join(', ')+' nhưng chưa có ảnh. Hãy đính kèm lại hoặc bỏ khỏi prompt');
+  const L=usedPics(s,fr?1:0);setSel('vModel',S.model);setSel('omniMode','auto');if(!setSel('vDur',s.duration))throw Error(nameOf(S.model)+' không tạo được video '+s.duration+' giây');setSel('vRes',S.res);if(!setSel('vAspect',S.aspect||$('clipAspect').value))setSel('vAspect','auto');
+  vRefs=vRefBlank();L.forEach((r,i)=>vRefs[i]=bigPic(r));if(fr)vRefs[L.length]=fr;renderVSlots();
   /* Số ảnh trong cảnh đánh lại theo đúng thứ tự gửi đi */
-  const text=s.prompt.normalize('NFC').replace(MK,(m,a,n)=>{const k=L.findIndex(r=>r.n===+n);return a+(k<0?'ảnh tham chiếu':'Image'+(k+1))}),p=$('vPrompt');p.value=text;p.dispatchEvent(new Event('input',{bubbles:true}));return text
+  let text=s.prompt.normalize('NFC').replace(MK,(m,a,n)=>{const k=L.findIndex(r=>r.n===+n);return a+(k<0?'ảnh tham chiếu':'Image'+(k+1))});const p=$('vPrompt');if(fr)text='Image'+(L.length+1)+' là khung hình cuối của đoạn video trước. Mở đầu đúng từ khung hình này: cùng nhân vật, trang phục, bối cảnh, ánh sáng, tư thế và góc máy, rồi tiếp tục chuyển động liền mạch, không chuyển cảnh ở giây đầu.\n'+text;p.value=text;p.dispatchEvent(new Event('input',{bubbles:true}));return text
 }
 /* Chạy bằng chính bộ Dựng Video, nên giữ nguyên lịch sử, lưu bản sao và cách tự gửi lại khi máy chủ lỗi */
 const F=['vModel','omniMode','vDur','vRes','vAspect'];
-function produce(s){
+function produce(s,fr){
   const was={f:F.map(k=>[k,$(k).value]),refs:vRefs.slice(),p:$('vPrompt').value,talk:$('omniTalk')?$('omniTalk').value:'',a:window.__IDECO_VIDEO_AUDIO_REF__,b:window.V664VideoAudioRef};
   const back=t=>{window.__IDECO_VIDEO_AUDIO_REF__=was.a;window.V664VideoAudioRef=was.b;if($('omniTalk'))$('omniTalk').value=was.talk;if(t!=null&&$('vPrompt').value!==t)return;was.f.forEach(([k,v])=>setSel(k,v));vRefs=was.refs;renderVSlots();$('vPrompt').value=was.p;$('vPrompt').dispatchEvent(new Event('input',{bubbles:true}))};
   return new Promise((ok,no)=>{
     let t=null;const j={s,done(e,u){if(job!==j)return;job=null;try{back(t)}catch(_){}e?no(e):ok(u)}};
-    try{t=form(s)}catch(e){if(!vBusy)back(null);return no(e)}
+    try{t=form(s,fr)}catch(e){if(!vBusy)back(null);return no(e)}
     job=j;window.__IDECO_VIDEO_AUDIO_REF__=null;window.V664VideoAudioRef=null;if($('omniTalk'))$('omniTalk').value='';
     try{generateVideo()}catch(e){try{resetVBtn()}catch(_){}return j.done(e)}
     if(job===j&&!vBusy)j.done(Error('Chưa gửi được yêu cầu dựng video'))
@@ -23025,12 +23057,12 @@ function toLine(url,name){return new Promise((ok,no)=>fetchBlobSmart(url,async b
   const e=clipTracks.visual.reduce((m,x)=>Math.max(m,end(x)),0),type=blob.type||'video/mp4';clipSetCurrentTime(e);/* đặt vạch ở cuối trước, để clip mới không đè lên và đẩy lớp của clip khác */clipCurrentTime=e;clipAddVideoFile(new File([blob],name.replace(/[\/:*?"<>|]+/g,' ').slice(0,50)+(/webm/i.test(type)?'.webm':'.mp4'),{type}));
   const it=clipTracks.visual[clipTracks.visual.length-1];it.start=e;it.v71Layer=0;clipSelectedId=clipLastSelectedId=it.id;clipRenderAll();clipSetCurrentTime(e);clipMaybeAutoFit();V.reveal(it);ok(it)}catch(x){no(x)}},()=>no(Error('Không tải được video về máy')),()=>{}))}
 async function insert(s,url){
-  const n=D?D.scenes.indexOf(s)+1:0;s.url=url;try{const it=await toLine(url,(n?'Cảnh '+n+' ':'')+s.title);s.st='ok';s.clip=it.id;s.msg='Đã nằm ở cuối timeline';say('Đã chèn '+(n?'cảnh '+n:'video')+' vào timeline CLIP');return true}
+  const n=D?D.scenes.indexOf(s)+1:0;s.url=url;try{const it=await toLine(url,(n?'Đoạn '+n+' ':'')+s.title);s.st='ok';s.clip=it.id;s.msg='Đã nằm ở cuối timeline';say('Đã chèn '+(n?'đoạn '+n:'video')+' vào timeline CLIP');return true}
   catch(e){s.st='err';s.msg='Video đã tạo và còn trong tab Dựng Video, nhưng chưa chèn được: '+e.message;return false}
 }
 async function one(s){
-  s.st='run';s.msg='Đang chuẩn bị';s.url=null;let p;try{p=produce(s)}catch(e){p=Promise.reject(e)}redrawState();
-  try{const u=await p;s.msg='Đang chèn vào timeline';redrawState();return await insert(s,u)}catch(e){s.st='err';s.msg='Chưa tạo được: '+e.message;return false}finally{save()}
+  s.st='run';s.msg='Đang chuẩn bị';s.url=null;redrawState();
+  try{const fr=await tail(s),p=produce(s,fr);redrawState();const u=await p;s.msg='Đang chèn vào timeline';redrawState();return await insert(s,u)}catch(e){s.st='err';s.msg='Chưa tạo được: '+e.message;return false}finally{save()}
 }
 async function makeOne(s){if(job||batch)return;await one(s);redrawState()}
 async function makeAll(){
@@ -23039,12 +23071,12 @@ async function makeAll(){
 }
 addEventListener('beforeunload',e=>{if(job){e.preventDefault();e.returnValue=''}});
 
-function hello(){const d=mk('div','v80-intro');d.append(mk('h4','','Kể ý tưởng, AI viết thành kịch bản và prompt để dựng ngay'),mk('p','','Có ảnh nhân vật, sản phẩm hay bối cảnh thì đính kèm, rồi gọi tên trong câu như “Ảnh 1”. Viết xong, xem và sửa lại từng cảnh, sau đó bấm tạo: video tự nối vào timeline.'));const g=mk('div','v80-quick');
-  for(const [t,s,k,q] of [['Quảng cáo sản phẩm','Đính kèm ảnh sản phẩm, AI viết kịch bản đủ cảnh','script','Viết kịch bản video quảng cáo 30 giây cho sản phẩm trong Ảnh 1: mở đầu cuốn hút, quay cận sản phẩm, người dùng thật và lời kêu gọi ở cuối. Sản phẩm: '],['Người dẫn nói trước máy quay','Giữ đúng khuôn mặt trong ảnh, có lời thoại','script','Nhân vật trong Ảnh 1 nói trước máy quay khoảng 15 giây, thân thiện, về chủ đề: '],['Hoàn thiện kịch bản có sẵn','Dán kịch bản thô, AI chia cảnh và viết prompt','script','Chia cảnh và viết prompt chi tiết cho kịch bản sau, giữ nguyên lời thoại:\n'],['Prompt cho một cảnh','Từ một câu ngắn thành prompt đầy đủ','prompt','Viết prompt video chi tiết cho cảnh: ']]){const b=mk('button','',t);b.type='button';b.append(mk('small','',s));b.onclick=()=>{S.kind=k;paint();inW.value=q;growW();inW.focus();inW.setSelectionRange(q.length,q.length)};g.append(b)}
+function hello(){const d=mk('div','v80-intro');d.append(mk('h4','','Kể ý tưởng, AI viết thành kịch bản và prompt để dựng ngay'),mk('p','','Có ảnh nhân vật, sản phẩm hay bối cảnh thì đính kèm, rồi gọi tên trong câu như “Ảnh 1”. Viết xong, xem và sửa lại, sau đó bấm tạo: video tự nối vào timeline. Video 30 giây là 1 prompt, 60 giây là 2 prompt 30 giây nối liền.'));const g=mk('div','v80-quick');
+  for(const [t,s,k,q] of [['Quảng cáo sản phẩm','Đính kèm ảnh sản phẩm, AI viết kịch bản 30 giây liền mạch','script','Viết kịch bản video quảng cáo 30 giây cho sản phẩm trong Ảnh 1: mở đầu cuốn hút, quay cận sản phẩm, người dùng thật và lời kêu gọi ở cuối. Sản phẩm: '],['Người dẫn nói trước máy quay','Giữ đúng khuôn mặt trong ảnh, có lời thoại','script','Nhân vật trong Ảnh 1 nói trước máy quay khoảng 15 giây, thân thiện, về chủ đề: '],['Hoàn thiện kịch bản có sẵn','Dán kịch bản thô, AI chia đoạn và viết prompt','script','Viết prompt chi tiết cho kịch bản sau, giữ nguyên lời thoại:\n'],['Prompt cho một cảnh','Từ một câu ngắn thành prompt đầy đủ','prompt','Viết prompt video chi tiết cho cảnh: ']]){const b=mk('button','',t);b.type='button';b.append(mk('small','',s));b.onclick=()=>{S.kind=k;paint();inW.value=q;growW();inW.focus();inW.setSelectionRange(q.length,q.length)};g.append(b)}
   d.append(g);wl.append(d)}
 shelfW();paint();if(D){D.scenes.forEach(s=>{s.duration=snapDur(S.model,num(s.duration,10));s.clip=null});picN=Math.max(0,...D.scenes.flatMap(s=>marks(s.prompt)));draw(true)}else hello();
 let first='edit';try{first=localStorage.getItem('ideco.v80.mode')==='write'?'write':'edit'}catch(_){}mode(first);
-return {mode,isOn,attach,get draft(){return D},get job(){return job},get pics(){return pics},form,write,makeAll,readPlan}
+return {readLen,split,mode,isOn,attach,get draft(){return D},get job(){return job},get pics(){return pics},form,write,makeAll,readPlan}
 })();
 intro();
 V.test={scan,apply,localPlan,describe,parse,ask};
