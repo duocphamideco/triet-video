@@ -11660,10 +11660,11 @@ var clipRenderAll=function(){clipRenderTimeline();clipLoadInspector();clipSetCur
     var dock=document.createElement('div');dock.id='v42DecoderDock';dock.style.cssText='position:fixed;right:1px;bottom:1px;width:30px;height:30px;overflow:hidden;opacity:.06;pointer-events:none;z-index:2147483000';
     document.body.appendChild(dock);
     v95Backups=(clipTracks.visual||[]).filter(function(it){return it.type==='video'}).map(function(it){return {it:it,video:it.video||null}});
-    return {dock:dock,map:new Map(),images:new Map(),backups:v95Backups,decodeFailures:0,decodeRecoveries:0,heldDecodeFrames:0,lastDecodeMessage:'',itemFail:new Map(),cooldownUntil:new Map()};
+    return {dock:dock,map:new Map(),images:new Map(),backups:v95Backups,decodeFailures:0,decodeRecoveries:0,heldDecodeFrames:0,lastDecodeMessage:'',itemFail:new Map(),cooldownUntil:new Map(),fast:window.VideoDecoder&&window.IDECO_FAST_DECODE!==false?{src:new Map(),inputs:[],bad:new Set(),cur:null,canvas:null,count:0,ahead:null}:null};
   }
   function restoreDecoders(ctx){
     if(!ctx)return;
+    if(ctx.fast){v136Stop(ctx.fast);ctx.fast.inputs.forEach(function(x){try{x.dispose()}catch(_){}});if(ctx.fast.canvas)ctx.fast.canvas.width=ctx.fast.canvas.height=1}
     ctx.backups.forEach(function(x){x.it.video=x.video});ctx.map.forEach(releaseDecoder);ctx.map.clear();ctx.images.clear();ctx.dock.remove();
     if(ctx.canvas){ctx.canvas.width=1;ctx.canvas.height=1}
   }
@@ -11780,10 +11781,63 @@ var clipRenderAll=function(){clipRenderTimeline();clipLoadInspector();clipSetCur
     if(!black){ctx.holdCtx.setTransform(1,0,0,1,0,0);ctx.holdCtx.globalAlpha=1;ctx.holdCtx.filter='none';ctx.holdCtx.globalCompositeOperation='source-over';ctx.holdCtx.clearRect(0,0,ctx.holdCanvas.width,ctx.holdCanvas.height);ctx.holdCtx.drawImage(ctx.canvas,0,0);ctx.hasGoodFrame=true}
     return false
   }
+  /* ================= V136 GIẢI MÃ LIÊN TỤC =================
+     Cách cũ tua thẻ <video> cho từng khung rồi chờ → phần lớn thời gian xuất là chờ. Ở đây WebCodecs giải mã nối tiếp từ đầu đoạn đến cuối đoạn,
+     khung sau được chuẩn bị sẵn trong lúc khung trước đang mã hóa. Nguồn nào không đọc được thì tự quay về cách cũ. */
+  var v136Lib=null,v136ExportT={start:0,end:0};
+  function v136Load(){
+    if(!v136Lib)v136Lib=import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs').catch(function(){return import('https://unpkg.com/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs')}).catch(function(e){v136Lib=null;throw e});
+    return v136Lib
+  }
+  function v136Limit(p,ms,label){var tm;return Promise.race([p,new Promise(function(_,no){tm=setTimeout(function(){no(new Error(label))},ms)})]).finally(function(){clearTimeout(tm)})}
+  function v136Open(ctx,url){
+    var F=ctx.fast;if(!F.src.has(url))F.src.set(url,(async function(){
+      var M=await v136Limit(v136Load(),12000,'không tải được bộ giải mã nhanh');
+      var blob=await v136Limit(v52FetchBlob(url),60000,'không đọc được tệp nguồn');
+      var input=new M.Input({source:new M.BlobSource(blob),formats:M.ALL_FORMATS});F.inputs.push(input);
+      var tr=await input.getPrimaryVideoTrack();if(!tr||!await tr.canDecode())throw new Error('trình duyệt không giải mã nhanh được định dạng này');
+      return {sink:new M.VideoSampleSink(tr),first:await tr.getFirstTimestamp()}
+    })());
+    return F.src.get(url)
+  }
+  function v136Stop(F){var g=F.cur;F.cur=null;if(g)try{Promise.resolve(g.gen.return()).catch(function(){})}catch(_){}}
+  /* Trả về canvas chứa đúng khung nguồn tại t, đóng vai thẻ video cho bộ vẽ cũ */
+  async function v136Frame(it,t,ctx,tracks){
+    var F=ctx.fast,want=sourceTarget(it,t,null),c=F.cur;
+    if(!c||c.id!==it.id||Math.abs(c.next-t)>1e-4){
+      if(c&&c.id===it.id&&Math.abs(c.last-t)<1e-6)return F.canvas;
+      v136Stop(F);var S=await v136Open(ctx,it.url);
+      var times=function*(){for(var n=0;;n++){var x=t+n/FPS;if(x>=v136ExportT.end)x=v136ExportT.end-.000001;if(n&&activeVisual(x,tracks)!==it)return;yield Math.max(S.first,sourceTarget(it,x,null))+.001;if(x>=v136ExportT.end-.000002)return}};
+      c=F.cur={id:it.id,next:t,last:-1,gen:S.sink.samplesAtTimestamps(times())}
+    }
+    var r=await v136Limit(c.gen.next(),15000,'giải mã quá lâu'),sm=r&&r.value;
+    if(r.done||!sm&&c.last<0)throw new Error('không có khung hình tại '+want.toFixed(2)+' giây');
+    if(sm){try{
+      var w=sm.displayWidth,h=sm.displayHeight,cv=F.canvas;
+      if(!cv){cv=F.canvas=document.createElement('canvas');F.cx=cv.getContext('2d',{alpha:true});cv.readyState=4;cv.seeking=false}
+      if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}else F.cx.clearRect(0,0,w,h);
+      cv.videoWidth=w;cv.videoHeight=h;sm.draw(F.cx,0,0,w,h)
+    }finally{sm.close()}}
+    c.last=t;c.next=Math.min(t+1/FPS,v136ExportT.end-.000001);F.count++;return F.canvas
+  }
+  /* Mở sẵn tệp của đoạn kế tiếp để không khựng ở điểm nối */
+  function v136Ahead(it,t,ctx,tracks){
+    var F=ctx.fast,e=Number(it.start)+Number(it.duration);if(F.ahead===it.id||e-t>3)return;F.ahead=it.id;
+    var n=(tracks.visual||[]).filter(function(x){return x.type==='video'&&Number(x.start)>=e-.05&&!F.bad.has(x.url)}).sort(function(a,b){return a.start-b.start})[0];if(n)v136Open(ctx,n.url).catch(function(){})
+  }
+  /* Nhường luồng chính không qua setTimeout: thẻ trình duyệt bị ẩn vẫn xuất đủ tốc độ */
+  var v136Ch=new MessageChannel(),v136Q=[];v136Ch.port1.onmessage=function(){var f=v136Q.shift();if(f)f()};
+  function v136Tick(){return new Promise(function(r){v136Q.push(r);v136Ch.port2.postMessage(0)})}
+  function v136Drain(enc,max){return new Promise(function(r){if(enc.encodeQueueSize<=max||enc.state!=='configured')return r();var done=function(){clearTimeout(tm);enc.removeEventListener('dequeue',done);r()},tm=setTimeout(done,250);enc.addEventListener('dequeue',done)})}
   async function renderFrameAt(t,ctx,tracks){
-    var it=activeVisual(t,tracks),decodeErr=null;
+    var it=activeVisual(t,tracks),decodeErr=null,fast=false;
+    if(it&&it.type==='video'&&ctx.fast&&!ctx.fast.bad.has(it.url)){
+      try{it.video=await v136Frame(it,t,ctx,tracks);fast=true;v136Ahead(it,t,ctx,tracks)}
+      catch(e){if(cancelExport)throw new Error('Đã hủy xuất video');ctx.fast.bad.add(it.url);v136Stop(ctx.fast);it.video=null;console.warn('[V136] dùng cách giải mã cũ cho',it.name,e)}
+    }
     try{
-      if(it&&it.type==='video'){
+      if(fast){/* đã có khung */}
+      else if(it&&it.type==='video'){
         var cool=Number(ctx.cooldownUntil.get(it.id)||0);
         /* V67: luôn thử lấy lại frame thật, không bỏ qua hàng loạt frame do cooldown. */
         var v=ctx.map.get(it.url);
@@ -11982,7 +12036,8 @@ var clipRenderAll=function(){clipRenderTimeline();clipLoadInspector();clipSetCur
     tracks=tracks||clipTracks;
     var jobs=[];
     (tracks.visual||[]).forEach(function(it){
-      if(it&&it.type==='video'&&it.url){
+      /* V136: clip đã tắt tiếng thì không cần giải mã âm thanh */
+      if(it&&it.type==='video'&&it.url&&it.volume!==0){
         jobs.push({
           it:it,
           url:it.url,
@@ -11993,8 +12048,8 @@ var clipRenderAll=function(){clipRenderTimeline();clipLoadInspector();clipSetCur
       }
     });
     ['audio','sfx'].forEach(function(tr){
-      (clipTracks[tr]||[]).forEach(function(it){
-        if(it&&it.url){
+      (tracks[tr]||[]).forEach(function(it){
+        if(it&&it.url&&it.volume!==0){
           jobs.push({
             it:it,
             url:it.url,
@@ -12226,7 +12281,7 @@ var clipRenderAll=function(){clipRenderTimeline();clipLoadInspector();clipSetCur
       enc.encode(ad);
       ad.close();
 
-      if(enc.encodeQueueSize>10)await sleep(4)
+      while(enc.encodeQueueSize>10&&!encoderError)await v136Drain(enc,10)
     }
 
     await enc.flush();
@@ -12318,7 +12373,7 @@ var clipRenderAll=function(){clipRenderTimeline();clipLoadInspector();clipSetCur
       });
       videoEncoder.configure(videoChoice.encoderConfig);
 
-      decoderCtx=await prepareDecoders();
+      v136ExportT={start:exportStart,end:exportEnd};decoderCtx=await prepareDecoders();
       decoderCtx.canvas=canvas;
       try{if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,sleep(700)])}catch(_){}
 
@@ -12369,17 +12424,17 @@ var clipRenderAll=function(){clipRenderTimeline();clipLoadInspector();clipSetCur
         while(videoEncoder.encodeQueueSize>(v44Mode()==='turbo'?12:4)){
           if(videoError)throw videoError;
           if(cancelExport)throw new Error("Đã hủy xuất video");
-          await sleep(4)
+          await v136Drain(videoEncoder,v44Mode()==='turbo'?12:4)
         }
         /* Nhường main thread đều đặn để Preview/timeline/mobile gesture vẫn phản hồi. */
-        if(clipPlaying||i%(v44Mode()==='turbo'?12:4)===0)await sleep(0);
+        if(clipPlaying||i%(v44Mode()==='turbo'?12:4)===0)await v136Tick();
 
         if(i%10===0||i===frameCount-1){
           var pct=Math.round((i+1)/frameCount*78);
           $('clipProgress').textContent=
-            (v44Mode()==='turbo'?'⚡ TURBO ':'🛡 CHÍNH XÁC ')+
+            (decoderCtx.fast&&decoderCtx.fast.count?'🚀 GIẢI MÃ NHANH ':v44Mode()==='turbo'?'⚡ TURBO ':'🛡 CHÍNH XÁC ')+
             videoChoice.label+' · Frame '+(i+1)+'/'+frameCount+
-            ' · '+pct+'% · '+((i+1)/Math.max(.001,(performance.now()-v85RenderStarted)/1000)).toFixed(1)+' khung/s'+
+            ' · '+pct+'% · '+((i+1)/Math.max(.001,(performance.now()-v85RenderStarted)/1000)).toFixed(1)+' khung/s'+(i>30?' · còn ~'+Math.max(1,Math.round((frameCount-i-1)*(performance.now()-v85RenderStarted)/1000/(i+1)))+' giây':'')+
             (decoderCtx.heldDecodeFrames?' · 🩹 '+decoderCtx.heldDecodeFrames+' frame tự phục hồi':'');
           /* V64: không di chuyển playhead Preview khi exporter tiến frame. */
         }
@@ -14427,7 +14482,7 @@ window.IDECO_REQUEST_MICROPHONE=function(){
       if(p<1)transitionPaint(canvas.getContext('2d'),fromCanvas,it.v67Transition.kind,p,canvas.width,canvas.height);
       else fromCanvas=null;
     }
-    lastId=it?it.id:null;lastCanvas=cacheFrame(canvas,lastCanvas);lastTime=t;
+    lastId=it?it.id:null;if(visualSorted().some(x=>x.v67Transition&&x.start>t-.001&&x.start-t<.3))lastCanvas=cacheFrame(canvas,lastCanvas);lastTime=t;/* V136: chỉ lưu khung cuối ở sát điểm chuyển cảnh */
   };
   // Lightweight visible transition hint, without interrupting the native-video preview.
   const surface=by('clipPreviewSurface');const curtain=document.createElement('div');curtain.id='v67TransitionPreview';if(surface)surface.appendChild(curtain);
@@ -14947,6 +15002,7 @@ window.addEventListener('pagehide',()=>{video.pause();if(sourceUrl)URL.revokeObj
       const wrap=document.createElement('div');wrap.className='v70-volume';const label=document.createElement('label');label.innerHTML='<span>🔊 Âm lượng track</span><strong></strong>';const inp=document.createElement('input');inp.type='range';inp.min=0;inp.max=200;inp.step=1;inp.value=String(it.volume==null?100:it.volume);label.querySelector('strong').textContent=inp.value+'%';inp.addEventListener('input',()=>{const f=clipOf(id);if(!f)return;f.it.volume=Number(inp.value);label.querySelector('strong').textContent=inp.value+'%';try{clipLoadInspector()}catch(_){} });wrap.append(label,inp);context.appendChild(wrap);
       addMenuButton('📥 Tải WAV của đoạn đã chỉnh',()=>downloadTrack(id));
     }
+    if(window.IDECO_V80&&IDECO_V80.copyClip){addMenuButton('📋 Sao chép',()=>{clipSelectId(id);IDECO_V80.copyClip()},'','Ctrl+C');addMenuButton('📥 Dán vào chỗ này',()=>{clipSetCurrentTime(menuTime);IDECO_V80.pasteClip()},'','Ctrl+V');addMenuButton('⧉ Nhân đôi',()=>{clipSelectId(id);IDECO_V80.duplicate()},'','Ctrl+D')}
     addMenuButton('⚙ Chỉnh trong Thuộc tính',()=>{clipSelectId(id);const right=$v70('clipInspector');if(right){right.scrollIntoView({block:'nearest',behavior:'smooth'})}},'');
     addMenuButton('🗑 Xóa block này',()=>{clipSelectId(id);clipDeleteSelected()},'danger','Del');
     context.classList.add('show');context.style.left='0px';context.style.top='0px';const r=context.getBoundingClientRect();context.style.left=Math.max(8,Math.min(window.innerWidth-r.width-8,x))+'px';context.style.top=Math.max(8,Math.min(window.innerHeight-r.height-8,y))+'px';
@@ -21799,7 +21855,7 @@ addEventListener('keydown',e=>{
   if(!body.classList.contains('clip-mode')||clipIsTypingTarget(e.target)||!(e.ctrlKey||e.metaKey))return;
   const k=e.key.toLowerCase();if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();e.stopImmediatePropagation();V.redo()}
 },true);
-$('clipClear').addEventListener('click',()=>{if(!clipAll().length){past=[];future=[];cur=null;lastSig='';track()}});
+$('clipClear').addEventListener('click',()=>{if(!clipAll().length){V.dropClip&&V.dropClip();past=[];future=[];cur=null;lastSig='';track()}});
 
 /* ================= ĐẦU TRANG + THANH CÔNG CỤ ================= */
 const heading=document.querySelector('.clip-head b');if(heading)heading.textContent='Dựng CLIP';
@@ -21810,13 +21866,23 @@ $('clipPlayhead').before(Object.assign(mk('div'),{id:'v80Snap'}));
 const pb=document.querySelector('.clip-playbar');if(pb&&$('v62Framebar'))pb.append($('v62Framebar'));
 const bar=$('v72MainBar'),addBtn=(id,t,title,fn,cls)=>{const b=mk('button',cls,t);b.type='button';b.id=id;b.title=title;b.onclick=fn;return b};
 const bUndo=addBtn('v80Undo','↶','Hoàn tác (Ctrl+Z)',()=>V.undo()),bRedo=addBtn('v80Redo','↷','Làm lại (Ctrl+Y)',()=>V.redo()),
- bDup=addBtn('v80Dup','Nhân đôi','Nhân đôi đoạn đang chọn',()=>V.duplicate(),'v80-hide-m'),
+ bDup=addBtn('v80Dup','Nhân đôi','Nhân đôi đoạn đang chọn (Ctrl+D)',()=>V.duplicate(),'v80-hide-m'),
+ bCopy=addBtn('v80Copy','Sao chép','Sao chép đoạn đang chọn (Ctrl+C)',()=>{if(V.copyClip())sysMark()},'v80-hide-m'),
+ bPaste=addBtn('v80Paste','Dán','Dán tại vạch phát (Ctrl+V)',()=>V.pasteClip(),'v80-hide-m'),
  bJoin=addBtn('v80Join','Dồn khít','Xóa khoảng trống giữa các video/ảnh',()=>$('clipMagnetJoin').click(),'v80-hide-m'),
  bSnap=addBtn('v80Hit','Tự hít','Khi kéo, mép đoạn tự hít vào mép đoạn khác và vạch phát',()=>{snapOn=!snapOn;try{localStorage.setItem('ideco.v80.snap',snapOn?'1':'0')}catch(_){}syncSnap()},'v80-hide-m');
 {const b=mk('button','','Hiện mọi track');b.type='button';b.onclick=()=>[...document.querySelectorAll('#v41Workbar button')].find(x=>/HIỆN TẤT CẢ/.test(x.textContent))?.click();$('v72MoreMenu').append(b)}
 const sep=()=>mk('span','v80-sep v80-hide-m');
 setText('v72Add','＋ Thêm');setText('v72QuickSplit','✂ Cắt');setText('v72QuickDelete','Xóa');setText('v72BtnFit','Vừa khung');
-$('v72Add').after(bUndo,bRedo,sep());$('v72QuickDelete').after(bDup,sep(),bJoin,bSnap);
+$('v72Add').after(bUndo,bRedo,sep());$('v72QuickDelete').after(bCopy,bPaste,bDup,sep(),bJoin,bSnap);
+function pasteState(){bPaste.disabled=!clipb}V.dropClip=()=>{clipb=null;pasteState()};pasteState();
+for(const [t,fn] of [['Sao chép đoạn đang chọn',()=>{if(V.copyClip())sysMark()}],['Dán tại vạch phát',()=>V.pasteClip()],['Nhân đôi đoạn đang chọn',()=>V.duplicate()]]){const b=mk('button','',t);b.type='button';b.onclick=fn;$('v72MoreMenu').append(b)}
+/* Phím tắt đi qua sự kiện copy/cut/paste nên dán được cả tệp video, ảnh, âm thanh copy từ máy */
+const typing=()=>{const e=document.activeElement;return !!e&&(e.isContentEditable||/^(TEXTAREA|IFRAME)$/.test(e.tagName)||e.tagName==='INPUT'&&!/^(range|checkbox|radio|color|button|file)$/.test(e.type))},off=()=>!body.classList.contains('clip-mode')||typing();
+document.addEventListener('copy',e=>{if(off()||String(getSelection()||''))return;if(V.copyClip()){e.clipboardData.setData('text/plain',MARK);e.preventDefault()}});
+document.addEventListener('cut',e=>{if(off())return;if(V.cutClip()){e.clipboardData.setData('text/plain',MARK);e.preventDefault()}});
+document.addEventListener('paste',e=>{if(off()||e.defaultPrevented)return;const f=[...(e.clipboardData&&e.clipboardData.files||[])],v=f.filter(x=>/^(video|image)\//.test(x.type)),a=f.filter(x=>/^audio\//.test(x.type));if(v.length||a.length){e.preventDefault();if(v.length)V.importVisual(v);a.forEach(x=>clipAddAudioFile(x,'audio'));say('Đã dán '+(v.length+a.length)+' tệp từ máy');return}if(f.length)return say('Chỉ dán được video, ảnh hoặc âm thanh',true);e.preventDefault();V.pasteClip()});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='d'&&!off()){e.preventDefault();V.duplicate()}},true);
 const buttons=()=>{bUndo.disabled=!past.length;bRedo.disabled=!future.length};buttons();
 let snapOn=true;try{snapOn=localStorage.getItem('ideco.v80.snap')!=='0'}catch(_){}
 const syncSnap=()=>{bSnap.classList.toggle('v80-on',snapOn);bSnap.setAttribute('aria-pressed',String(snapOn));bSnap.textContent=snapOn?'✓ Tự hít':'Tự hít'};syncSnap();
@@ -21839,12 +21905,35 @@ V.cloneMedia=c=>{
   if(c.keyframes)c.keyframes=JSON.parse(JSON.stringify(c.keyframes));if(c.lr)c.lr={...c.lr};
   c.id=clipUid();return c
 };
-V.duplicate=()=>{
-  const f=clipFind(clipSelectedId);if(!f)return say('Chọn một đoạn trên timeline trước',true);
-  const c=V.cloneMedia({...f.it});c.start=end(f.it);
-  if(f.track==='visual')clipTracks.visual.forEach(x=>{if(x!==f.it&&num(x.start)>=end(f.it)-.05)x.start=num(x.start)+num(f.it.duration)});
-  f.arr.push(c);clipSelectedId=clipLastSelectedId=c.id;clipRenderAll();clipMaybeAutoFit()
-};
+/* ---------- V136: SAO CHÉP, CẮT, DÁN, NHÂN ĐÔI ---------- */
+var clipb;const MARK='IDECO-CLIP',round=x=>Math.round(num(x)*1000)/1000;
+const bare=it=>{const c={...it};delete c.video;delete c.audio;for(const k of Object.keys(c))if(k.startsWith('_v60')||typeof c[k]==='function')delete c[k];if(c.keyframes)c.keyframes=JSON.parse(JSON.stringify(c.keyframes));if(c.lr)c.lr={...c.lr};return c};
+const pack=it=>{const f=clipFind(it.id);return {track:f.track,it:bare(it),sound:f.track==='visual'?clipTracks.audio.filter(a=>a._v70FromVideoId===it.id).map(a=>({it:bare(a),off:num(a.start)-num(it.start)})):[]}};
+/* Đặt bản sao vào timeline. Video/ảnh chen vào điểm nối, các đoạn sau cùng chữ, lớp phủ, tiếng đã tách của chúng tự lùi lại */
+function put(p,at){
+  const c=V.cloneMedia({...p.it}),d=num(c.duration);at=round(Math.max(0,at));
+  if(p.track==='visual'){
+    if(!(num(c.v71Layer)>0)){
+      const M=clipTracks.visual.filter(x=>!(num(x.v71Layer)>0)),x=M.find(x=>at>num(x.start)+.02&&at<end(x)-.02);if(x)at=end(x);
+      const moved=new Set(M.filter(x=>num(x.start)>=at-.05).map(x=>x.id));
+      if(moved.size)for(const k of Object.keys(clipTracks))for(const x of clipTracks[k])if(k==='visual'?moved.has(x.id)||num(x.v71Layer)>0&&num(x.start)>=at-.05:k==='audio'?moved.has(x._v70FromVideoId):num(x.start)>=at-.05)x.start=num(x.start)+d
+    }
+    delete c._v70DetachedAudioId
+  }else delete c.v71Layer;
+  delete c._v70FromVideoId;c.start=at;clipTracks[p.track].push(c);
+  for(const s of p.sound){const a=V.cloneMedia({...s.it});a.start=at+s.off;a._v70FromVideoId=c.id;c._v70DetachedAudioId=a.id;clipTracks.audio.push(a)}
+  if(p.sound.length===0&&p.it._v70DetachedAudioId&&c.volume===0)c.volume=100;
+  return c
+}
+const busyNow=()=>{if(V.busy)say('AI đang dựng, đợi xong rồi dán',true);return V.busy};
+function showPut(c){clipSelectedId=clipLastSelectedId=c.id;clipRenderAll();clipMaybeAutoFit()}
+const picked=()=>{const f=clipFind(clipSelectedId)||clipFind(clipLastSelectedId);if(!f){say('Chọn một đoạn trên timeline trước',true);return null}if(f.it.loading){say('Tệp này đang nạp, đợi vài giây',true);return null}return f};
+const sysMark=()=>{try{navigator.clipboard&&navigator.clipboard.writeText(MARK).catch(()=>{})}catch(_){}};
+const nm=it=>String(it.name||it.text||'đoạn').slice(0,40);
+V.copyClip=quiet=>{const f=picked();if(!f)return false;clipb=pack(f.it);if(!quiet)say('Đã sao chép “'+nm(f.it)+'”. Đưa vạch tới chỗ cần rồi bấm Dán (Ctrl+V)');pasteState();return true};
+V.cutClip=()=>{if(busyNow()||!V.copyClip(true))return false;const f=picked();V.begin();for(const s of clipTracks.audio.filter(a=>a._v70FromVideoId===f.it.id)){const g=clipFind(s.id);g.arr.splice(g.i,1)}const g=clipFind(f.it.id);g.arr.splice(g.i,1);clipSelectedId=clipLastSelectedId=null;V.commit();clipRenderAll();say('Đã cắt, bấm Dán (Ctrl+V) để đặt vào chỗ mới');return true};
+V.pasteClip=()=>{if(busyNow())return;if(!clipb)return say('Chưa có gì để dán. Chọn một đoạn rồi bấm Sao chép',true);V.begin();const c=put(clipb,clipCurrentTime);V.commit();showPut(c);clipSetCurrentTime(end(c));say('Đã dán “'+nm(c)+'”, bấm tiếp để dán thêm')};
+V.duplicate=()=>{if(busyNow())return;const f=picked();if(!f)return;V.begin();const c=put(pack(f.it),end(f.it));V.commit();showPut(c)};
 
 /* ================= THANH DỌC + BẢNG ================= */
 const ic={ai:'<path d="M11 3l1.7 5.1L18 10l-5.3 1.9L11 17l-1.7-5.1L4 10l5.3-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',props:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',trans:'<rect x="3" y="6" width="9" height="12" rx="1.5"/><path d="M15 6h4.5A1.5 1.5 0 0121 7.500v9a1.500 1.500 0 01-1.500 1.500H15"/>',fx:'<circle cx="9" cy="9" r="5.500"/><circle cx="15" cy="15" r="5.500"/>',ticker:'<path d="M3 8h18M3 16h18"/><path d="M9 10l-2.500 2L9 14M15 10l2.500 2L15 14M7 12h10"/>',sfx:'<path d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11"/>'};
